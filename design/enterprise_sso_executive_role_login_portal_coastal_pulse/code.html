@@ -1,0 +1,907 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, initial-scale=1.0">
+  <title>Enterprise SSO &amp; Executive Role Login Portal — Coastal Pulse</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 1440px;
+      height: 900px;
+      min-width: 1440px;
+      min-height: 900px;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b0a14;
+      color: #f8fafc;
+      position: relative;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Aurora Glows (Phantom-style) */
+    .aurora-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .aurora-glow-1 {
+      position: absolute;
+      top: -150px;
+      left: 15%;
+      width: 650px;
+      height: 650px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.28) 0%, rgba(139, 92, 246, 0.12) 45%, transparent 70%);
+      filter: blur(80px);
+      animation: pulse-slow 9s ease-in-out infinite alternate;
+    }
+
+    .aurora-glow-2 {
+      position: absolute;
+      bottom: -120px;
+      right: 5%;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.20) 0%, rgba(56, 189, 248, 0.10) 40%, transparent 70%);
+      filter: blur(90px);
+      animation: pulse-slow 12s ease-in-out infinite alternate-reverse;
+    }
+
+    .aurora-glow-3 {
+      position: absolute;
+      top: 30%;
+      left: 45%;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(171, 159, 242, 0.18) 0%, rgba(251, 113, 133, 0.12) 45%, transparent 70%);
+      filter: blur(100px);
+    }
+
+    .star-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    @keyframes pulse-slow {
+      0% { transform: scale(1) translateY(0); opacity: 0.8; }
+      100% { transform: scale(1.1) translateY(20px); opacity: 1; }
+    }
+
+    /* Layout Wrapper */
+    .portal-frame {
+      position: relative;
+      z-index: 1;
+      width: 1440px;
+      height: 900px;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 48px 24px 48px;
+    }
+
+    /* Top Floating Minimal Glass Header */
+    .portal-header {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(22, 20, 38, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(171, 159, 242, 0.3);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed 0%, #2dd4bf 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, #ffffff, #e2e8f0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .bank-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: #ab9ff2;
+      background: rgba(171, 159, 242, 0.12);
+      border: 1px solid rgba(171, 159, 242, 0.25);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bank-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ab9ff2;
+      box-shadow: 0 0 8px #ab9ff2;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .header-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      border-color: rgba(171, 159, 242, 0.3);
+    }
+
+    .theme-toggle-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(15, 14, 26, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 14px;
+    }
+
+    .theme-item {
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+    }
+
+    .theme-item.active {
+      background: rgba(124, 58, 237, 0.25);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      box-shadow: 0 0 10px rgba(124, 58, 237, 0.3);
+    }
+
+    .security-residency-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      padding: 5px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #2dd4bf;
+    }
+
+    .residency-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse-green 2s infinite;
+    }
+
+    @keyframes pulse-green {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.15); }
+    }
+
+    /* Main Split Portal (2 Columns) */
+    .portal-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      padding-top: 24px;
+      padding-bottom: 12px;
+    }
+
+    /* Left Column: 48% */
+    .portal-left {
+      flex: 0 0 48%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: 8px;
+    }
+
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ab9ff2;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(171, 159, 242, 0.3);
+      padding: 5px 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      width: fit-content;
+    }
+
+    .hero-heading {
+      font-size: 42px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+      color: #ffffff;
+    }
+
+    .hero-heading-gradient {
+      background: linear-gradient(135deg, #ab9ff2 0%, #38bdf8 50%, #2dd4bf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+
+    .hero-subtitle {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #94a3b8;
+      margin-bottom: 34px;
+      max-width: 540px;
+    }
+
+    .hero-subtitle strong {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    /* Trust Showcase Cards Stack */
+    .trust-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 530px;
+    }
+
+    .trust-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 18px;
+      background: rgba(25, 22, 43, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-left: 3px solid transparent;
+      border-radius: 16px;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .trust-card:hover {
+      background: rgba(29, 25, 50, 0.75);
+      border-color: rgba(171, 159, 242, 0.2);
+      transform: translateX(4px);
+    }
+
+    .trust-card.emerald {
+      border-left-color: #2dd4bf;
+    }
+
+    .trust-card.lavender {
+      border-left-color: #ab9ff2;
+    }
+
+    .trust-card.indigo {
+      border-left-color: #38bdf8;
+    }
+
+    .trust-orb {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .trust-orb.emerald {
+      background: rgba(45, 212, 191, 0.15);
+      color: #2dd4bf;
+      box-shadow: 0 0 16px rgba(45, 212, 191, 0.2);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+    }
+
+    .trust-orb.lavender {
+      background: rgba(171, 159, 242, 0.15);
+      color: #ab9ff2;
+      box-shadow: 0 0 16px rgba(171, 159, 242, 0.2);
+      border: 1px solid rgba(171, 159, 242, 0.35);
+    }
+
+    .trust-orb.indigo {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .trust-info {
+      flex: 1;
+    }
+
+    .trust-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 2px;
+      letter-spacing: -0.01em;
+    }
+
+    .trust-desc {
+      font-size: 12px;
+      color: #8b89a3;
+    }
+
+    .trust-status-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    /* Right Column: 52% — Frosted Glass SSO Card */
+    .portal-right {
+      flex: 0 0 52%;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .sso-card {
+      width: 100%;
+      max-width: 630px;
+      background: linear-gradient(170deg, #19162e 0%, #121020 100%);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-top: 1px solid rgba(171, 159, 242, 0.4);
+      border-radius: 28px;
+      padding: 30px 34px 24px 34px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 45px rgba(124, 58, 237, 0.2);
+      position: relative;
+    }
+
+    .sso-card-header {
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .sso-header-text h2 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .sso-header-text p {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .sso-shield-tag {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ab9ff2;
+      background: rgba(171, 159, 242, 0.1);
+      border: 1px solid rgba(171, 159, 242, 0.25);
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+
+    /* 2x2 Role Persona Selector Grid */
+    .role-grid-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #c4b5fd;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .role-grid-label span {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 500;
+      text-transform: none;
+    }
+
+    .role-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .role-card {
+      background: rgba(22, 19, 38, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .role-card:hover {
+      background: rgba(30, 26, 52, 0.8);
+      border-color: rgba(171, 159, 242, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Active Selected Role: CFO */
+    .role-card.active {
+      background: linear-gradient(145deg, rgba(38, 30, 64, 0.9) 0%, rgba(26, 21, 46, 0.95) 100%);
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.22), 0 0 35px rgba(124, 58, 237, 0.25);
+    }
+
+    .role-card.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #f59e0b, #ab9ff2);
+    }
+
+    .role-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .role-icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .role-icon-box.gold {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+    }
+
+    .role-icon-box.coral {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fb7185;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.2);
+    }
+
+    .role-icon-box.violet {
+      background: rgba(139, 92, 246, 0.18);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.2);
+    }
+
+    .role-icon-box.emerald {
+      background: rgba(45, 212, 191, 0.18);
+      color: #2dd4bf;
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.2);
+    }
+
+    .selected-check-indicator {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f59e0b;
+      color: #0b0a14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+    }
+
+    .role-badge-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #94a3b8;
+    }
+
+    .role-details h3 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 2px;
+      letter-spacing: -0.01em;
+    }
+
+    .role-details p {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+
+    /* Corporate Credentials & MFA Block */
+    .credentials-block {
+      background: rgba(14, 12, 24, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .credential-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .input-field-mock {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(22, 19, 36, 0.9);
+      border: 1px solid rgba(171, 159, 242, 0.25);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .user-info-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar-mini {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0b0a14;
+    }
+
+    .user-email-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: #f1f5f9;
+      font-weight: 500;
+    }
+
+    .verified-dir-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #2dd4bf;
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .mfa-status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+      font-size: 11.5px;
+    }
+
+    .mfa-status-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #ab9ff2;
+      font-weight: 500;
+    }
+
+    .mfa-ready-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #38bdf8;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .mfa-ping-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 6px #38bdf8;
+    }
+
+    /* Primary CTA Button */
+    .primary-cta-btn {
+      width: 100%;
+      height: 50px;
+      border: none;
+      outline: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #9b8afb 0%, #7c3aed 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 24px rgba(124, 58, 237, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .primary-cta-btn:hover {
+      background: linear-gradient(135deg, #ab9ff2 0%, #8b5cf6 100%);
+      box-shadow: 0 6px 30px rgba(124, 58, 237, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .primary-cta-btn:active {
+      transform: translateY(1px);
+    }
+
+    .cta-arrow {
+      font-size: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .primary-cta-btn:hover .cta-arrow {
+      transform: translateX(4px);
+    }
+
+    /* Subtle Footer Note */
+    .sso-footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .sso-footer-note svg {
+      opacity: 0.7;
+    }
+
+    /* Bottom Decorative Status Strip */
+    .portal-bottom-bar {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11.5px;
+      color: #64748b;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .bottom-left-status {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .system-health-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      margin-right: 6px;
+      box-shadow: 0 0 6px #10b981;
+    }
+
+    .bottom-right-status {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Aurora Glows -->
+  <div class="aurora-container">
+    <div class="aurora-glow-1"></div>
+    <div class="aurora-glow-2"></div>
+    <div class="aurora-glow-3"></div>
+    <div class="star-grid"></div>
+  </div>
+
+  <div class="portal-frame" style="padding: 18px 48px;">
+    <!-- Top Floating Minimal Glass Header -->
+    <header class="portal-header">
+      <div class="brand-cluster">
+        <div class="brand-logo-icon">
+          <!-- Wave Shield Brand Mark -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M7 12c1.5 2 3.5 2 5 0s3.5-2 5 0" stroke="#2dd4bf" stroke-width="2"></path>
+          </svg>
+        </div>
+        <span class="brand-title">Coastal Pulse</span>
+        <div class="bank-pill">
+          <div class="bank-pill-dot"></div>
+          <span>Coastal Commerce Bank • Export Trade Finance</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Audio Welcome Chime -->
+        <div class="header-icon-btn" title="Audio Welcome Chime">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </div>
+
+        <!-- Dark/Light Theme Switcher -->
+        <div class="theme-toggle-pill">
+          <div class="theme-item active" title="Dark Mode Active">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </div>
+          <div class="theme-item" title="Switch to Light Mode">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </div>
+        </div>
+
+        <!-- India Residency Badge -->
+        <div class="security-residency-pill">
+          <div class="residency-dot"></div>
+          <span>100% India On-Prem &amp; Private Cloud Residency</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split Portal -->
+    <main class="portal-body" style="padding-top: 20px; padding-bottom: 14px;">
+      <!-- Left Column: Atmospheric Brand & Live Trust Showcase (48%) -->
+      <section class="portal-left"><div class="category-badge" style="margin-bottom: 16px; padding: 4px 12px; font-size: 11.5px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>Institutional Enterprise Gateway</span></div><h1 class="hero-heading" style="font-size: 36px; line-height: 1.2; margin-bottom: 14px; letter-spacing: -0.025em;">1-Day Export LC Fast-Track,<br><span class="hero-heading-gradient">Governed by Human Authority.</span></h1><p class="hero-subtitle" style="font-size: 14.5px; line-height: 1.55; margin-bottom: 24px; max-width: 520px; color: rgb(148, 163, 184);">Multi-Agent AI pre-checks Top-5 document discrepancies with verbatim quotes, while <strong style="color: #e2e8f0; font-weight: 600;">CDCS Officers retain 100% legally binding sign-off authority.</strong></p><div class="trust-stack" style="gap: 12px; max-width: 520px;"><div class="trust-card emerald" style="padding: 10px 16px;"><div class="trust-orb emerald" style="width: 36px; height: 36px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><circle cx="12" cy="12" r="3"></circle></svg></div><div class="trust-info"><div class="trust-title" style="font-size: 13px;">India Private Text-LLM Gateway • Zero Data Egress</div><div class="trust-desc" style="font-size: 11.5px;">Untrusted PDF tokens sandboxed; sovereign perimeter enforcement</div></div><div class="trust-status-badge" style="font-size: 10.5px; padding: 2px 7px;">AIR-GAPPED</div></div><div class="trust-card lavender" style="padding: 10px 16px;"><div class="trust-orb lavender" style="width: 36px; height: 36px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div><div class="trust-info"><div class="trust-title" style="font-size: 13px;">UCP 600 Assistive-Only • 8-Year WORM Audit Ready</div><div class="trust-desc" style="font-size: 11.5px;">Zero autonomous decisions; cryptographic SHA-256 chain</div></div><div class="trust-status-badge" style="font-size: 10.5px; padding: 2px 7px;">IMMUTABLE</div></div><div class="trust-card indigo" style="padding: 10px 16px;"><div class="trust-orb indigo" style="width: 36px; height: 36px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg></div><div class="trust-info"><div class="trust-title" style="font-size: 13px;">Enterprise Directory SSO • Centre-Scoped ABAC Active</div><div class="trust-desc" style="font-size: 11.5px;">Pilot Centre 1 segregation with granular role-based entitlements</div></div><div class="trust-status-badge" style="font-size: 10.5px; padding: 2px 7px;">SAML 2.0</div></div></div></section>
+
+      <!-- Right Column: Frosted Glass SSO Card (52%) -->
+      <section class="portal-right">
+        <div class="sso-card" style="padding: 24px 28px 20px; max-width: 610px;"><div class="sso-card-header" style="margin-bottom: 16px;"><div class="sso-header-text"><h2 style="font-size: 20px; line-height: 1.3; margin-bottom: 3px;">Sign in with Coastal Enterprise SSO</h2><p style="font-size: 12.5px; color: #94a3b8;">Select your authorized governance or operations workspace</p></div><div class="sso-shield-tag" style="padding: 4px 10px; font-size: 11px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><span>FIDO2 / SAML</span></div></div><div class="role-grid-label" style="margin-bottom: 8px;"><span style="font-size: 10.5px;">Executive &amp; Operating Role Routing</span><span style="font-size: 10.5px;">Tap to Switch Persona</span></div><div class="role-selector-grid" style="gap: 10px; margin-bottom: 16px;"><div class="role-card active" style="padding: 10px 12px; gap: 6px;"><div class="role-top"><div class="role-icon-box gold" style="width: 28px; height: 28px; font-size: 14px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg></div><div class="selected-check-indicator" style="width: 16px; height: 16px; font-size: 9.5px;">✓</div></div><div class="role-details"><h3 style="font-size: 13px;">Chief Financial Officer (CFO)</h3><p style="font-size: 10.5px;">Unit Economics, FinOps &amp; Payback</p></div></div><div class="role-card" style="padding: 10px 12px; gap: 6px;"><div class="role-top"><div class="role-icon-box coral" style="width: 28px; height: 28px; font-size: 14px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg></div><span class="role-badge-pill" style="font-size: 10px; padding: 2px 6px;">INFOSEC</span></div><div class="role-details"><h3 style="font-size: 13px;">Chief Info Security Officer</h3><p style="font-size: 10.5px;">India Gateway, DLP &amp; Injection Defense</p></div></div><div class="role-card" style="padding: 10px 12px; gap: 6px;"><div class="role-top"><div class="role-icon-box violet" style="width: 28px; height: 28px; font-size: 14px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v18M6 8l6-5 6 5M6 8l-3 7h6l-3-7zm12 0l-3 7h6l-3-7z"></path></svg></div><span class="role-badge-pill" style="font-size: 10px; padding: 2px 6px;">MODEL RISK</span></div><div class="role-details"><h3 style="font-size: 13px;">Chief Risk Officer (CRO)</h3><p style="font-size: 10.5px;">MRM, Anti-Bias &amp; 8-Yr WORM Audit</p></div></div><div class="role-card" style="padding: 10px 12px; gap: 6px;"><div class="role-top"><div class="role-icon-box emerald" style="width: 28px; height: 28px; font-size: 14px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></div><span class="role-badge-pill" style="font-size: 10px; padding: 2px 6px;">OPS WORKBENCH</span></div><div class="role-details"><h3 style="font-size: 13px;">Trade Ops &amp; CDCS Checkers</h3><p style="font-size: 10.5px;">Centre 1 Triage Queue &amp; LC Workbench</p></div></div></div><div class="credentials-block" style="padding: 10px 12px; margin-bottom: 14px;"><div class="credential-row" style="margin-bottom: 8px;"><div class="input-field-mock" style="padding: 6px 10px;"><div class="user-info-cluster"><div class="user-avatar-mini" style="width: 22px; height: 22px; font-size: 10.5px;">VN</div><span class="user-email-text" style="font-size: 12px;">vikram.nair@coastalbank.in</span></div><div class="verified-dir-chip" style="font-size: 10.5px; padding: 2px 7px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Active Directory</span></div></div></div><div class="mfa-status-strip" style="padding: 5px 10px;"><div class="mfa-status-left" style="font-size: 11px; gap: 6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>FIDO2 Passkey / MFA Hardware Ready</span></div><div class="mfa-ready-badge" style="font-size: 10.5px;"><div class="mfa-ping-dot" style="width: 5px; height: 5px;"></div><span>YubiKey 5C Active</span></div></div></div><button class="primary-cta-btn" onclick="alert('Authenticating via Coastal Commerce Bank Enterprise SSO...')" style="height: 44px; font-size: 14px; border-radius: 12px;"><span>Authenticate via Enterprise SSO</span><span class="cta-arrow" style="font-size: 14px;">→</span></button><div class="sso-footer-note" style="margin-top: 10px; font-size: 10.5px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg><span>Nightly ABAC Entitlement Manifest • Synthetic Pilot Environment</span></div></div>
+      </section>
+    </main>
+
+    <!-- Bottom Decorative Status Strip -->
+    <footer class="portal-bottom-bar">
+      <div class="bottom-left-status">
+        <div>
+          <span class="system-health-dot"></span>
+          <span>Gateway Security Perimeter: <strong>Air-Gapped &amp; Active</strong></span>
+        </div>
+        <span>•</span>
+        <span>Build: <strong>v2026.4.12-enterprise</strong></span>
+        <span>•</span>
+        <span>Certificate Authority: <strong>Coastal Trust Core Root G4</strong></span>
+      </div>
+      <div class="bottom-right-status">
+        <span>UCP 600 Ruleset Engine: <strong>Rev 2026-v4</strong></span>
+        <span>•</span>
+        <span>Latency: <strong>14ms</strong> (Mumbai Edge)</span>
+      </div>
+    </footer>
+  </div>
+
+
+
+
+
+</body></html>

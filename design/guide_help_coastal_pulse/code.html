@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.aurora-glow-violet{background:radial-gradient(circle at 15% 10%, rgba(124,58,237,0.18) 0%, transparent 45%);}.aurora-glow-cyan{background:radial-gradient(circle at 85% 20%, rgba(68,226,205,0.12) 0%, transparent 40%);}.aurora-glow-lavender{background:radial-gradient(circle at 50% 90%, rgba(171,159,242,0.12) 0%, transparent 50%);}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary-container": "#ab9ff2", "tertiary": "#7bd0ff", "on-surface": "#e5e0f0", "primary": "#c9bfff", "on-tertiary-fixed": "#001e2c", "background": "#13121c", "tertiary-fixed": "#c4e7ff", "primary-fixed-dim": "#c9bfff", "surface-tint": "#c9bfff", "on-primary-container": "#3e327e", "daylight-canvas": "#F4F3FF", "inverse-surface": "#e5e0f0", "on-tertiary-container": "#00435d", "sky-verified": "#38BDF8", "error-container": "#93000a", "on-error": "#690005", "coral-hold": "#F43F5E", "secondary-container": "#03c6b2", "secondary-fixed": "#62fae3", "surface-container-lowest": "#0e0d17", "primary-fixed": "#e5deff", "on-error-container": "#ffdad6", "surface-container-highest": "#35333f", "on-background": "#e5e0f0", "surface-container-low": "#1c1a25", "on-secondary": "#003731", "secondary": "#44e2cd", "error": "#ffb4ab", "secondary-fixed-dim": "#3cddc7", "surface-bright": "#393843", "on-secondary-container": "#004d44", "on-primary-fixed": "#1a075a", "outline-variant": "#484550", "emerald-fast-track": "#10B981", "on-surface-variant": "#c9c4d2", "amber-discrepancy": "#F59E0B", "on-secondary-fixed-variant": "#005047", "on-tertiary-fixed-variant": "#004c69", "on-primary": "#30236f", "on-primary-fixed-variant": "#473b87", "on-secondary-fixed": "#00201c", "surface": "#13121c", "surface-dim": "#13121c", "inverse-on-surface": "#312f3a", "surface-container": "#201e29", "surface-container-high": "#2a2934", "on-tertiary": "#00354a", "indigo-rule": "#6366F1", "daylight-violet": "#6D28D9", "surface-variant": "#35333f", "outline": "#938f9c", "tertiary-fixed-dim": "#7bd0ff", "electric-violet": "#7C3AED", "inverse-primary": "#5f54a0", "tertiary-container": "#2ab5f0" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-md": "1rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "margin": "1.5rem", "gutter": "1rem", "space-xl": "2rem", "space-xs": "0.25rem" }, "fontFamily": { "title-md": [ "Plus Jakarta Sans" ], "display-lg": [ "Plus Jakarta Sans" ], "label-sm": [ "Plus Jakarta Sans" ], "headline-lg-mobile": [ "Plus Jakarta Sans" ], "body-md": [ "Inter" ], "headline-sm": [ "Plus Jakarta Sans" ], "label-md": [ "Plus Jakarta Sans" ], "display-lg-mobile": [ "Plus Jakarta Sans" ], "headline-lg": [ "Plus Jakarta Sans" ], "body-lg": [ "Inter" ], "body-sm": [ "Inter" ], "label-lg": [ "Plus Jakarta Sans" ], "headline-md": [ "Plus Jakarta Sans" ] }, "fontSize": { "title-md": [ "16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" } ], "display-lg": [ "44px", { "lineHeight": "52px", "letterSpacing": "-0.025em", "fontWeight": "700" } ], "label-sm": [ "11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" } ], "headline-lg-mobile": [ "26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" } ], "body-md": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ], "headline-sm": [ "20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "label-md": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" } ], "display-lg-mobile": [ "32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "headline-lg": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "body-lg": [ "16px", { "lineHeight": "24px", "fontWeight": "400" } ], "body-sm": [ "12px", { "lineHeight": "18px", "fontWeight": "400" } ], "label-lg": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" } ], "headline-md": [ "24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" } ] } } } };</script></head><body class="bg-surface-container-lowest font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden"><div class="fixed inset-0 pointer-events-none z-0"><div class="absolute inset-0 aurora-glow-violet"></div><div class="absolute inset-0 aurora-glow-cyan"></div><div class="absolute inset-0 aurora-glow-lavender"></div></div><aside class="fixed left-0 top-0 h-full w-[240px] bg-[#121020]/80 backdrop-blur-2xl z-50 flex flex-col justify-between p-space-md shadow-[0_12px_32px_rgba(0,0,0,0.45)]"><div class="flex flex-col gap-space-lg"><div class="flex items-center justify-between px-space-xs"><div class="flex items-center gap-space-sm"><img alt="Coastal Pulse Brand Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrA2EFasnNikOFGgc8C8XiFyhM9630fy7oMfGN01iybzjsAabL-7r-bkTFH6MH5DLxoM39iennoXydgwkN_3h7QRXZ_r1jw1NTza4cNExrReSSFKeWuk5nouh0a3WweRlh4iBPnuTQ_GXSYfp3-egRFLylDougYgNzXKQTxRHA13hQkDLJSokHzg-yDO2yBEyOqJczzxrJVmLzZ14DOk7ubALE6uYrBw_rVJ9msEOzFR"/><span class="font-headline-sm text-title-md tracking-tight text-on-surface">Coastal Pulse</span></div><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-primary-container/20 text-primary font-bold">Slice 1</span></div><nav class="flex flex-col gap-1.5" data-active-classes="bg-gradient-to-r from-electric-violet to-primary-container text-white shadow-[0_4px_20px_rgba(139,92,246,0.45)] font-title-md"><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="triage-queue" href="#">Triage Queue</a><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="lc-copilot-chat" href="#">LC Copilot Chat</a><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="agent-orchestrator" href="#">Agent Orchestrator</a><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="prompt-studio" href="#">Prompt Studio</a><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="guide-and-help" href="#">Guide &amp; Help</a></nav></div><div class="p-space-md rounded-2xl bg-surface-container-low/70 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface"><span class="w-2 h-2 rounded-full bg-emerald-fast-track animate-pulse"></span><span>India AI Gateway • Live</span></div><div class="flex items-center"><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant">2023 Legacy Rules: Muted</span></div></div></aside><div class="pl-[240px] relative z-10"><header class="fixed top-0 left-[240px] right-0 h-16 bg-surface-container-lowest/60 backdrop-blur-xl z-40 px-space-lg flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-container-low/80 backdrop-blur-md"><span class="w-2 h-2 rounded-full bg-sky-verified animate-ping"></span><span class="font-label-md text-label-md text-on-surface">Pilot Centre 1 • Intraday Digital Portal (2 PM Hold Waived)</span></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-container-low/80 backdrop-blur-md shadow-[0_4px_20px_rgba(139,92,246,0.2)]"><button class="w-6 h-6 rounded-full bg-gradient-to-r from-electric-violet to-secondary flex items-center justify-center text-white" type="button"><span class="material-symbols-outlined text-[16px]">play_arrow</span></button><div class="flex items-center gap-0.5 h-4 px-1"><span class="w-0.5 h-3 bg-electric-violet rounded-full animate-pulse"></span><span class="w-0.5 h-4 bg-primary-container rounded-full"></span><span class="w-0.5 h-2 bg-secondary rounded-full animate-pulse"></span><span class="w-0.5 h-4 bg-sky-verified rounded-full"></span><span class="w-0.5 h-2 bg-indigo-rule rounded-full"></span><span class="w-0.5 h-3 bg-secondary-container rounded-full animate-pulse"></span></div><span class="font-label-sm text-label-sm text-on-surface">Shift Audio Brief • 0:24</span><button class="text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">notifications_active</span></button></div><div class="flex items-center p-1 rounded-full bg-surface-container-low/80 backdrop-blur-md"><button class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-primary" type="button"><span class="material-symbols-outlined text-[14px]">dark_mode</span></button><button class="w-6 h-6 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[14px]">light_mode</span></button></div><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdIGy0T-4k-sPpGoWkHAT0eRK6g-y7Vmq3T8AlkYapG_3ntF7GjCKdgaqTURajk8RuOSXPq5bvKnwj0_-IT6KRme-F9WKXfU8DTCacugQadE1L9gwooeQrn4hVIf78SIxBuBQC2EjYJn7Bxlyf2iFXkcfUQ5tFLBm-fMa_VC47bvOHMzti9PNoXM0rP9orasLRw1koaU_4rhbzFSkHDvBaCI243uZeTdXootd6pkD6"/><div class="hidden md:flex flex-col"><span class="font-label-md text-label-md text-on-surface">Meera K.</span><span class="font-label-sm text-label-sm text-on-surface-variant">Senior CDCS</span></div></div></div></header><main class="relative pt-16 w-full min-h-screen p-space-lg"><div class="flex flex-col w-full gap-space-lg">
+<!-- TOP HERO BENTO BANNER -->
+<section class="relative w-full rounded-2xl overflow-hidden bg-gradient-to-br from-[#19162b]/90 via-surface-container-low/95 to-[#121020]/90 backdrop-blur-2xl shadow-[0_16px_40px_rgba(0,0,0,0.55)] p-space-lg md:p-space-xl">
+<!-- Atmospheric Ambient Glows contained inside parent -->
+<div class="absolute -top-24 -left-12 w-96 h-96 rounded-full bg-electric-violet/20 blur-3xl pointer-events-none"></div>
+<div class="absolute top-1/2 right-12 w-80 h-80 rounded-full bg-secondary/15 blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-16 left-1/3 w-72 h-72 rounded-full bg-primary-container/15 blur-3xl pointer-events-none"></div>
+<!-- Inner top specular highlight bar -->
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-primary-container/50 to-transparent"></div>
+<div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<!-- Left Narrative Column -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-electric-violet/20 text-primary font-label-sm text-label-sm shadow-[0_0_12px_rgba(124,58,237,0.35)]">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+<span>UCP 600 Operating Architecture</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-emerald-fast-track/15 text-emerald-fast-track font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-fast-track animate-ping"></span>
+<span>Intraday Portal Live</span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Slice 1 Reference Guide</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+            From 4 Days in Queue to <span class="bg-gradient-to-r from-primary-container via-secondary to-tertiary bg-clip-text text-transparent">1-Day Fast-Track</span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
+            Coastal Pulse pre-checks incoming digital PDF presentation packages intraday—slashing standard manual reconciliation latency while preserving 100% CDCS legal ownership and compliance accountability.
+          </p>
+</div>
+<!-- Benefit Badges -->
+<div class="flex flex-wrap items-center gap-space-sm pt-space-xs">
+<div class="flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high/80 shadow-md">
+<div class="w-5 h-5 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[14px]">gavel</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Zero Autonomous Comply Decisions</span>
+</div>
+<div class="flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high/80 shadow-md">
+<div class="w-5 h-5 rounded-full bg-primary-container/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">ISBP 821 Nuance Filtered</span>
+</div>
+<div class="flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high/80 shadow-md">
+<div class="w-5 h-5 rounded-full bg-sky-verified/20 flex items-center justify-center text-sky-verified">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">SHA-256 Token Vault</span>
+</div>
+</div>
+</div>
+<!-- Right Interactive Glassmorphic Tour Player Card -->
+<div class="lg:col-span-5 w-full">
+<div class="relative rounded-2xl bg-surface-container/70 backdrop-blur-xl p-space-md shadow-[0_12px_32px_rgba(0,0,0,0.5)] flex flex-col gap-space-md overflow-hidden">
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
+<!-- Card Header & Badge -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-7 h-7 rounded-lg bg-electric-violet/30 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Interactive Audio Tour</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Intraday Operating Walkthrough</span>
+</div>
+</div>
+<button class="px-space-xs py-0.5 rounded-full bg-surface-container-highest font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" id="playback-speed-btn">
+              1.0x
+            </button>
+</div>
+<!-- Soundwave Scrubber -->
+<div class="flex flex-col gap-space-xs bg-surface-container-lowest/60 rounded-xl p-space-sm shadow-inner">
+<div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span class="text-primary font-medium" id="audio-current-time">01:12</span>
+<span class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-fast-track animate-pulse"></span>
+                Voice Synthesis v2.4
+              </span>
+<span>02:30</span>
+</div>
+<!-- Waveform bars -->
+<div class="flex items-center justify-between gap-1 h-10 px-1 cursor-pointer group" id="waveform-scrubber" title="Click to seek">
+<span class="w-1.5 h-4 bg-electric-violet rounded-full transition-all group-hover:h-5"></span>
+<span class="w-1.5 h-6 bg-primary-container rounded-full transition-all group-hover:h-7"></span>
+<span class="w-1.5 h-8 bg-electric-violet rounded-full transition-all group-hover:h-9"></span>
+<span class="w-1.5 h-10 bg-secondary rounded-full transition-all group-hover:h-10"></span>
+<span class="w-1.5 h-7 bg-primary-container rounded-full transition-all group-hover:h-8"></span>
+<span class="w-1.5 h-9 bg-secondary rounded-full transition-all group-hover:h-10"></span>
+<span class="w-1.5 h-5 bg-electric-violet rounded-full transition-all group-hover:h-6"></span>
+<span class="w-1.5 h-8 bg-sky-verified rounded-full transition-all group-hover:h-9"></span>
+<!-- Scrubber Head line -->
+<span class="w-1.5 h-10 bg-on-surface rounded-full shadow-[0_0_8px_rgba(255,255,255,0.7)] animate-pulse"></span>
+<!-- Unplayed bars -->
+<span class="w-1.5 h-7 bg-surface-container-highest rounded-full"></span>
+<span class="w-1.5 h-5 bg-surface-container-highest rounded-full"></span>
+<span class="w-1.5 h-9 bg-surface-container-highest rounded-full"></span>
+<span class="w-1.5 h-4 bg-surface-container-highest rounded-full"></span>
+<span class="w-1.5 h-6 bg-surface-container-highest rounded-full"></span>
+<span class="w-1.5 h-3 bg-surface-container-highest rounded-full"></span>
+<span class="w-1.5 h-5 bg-surface-container-highest rounded-full"></span>
+</div>
+</div>
+<!-- Controls & Active Chapters -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<button class="w-8 h-8 rounded-full bg-surface-container-high hover:bg-surface-container-highest flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" title="Rewind 10s">
+<span class="material-symbols-outlined text-[16px]">replay_10</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-gradient-to-tr from-electric-violet via-primary-container to-secondary flex items-center justify-center text-surface-container-lowest shadow-[0_4px_20px_rgba(171,159,242,0.45)] hover:scale-105 active:scale-95 transition-all" id="main-play-toggle" title="Toggle Playback">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">pause</span>
+</button>
+<button class="w-8 h-8 rounded-full bg-surface-container-high hover:bg-surface-container-highest flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" title="Forward 10s">
+<span class="material-symbols-outlined text-[16px]">forward_10</span>
+</button>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">graphic_eq</span>
+<span>Active Track: Chapter 2</span>
+</div>
+</div>
+<!-- Chapter Pills -->
+<div class="grid grid-cols-3 gap-1.5 pt-space-xs">
+<button class="flex items-center justify-center px-space-xs py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm transition-all text-center">
+                1. Intraday Queue
+              </button>
+<button class="flex items-center justify-center px-space-xs py-1.5 rounded-lg bg-gradient-to-r from-electric-violet/80 to-primary-container/80 text-white font-label-sm text-label-sm shadow-[0_2px_12px_rgba(139,92,246,0.4)] text-center font-medium">
+                2. Cited Copilot
+              </button>
+<button class="flex items-center justify-center px-space-xs py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm transition-all text-center">
+                3. Human Sign-Off
+              </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- MIDDLE SECTION: 5-STEP VISUAL WORKFLOW CARDS -->
+<section class="flex flex-col gap-space-md w-full">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container shadow-[0_0_10px_rgba(171,159,242,0.8)]"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">The 5-Stage Intraday Presentation Flow</h2>
+</div>
+<div class="hidden sm:flex items-center gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> 100% Deterministic Safe
+        </span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-amber-discrepancy"></span> CDCS Sign-Off Required
+        </span>
+</div>
+</div>
+<!-- 5 Horizontal Connected Bento Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-md relative">
+<!-- STEP 1: Intraday Portal Intake -->
+<div class="group relative rounded-2xl bg-surface-container/70 backdrop-blur-xl p-space-md shadow-[0_8px_24px_rgba(0,0,0,0.35)] flex flex-col justify-between hover:bg-surface-container-high/80 transition-all duration-300">
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-sky-verified/60 to-transparent"></div>
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-sky-verified/15 text-sky-verified font-bold">
+              STAGE 01
+            </span>
+<div class="w-8 h-8 rounded-xl bg-sky-verified/10 flex items-center justify-center text-sky-verified shadow-[0_0_12px_rgba(56,189,248,0.2)]">
+<span class="material-symbols-outlined text-[18px]">cloud_upload</span>
+</div>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Intraday Portal Intake</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 leading-relaxed">
+              38% digital presentation PDFs enter immediately without legacy 2 PM batch holds; sandboxed OCR extracts multi-page text behind SHA-256 token barrier.
+            </p>
+</div>
+</div>
+<div class="pt-space-md mt-space-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-sky-verified flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock</span> Zero Data Leak
+          </span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:translate-x-1 group-hover:text-sky-verified transition-all">arrow_forward</span>
+</div>
+</div>
+<!-- STEP 2: Deterministic UCP 600 -->
+<div class="group relative rounded-2xl bg-surface-container/70 backdrop-blur-xl p-space-md shadow-[0_8px_24px_rgba(0,0,0,0.35)] flex flex-col justify-between hover:bg-surface-container-high/80 transition-all duration-300">
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-rule/60 to-transparent"></div>
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-indigo-rule/15 text-primary font-bold">
+              STAGE 02
+            </span>
+<div class="w-8 h-8 rounded-xl bg-indigo-rule/10 flex items-center justify-center text-indigo-rule shadow-[0_0_12px_rgba(99,102,241,0.2)]">
+<span class="material-symbols-outlined text-[18px]">calculate</span>
+</div>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Deterministic UCP 600</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 leading-relaxed">
+              100% deterministic Python checks for presentation periods (Art. 14c), L/C expiry math, and currency consistency without LLM hallucination risk.
+            </p>
+</div>
+</div>
+<div class="pt-space-md mt-space-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">rule</span> 0% Hallucination
+          </span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:translate-x-1 group-hover:text-primary transition-all">arrow_forward</span>
+</div>
+</div>
+<!-- STEP 3: Cited LLM + Sanctions -->
+<div class="group relative rounded-2xl bg-surface-container/70 backdrop-blur-xl p-space-md shadow-[0_8px_24px_rgba(0,0,0,0.35)] flex flex-col justify-between hover:bg-surface-container-high/80 transition-all duration-300">
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-electric-violet/60 to-transparent"></div>
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-electric-violet/20 text-primary-container font-bold">
+              STAGE 03
+            </span>
+<div class="w-8 h-8 rounded-xl bg-electric-violet/20 flex items-center justify-center text-primary-container shadow-[0_0_12px_rgba(124,58,237,0.3)]">
+<span class="material-symbols-outlined text-[18px]">psychology</span>
+</div>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Cited LLM + Sanctions</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 leading-relaxed">
+              Verbatim Field 45A goods description quotes linked to PDF line items + automated Day-0 OFSI/UN vessel pre-screen with highlighted bounding boxes.
+            </p>
+</div>
+</div>
+<div class="pt-space-md mt-space-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">format_quote</span> Verbatim Links
+          </span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:translate-x-1 group-hover:text-primary-container transition-all">arrow_forward</span>
+</div>
+</div>
+<!-- STEP 4: Critique & Fast-Track -->
+<div class="group relative rounded-2xl bg-surface-container/70 backdrop-blur-xl p-space-md shadow-[0_8px_24px_rgba(0,0,0,0.35)] flex flex-col justify-between hover:bg-surface-container-high/80 transition-all duration-300">
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-fast-track/60 to-transparent"></div>
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-emerald-fast-track/15 text-emerald-fast-track font-bold">
+              STAGE 04
+            </span>
+<div class="w-8 h-8 rounded-xl bg-emerald-fast-track/15 flex items-center justify-center text-emerald-fast-track shadow-[0_0_12px_rgba(16,185,129,0.2)]">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Critique &amp; Fast-Track</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 leading-relaxed">
+              Critique Guard suppresses harmless formatting noise; 0-flag clean presentations are instantly routed into the high-confidence 1-Day Fast-Track Lane.
+            </p>
+</div>
+</div>
+<div class="pt-space-md mt-space-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-emerald-fast-track flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">bolt</span> 0-Flag Routed
+          </span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:translate-x-1 group-hover:text-emerald-fast-track transition-all">arrow_forward</span>
+</div>
+</div>
+<!-- STEP 5: CDCS Officer Decides -->
+<div class="group relative rounded-2xl bg-surface-container/70 backdrop-blur-xl p-space-md shadow-[0_8px_24px_rgba(0,0,0,0.35)] flex flex-col justify-between hover:bg-surface-container-high/80 transition-all duration-300">
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-amber-discrepancy/60 to-transparent"></div>
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-amber-discrepancy/15 text-amber-discrepancy font-bold">
+              STAGE 05
+            </span>
+<div class="w-8 h-8 rounded-xl bg-amber-discrepancy/15 flex items-center justify-center text-amber-discrepancy shadow-[0_0_12px_rgba(245,158,11,0.2)]">
+<span class="material-symbols-outlined text-[18px]">fingerprint</span>
+</div>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">CDCS Officer Decides</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 leading-relaxed">
+              Human CDCS reviewer examines verbatim quotes, exercises regulatory judgment, and keys the official MT734/comply transaction into the bank Trade UI.
+            </p>
+</div>
+</div>
+<div class="pt-space-md mt-space-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-amber-discrepancy flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">person_check</span> 100% CDCS Held
+          </span>
+<span class="material-symbols-outlined text-[18px] text-amber-discrepancy">check_circle</span>
+</div>
+</div>
+</div>
+</section>
+<!-- BOTTOM 2-COLUMN INTERACTIVE BENTO GRID -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg w-full">
+<!-- LEFT CARD: AI Assist vs Human Legal Authority Governance Matrix (50%) -->
+<div class="lg:col-span-6 rounded-2xl bg-surface-container/70 backdrop-blur-xl p-space-lg shadow-[0_12px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between relative overflow-hidden">
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-primary-container/40 to-transparent"></div>
+<div class="flex flex-col gap-space-md">
+<!-- Header -->
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-electric-violet/30 to-indigo-rule/30 flex items-center justify-center text-primary shadow-md">
+<span class="material-symbols-outlined text-[22px]">balance</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-title-md text-title-md text-on-surface">AI Assist vs. Human Legal Authority</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Strict Separation of Powers (Tier-1 Architecture)</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-secondary-container/15 text-secondary font-semibold">
+            ICC Compliant
+          </span>
+</div>
+<!-- 2 Column Comparison Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md pt-space-xs">
+<!-- Left Column: What AI Prepares -->
+<div class="flex flex-col gap-space-sm bg-surface-container-low/70 rounded-xl p-space-md shadow-inner">
+<div class="flex items-center gap-space-xs pb-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">smart_toy</span>
+<span class="font-title-md text-title-md text-primary">What AI Prepares</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Automated evidentiary aggregation &amp; document parsing:</p>
+<div class="flex flex-col gap-2 pt-1">
+<div class="flex items-start gap-2 p-2 rounded-lg bg-surface-container/80 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-secondary text-[16px] mt-0.5">difference</span>
+<span>Multi-document verbatim diffs &amp; Field 45A matches</span>
+</div>
+<div class="flex items-start gap-2 p-2 rounded-lg bg-surface-container/80 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-secondary text-[16px] mt-0.5">percent</span>
+<span>Mathematical rounding &amp; tolerance checks (+/- 5%)</span>
+</div>
+<div class="flex items-start gap-2 p-2 rounded-lg bg-surface-container/80 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-secondary text-[16px] mt-0.5">filter_alt_off</span>
+<span>Suppressed punctuation &amp; font variance noise (ISBP 821)</span>
+</div>
+<div class="flex items-start gap-2 p-2 rounded-lg bg-surface-container/80 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-secondary text-[16px] mt-0.5">draft</span>
+<span>Pre-drafted SWIFT MT734 notice discrepancy wording</span>
+</div>
+</div>
+</div>
+<!-- Right Column: Where Humans Always Sign -->
+<div class="flex flex-col gap-space-sm bg-surface-container-low/70 rounded-xl p-space-md shadow-inner">
+<div class="flex items-center gap-space-xs pb-space-xs">
+<span class="material-symbols-outlined text-coral-hold text-[18px]">shield_person</span>
+<span class="font-title-md text-title-md text-coral-hold">Where Humans Sign</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Non-delegable regulatory decisions &amp; legal binding:</p>
+<div class="flex flex-col gap-2 pt-1">
+<div class="flex items-start gap-2 p-2 rounded-lg bg-surface-container/80 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-amber-discrepancy text-[16px] mt-0.5">verified</span>
+<span>Final "Comply" or "Discrepant" verdict entry</span>
+</div>
+<div class="flex items-start gap-2 p-2 rounded-lg bg-surface-container/80 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-coral-hold text-[16px] mt-0.5">gavel</span>
+<span>Sanctions &amp; vessel false-match clearance waiver</span>
+</div>
+<div class="flex items-start gap-2 p-2 rounded-lg bg-surface-container/80 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-amber-discrepancy text-[16px] mt-0.5">send</span>
+<span>Exporter formal rejection issuance via Core Banking UI</span>
+</div>
+<div class="flex items-start gap-2 p-2 rounded-lg bg-surface-container/80 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-coral-hold text-[16px] mt-0.5">key</span>
+<span>Regulatory audit sign-off with CDCS credential token</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Matrix Bottom Callout -->
+<div class="mt-space-md pt-space-sm flex items-center justify-between bg-surface-container-highest/40 rounded-xl px-space-md py-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-emerald-fast-track text-[18px]">security</span>
+<span class="font-label-sm text-label-sm text-on-surface">Air-Gapped Core Banking Integration: No automated write-backs.</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Policy CP-882-v4</span>
+</div>
+</div>
+<!-- RIGHT CARD: Ask the Onboarding Copilot & Quick FAQs (50%) -->
+<div class="lg:col-span-6 rounded-2xl bg-surface-container/70 backdrop-blur-xl p-space-lg shadow-[0_12px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between relative overflow-hidden">
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-secondary/40 to-transparent"></div>
+<div class="flex flex-col gap-space-md">
+<!-- Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-secondary/30 to-electric-violet/30 flex items-center justify-center text-secondary shadow-md">
+<span class="material-symbols-outlined text-[22px]">contact_support</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-title-md text-title-md text-on-surface">Ask the Onboarding Copilot</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Intraday Guide, Nuances &amp; Operational FAQs</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-surface-container-highest text-primary font-medium">
+            3 Articles
+          </span>
+</div>
+<!-- Sleek Interactive Accordion Pills -->
+<div class="flex flex-col gap-space-xs" id="faq-accordion-group">
+<!-- FAQ Item 1 (Active/Expanded) -->
+<div class="rounded-xl bg-surface-container-low/90 overflow-hidden transition-all duration-300">
+<button class="w-full flex items-center justify-between p-space-md text-left faq-trigger" data-target="faq-answer-1">
+<div class="flex items-center gap-space-sm">
+<div class="w-6 h-6 rounded-md bg-electric-violet/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[15px]">help</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface">Why can't the AI automatically mark an LC as "Comply"?</span>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px] transition-transform duration-200" id="faq-icon-1">expand_less</span>
+</button>
+<div class="px-space-md pb-space-md pt-0 text-on-surface-variant font-body-sm text-body-sm leading-relaxed" id="faq-answer-1">
+<div class="p-space-sm rounded-lg bg-surface-container/60 flex flex-col gap-1.5">
+<p>
+                  Under International Chamber of Commerce (ICC) uniform customs and standard banking rules (UCP 600 Art. 14a), the issuing or nominated bank incurs absolute legal liability upon taking up compliant documents.
+                </p>
+<p class="text-primary-container">
+                  Coastal Pulse is engineered on an <strong>advisory-only architecture</strong>. The system provides zero-friction evidence synthesis and verbatim Field 45A extracts, but CDCS-certified checkers hold exclusive digital sign-off authority.
+                </p>
+</div>
+</div>
+</div>
+<!-- FAQ Item 2 (Collapsed) -->
+<div class="rounded-xl bg-surface-container-low/90 overflow-hidden transition-all duration-300">
+<button class="w-full flex items-center justify-between p-space-md text-left faq-trigger" data-target="faq-answer-2">
+<div class="flex items-center gap-space-sm">
+<div class="w-6 h-6 rounded-md bg-secondary/15 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[15px]">filter_alt</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface">How does the Critique Agent prevent 2023-style false alarms?</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] transition-transform duration-200" id="faq-icon-2">expand_more</span>
+</button>
+<div class="px-space-md pb-space-md pt-0 text-on-surface-variant font-body-sm text-body-sm leading-relaxed hidden" id="faq-answer-2">
+<div class="p-space-sm rounded-lg bg-surface-container/60 flex flex-col gap-1.5">
+<p>
+                  Legacy rules triggered false discrepancies for minor typographic variances (e.g., "Ltd" vs "Limited", hyphens in bill of lading numbers, or rounded decimal pennies).
+                </p>
+<p class="text-secondary">
+                  Our Critique Guard evaluates potential flags against ISBP 821 paragraphs A21–A28 before they hit your queue—muting frivolous alerts while rigorously protecting critical goods specifications.
+                </p>
+</div>
+</div>
+</div>
+<!-- FAQ Item 3 (Collapsed) -->
+<div class="rounded-xl bg-surface-container-low/90 overflow-hidden transition-all duration-300">
+<button class="w-full flex items-center justify-between p-space-md text-left faq-trigger" data-target="faq-answer-3">
+<div class="flex items-center gap-space-sm">
+<div class="w-6 h-6 rounded-md bg-amber-discrepancy/15 flex items-center justify-center text-amber-discrepancy">
+<span class="material-symbols-outlined text-[15px]">document_scanner</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface">What happens if a scanned PDF is low-contrast or corrupted?</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] transition-transform duration-200" id="faq-icon-3">expand_more</span>
+</button>
+<div class="px-space-md pb-space-md pt-0 text-on-surface-variant font-body-sm text-body-sm leading-relaxed hidden" id="faq-answer-3">
+<div class="p-space-sm rounded-lg bg-surface-container/60 flex flex-col gap-1.5">
+<p>
+                  If character confidence falls below 94.5% across critical fields (Invoice Total, B/L On-Board Date, or Consignee), the intake gateway automatically routes the file to the "Manual OCR Triage" lane with an inspection callout.
+                </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Floating Chat Bar -->
+<div class="mt-space-md pt-space-xs">
+<form class="relative flex items-center w-full rounded-full bg-surface-container-lowest/80 p-1.5 pl-3 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-xl" id="copilot-input-form" onsubmit="event.preventDefault();">
+<!-- Glowing violet AI orb -->
+<div class="flex items-center gap-2">
+<div class="relative w-7 h-7 rounded-full bg-gradient-to-tr from-electric-violet via-primary-container to-secondary flex items-center justify-center text-white shadow-[0_0_12px_rgba(139,92,246,0.5)]">
+<span class="material-symbols-outlined text-[15px] animate-spin" style="animation-duration: 8s;">neurology</span>
+</div>
+</div>
+<input class="w-full bg-transparent px-space-sm py-1.5 text-on-surface placeholder:text-on-surface-variant/70 font-body-sm text-body-sm focus:outline-none min-w-0" placeholder="Ask anything about UCP 600 rules, citations, or Slice 1 scope..." type="text"/>
+<div class="flex items-center gap-1.5 pr-1">
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" title="Voice Input" type="button">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+</button>
+<button class="w-8 h-8 rounded-full bg-gradient-to-r from-electric-violet to-primary-container flex items-center justify-center text-white shadow-[0_0_12px_rgba(124,58,237,0.4)] hover:scale-105 active:scale-95 transition-all" title="Submit Question" type="submit">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+</button>
+</div>
+</form>
+</div>
+</div>
+</section>
+</div>
+<script>
+  // Simple interactive accordion logic for the FAQs
+  document.querySelectorAll('.faq-trigger').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      const targetId = trigger.getAttribute('data-target');
+      const target = document.getElementById(targetId);
+      const icon = trigger.querySelector('.material-symbols-outlined:last-child');
+      
+      const isExpanded = !target.classList.contains('hidden');
+      
+      // Close all first for clean accordion behavior
+      document.querySelectorAll('#faq-accordion-group > div > div').forEach(content => {
+        content.classList.add('hidden');
+      });
+      document.querySelectorAll('#faq-accordion-group .faq-trigger .material-symbols-outlined:last-child').forEach(ic => {
+        ic.textContent = 'expand_more';
+        ic.classList.remove('text-primary');
+        ic.classList.add('text-on-surface-variant');
+      });
+
+      if (!isExpanded) {
+        target.classList.remove('hidden');
+        icon.textContent = 'expand_less';
+        icon.classList.add('text-primary');
+        icon.classList.remove('text-on-surface-variant');
+      }
+    });
+  });
+
+  // Audio Tour Play/Pause Toggle
+  const playToggleBtn = document.getElementById('main-play-toggle');
+  let isPlaying = true;
+  if (playToggleBtn) {
+    playToggleBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      const icon = playToggleBtn.querySelector('.material-symbols-outlined');
+      if (isPlaying) {
+        icon.textContent = 'pause';
+      } else {
+        icon.textContent = 'play_arrow';
+      }
+    });
+  }
+
+  // Speed selector toggle
+  const speedBtn = document.getElementById('playback-speed-btn');
+  const speeds = ['1.0x', '1.25x', '1.5x'];
+  let currentSpeedIdx = 0;
+  if (speedBtn) {
+    speedBtn.addEventListener('click', () => {
+      currentSpeedIdx = (currentSpeedIdx + 1) % speeds.length;
+      speedBtn.textContent = speeds[currentSpeedIdx];
+    });
+  }
+</script></main></div></body></html>

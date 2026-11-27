@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_dashboard" name="shell-type"/>
+<title>LC Copilot Chat (Light Mode) — Coastal Pulse</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    .aurora-mesh-blue { background: radial-gradient(circle at 18% 12%, rgba(219, 234, 254, 0.75) 0%, transparent 45%); }
+    .aurora-mesh-aqua { background: radial-gradient(circle at 82% 16%, rgba(207, 250, 254, 0.65) 0%, transparent 42%); }
+    .aurora-mesh-mint { background: radial-gradient(circle at 50% 95%, rgba(209, 250, 229, 0.55) 0%, transparent 48%); }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "canvas-base": "#F3F7FC",
+            "maritime-navy": "#0F172A",
+            "coastal-slate": "#475569",
+            "sapphire-primary": "#1D4ED8",
+            "sapphire-light": "#2563EB",
+            "ocean-cyan": "#0EA5E9",
+            "coastal-teal": "#06B6D4",
+            "ice-border": "#DCE7F5",
+            "sky-soft": "#EFF6FF",
+            "sky-border": "#BFDBFE",
+            "emerald-mint": "#059669",
+            "emerald-soft": "#D1FAE5",
+            "amber-alert": "#D97706",
+            "amber-soft": "#FEF3C7",
+            "amber-border": "#FCD34D"
+          },
+          fontFamily: {
+            "headline": ["Plus Jakarta Sans", "sans-serif"],
+            "body": ["Inter", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-canvas-base font-body text-maritime-navy antialiased min-h-screen relative overflow-x-hidden">
+<!-- Soft Daylight Aurora Mesh Blurs (Sky Blue, Coastal Aqua, Seafoam Mint) -->
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute inset-0 aurora-mesh-blue"></div>
+<div class="absolute inset-0 aurora-mesh-aqua"></div>
+<div class="absolute inset-0 aurora-mesh-mint"></div>
+</div>
+<!-- Left Vertical Sidebar (240px wide, frosted white with ice-blue border) -->
+<aside class="fixed left-0 top-0 h-full w-[240px] bg-white/95 backdrop-blur-2xl z-50 flex flex-col justify-between p-4 border-r border-ice-border shadow-[0_10px_32px_rgba(37,99,235,0.06)]">
+<div class="flex flex-col gap-6">
+<!-- Brand Header -->
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-sapphire-primary to-ocean-cyan flex items-center justify-center shadow-[0_4px_14px_rgba(29,78,216,0.3)]">
+<span class="material-symbols-outlined text-[18px] text-white">waves</span>
+</div>
+<span class="font-headline text-[16px] tracking-tight text-maritime-navy font-bold">Coastal Pulse</span>
+</div>
+<span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-100/70 text-sapphire-primary font-bold">Slice 1</span>
+</div>
+<!-- Navigation links -->
+<nav class="flex flex-col gap-1.5">
+<a class="flex items-center px-3 py-2 rounded-xl text-[14px] text-coastal-slate hover:bg-slate-100 hover:text-maritime-navy transition-all font-medium" data-path="triage-queue" href="#">
+<span class="material-symbols-outlined text-[18px] mr-2 text-slate-400">dashboard</span>
+          Triage Queue
+        </a>
+<a aria-current="page" class="flex items-center px-3 py-2 rounded-xl text-[14px] font-semibold transition-all bg-gradient-to-r from-sapphire-primary to-ocean-cyan text-white shadow-[0_6px_18px_rgba(37,99,235,0.25)]" data-path="lc-copilot-chat" href="#">
+<span class="material-symbols-outlined text-[18px] mr-2 text-white">chat</span>
+          LC Copilot Chat
+        </a>
+<a class="flex items-center px-3 py-2 rounded-xl text-[14px] text-coastal-slate hover:bg-slate-100 hover:text-maritime-navy transition-all font-medium" data-path="agent-orchestrator" href="#">
+<span class="material-symbols-outlined text-[18px] mr-2 text-slate-400">hub</span>
+          Agent Orchestrator
+        </a>
+<a class="flex items-center px-3 py-2 rounded-xl text-[14px] text-coastal-slate hover:bg-slate-100 hover:text-maritime-navy transition-all font-medium" data-path="prompt-studio" href="#">
+<span class="material-symbols-outlined text-[18px] mr-2 text-slate-400">edit_note</span>
+          Prompt Studio
+        </a>
+<a class="flex items-center px-3 py-2 rounded-xl text-[14px] text-coastal-slate hover:bg-slate-100 hover:text-maritime-navy transition-all font-medium" data-path="guide-and-help" href="#">
+<span class="material-symbols-outlined text-[18px] mr-2 text-slate-400">help_outline</span>
+          Guide &amp; Help
+        </a>
+</nav>
+</div>
+<!-- Bottom pinned status widget -->
+<div class="p-3.5 rounded-2xl bg-sky-soft/80 border border-sky-border backdrop-blur-md shadow-[0_4px_16px_rgba(37,99,235,0.05)] flex flex-col gap-1.5">
+<div class="flex items-center gap-2 text-[12px] font-semibold text-maritime-navy">
+<span class="w-2 h-2 rounded-full bg-emerald-mint animate-pulse"></span>
+<span>India AI Gateway • Live</span>
+</div>
+<div class="flex items-center">
+<span class="text-[11px] px-2 py-0.5 rounded-full bg-white text-coastal-slate font-medium border border-ice-border">2023 Legacy Rules: Muted</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="pl-[240px] relative z-10">
+<!-- Top Floating Utility Bar (64px height) -->
+<header class="fixed top-0 left-[240px] right-0 h-16 bg-white/85 backdrop-blur-xl z-40 px-6 flex items-center justify-between border-b border-ice-border shadow-[0_2px_12px_rgba(37,99,235,0.04)]">
+<!-- Left Chips -->
+<div class="flex items-center gap-2 flex-wrap overflow-hidden">
+<div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-ice-border shadow-sm">
+<span class="w-2 h-2 rounded-full bg-sapphire-light animate-ping"></span>
+<span class="text-[12px] text-maritime-navy font-semibold font-headline">LC-2026-8842 • Pune Precision Auto ($685,000 EUR)</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E0F2FE] text-[#0284C7] font-semibold text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#0284C7]"></span>
+<span>Deterministic Rules: 2/3 Clear</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-soft text-amber-alert font-semibold text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-alert"></span>
+<span>2 Cited Flags</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-soft text-emerald-mint font-semibold text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-mint"></span>
+<span>Sanctions API: 0 Hits</span>
+</div>
+</div>
+<!-- Right Action Chips & Profile -->
+<div class="flex items-center gap-3 flex-shrink-0">
+<!-- Audio Briefing waveform player pill -->
+<div class="flex items-center gap-2 px-3 py-1 rounded-full bg-sky-soft border border-sky-border shadow-sm">
+<button class="w-6 h-6 rounded-full bg-gradient-to-r from-sapphire-light to-coastal-teal flex items-center justify-center text-white shadow-sm" type="button">
+<span class="material-symbols-outlined text-[15px]">play_arrow</span>
+</button>
+<div class="flex items-center gap-0.5 h-4 px-0.5">
+<span class="w-0.5 h-3 bg-sapphire-primary rounded-full animate-pulse"></span>
+<span class="w-0.5 h-4 bg-sapphire-light rounded-full"></span>
+<span class="w-0.5 h-2 bg-coastal-teal rounded-full animate-pulse"></span>
+<span class="w-0.5 h-4 bg-ocean-cyan rounded-full"></span>
+<span class="w-0.5 h-2 bg-sapphire-primary rounded-full"></span>
+<span class="w-0.5 h-3 bg-coastal-teal rounded-full animate-pulse"></span>
+</div>
+<span class="text-[12px] text-maritime-navy font-medium">Shift Audio Brief</span>
+</div>
+<!-- Timer -->
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-coastal-slate font-medium text-[11px] border border-slate-200">
+<span class="material-symbols-outlined text-[14px] text-sapphire-primary">timer</span>
+<span>04m 12s</span>
+</div>
+<!-- Theme Switcher (Sun highlighted, Moon subdued) -->
+<div class="flex items-center p-0.5 rounded-full bg-slate-100 border border-slate-200">
+<button class="w-6 h-6 rounded-full bg-amber-soft text-amber-alert flex items-center justify-center shadow-xs" title="Light Mode Active" type="button">
+<span class="material-symbols-outlined text-[14px]">light_mode</span>
+</button>
+<button class="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors" title="Dark Mode Disabled" type="button">
+<span class="material-symbols-outlined text-[14px]">dark_mode</span>
+</button>
+</div>
+<!-- User Profile Chip -->
+<div class="flex items-center gap-2 pl-1">
+<img alt="Meera K" class="w-8 h-8 rounded-full object-cover ring-2 ring-sapphire-light/30" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdIGy0T-4k-sPpGoWkHAT0eRK6g-y7Vmq3T8AlkYapG_3ntF7GjCKdgaqTURajk8RuOSXPq5bvKnwj0_-IT6KRme-F9WKXfU8DTCacugQadE1L9gwooeQrn4hVIf78SIxBuBQC2EjYJn7Bxlyf2iFXkcfUQ5tFLBm-fMa_VC47bvOHMzti9PNoXM0rP9orasLRw1koaU_4rhbzFSkHDvBaCI243uZeTdXootd6pkD6"/>
+<div class="hidden xl:flex flex-col leading-tight">
+<span class="text-[12px] font-bold text-maritime-navy font-headline">Meera K.</span>
+<span class="text-[10px] text-coastal-slate font-medium">Senior CDCS</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Workspace Main -->
+<main class="relative pt-16 w-full min-h-screen p-5">
+<div class="flex flex-col w-full gap-4">
+<!-- Main Split Workspace Layout (12-Column Responsive Bento Grid) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 w-full items-start">
+<!-- LEFT PANEL: Cited Document Comparator (7 cols in 12-col grid = ~58%) -->
+<div class="xl:col-span-7 flex flex-col gap-3 bg-white/95 backdrop-blur-2xl rounded-2xl p-4 border border-ice-border shadow-[0_12px_36px_rgba(37,99,235,0.06)] relative">
+<!-- Specular Highlight Top Edge Accent (Clean sapphire glow) -->
+<div class="absolute inset-x-6 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-sapphire-primary/40 to-transparent pointer-events-none"></div>
+<!-- Comparator Header & Document Pills Strip -->
+<div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+<div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 max-w-full">
+<!-- Active Tab: Commercial Invoice in Sapphire -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sapphire-primary text-white shadow-[0_4px_12px_rgba(29,78,216,0.25)] transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">description</span>
+<span class="text-[12px] font-semibold font-headline">Commercial Invoice</span>
+<span class="w-4 h-4 rounded-full bg-white/20 text-white flex items-center justify-center text-[10px] font-bold">1</span>
+</button>
+<!-- Bill of Lading with Amber Alert -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-coastal-slate hover:text-maritime-navy hover:bg-slate-200 transition-all text-[12px] font-medium" type="button">
+<span class="material-symbols-outlined text-[16px]">sailing</span>
+<span class="font-headline">Bill of Lading</span>
+<span class="w-2 h-2 rounded-full bg-amber-alert animate-pulse"></span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-coastal-slate hover:text-maritime-navy hover:bg-slate-200 transition-all text-[12px] font-medium" type="button">
+<span class="material-symbols-outlined text-[16px]">inventory_2</span>
+<span class="font-headline">Packing List</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-coastal-slate hover:text-maritime-navy hover:bg-slate-200 transition-all text-[12px] font-medium" type="button">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span class="font-headline">Cert. of Origin</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-coastal-slate hover:text-maritime-navy hover:bg-slate-200 transition-all text-[12px] font-medium" type="button">
+<span class="material-symbols-outlined text-[16px]">shield</span>
+<span class="font-headline">Insurance</span>
+</button>
+</div>
+<!-- Document Metadata Pill -->
+<div class="flex items-center gap-1.5 text-coastal-slate text-[11px] font-medium bg-sky-soft border border-sky-border px-3 py-1 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-coastal-teal"></span>
+<span>Dual Feed Optical OCR</span>
+</div>
+</div>
+<!-- Side-by-Side Clause Diff Header (Box A vs Box B) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<!-- Box A: MT700 LC Clause (Blue Tinted Container) -->
+<div class="flex flex-col gap-1.5 p-3 rounded-xl bg-[#F0F7FF] border border-[#BAE6FD] relative overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1 text-sapphire-primary text-[11px]">
+<span class="material-symbols-outlined text-[15px]">account_balance</span>
+<span class="font-bold font-headline">LC Clause 45A (SWIFT MT700 API)</span>
+</div>
+<span class="text-[10px] text-coastal-slate font-semibold uppercase tracking-wider">Mandatory Spec</span>
+</div>
+<div class="bg-white p-2 rounded-lg font-mono text-[12px] text-maritime-navy border border-sky-border/70 flex items-center gap-2">
+<span class="text-sapphire-primary font-bold select-none">&gt;</span>
+<span class="tracking-tight font-medium">1,200 UNITS FORGED STEEL CRANKSHAFTS <span class="bg-sapphire-primary text-white px-1.5 py-0.5 rounded text-[11px] font-bold">GRADE 42CrMo4</span></span>
+</div>
+</div>
+<!-- Box B: Invoice Discrepancy Found (Amber Container) -->
+<div class="flex flex-col gap-1.5 p-3 rounded-xl bg-amber-50 border border-amber-200 relative overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1 text-amber-alert text-[11px]">
+<span class="material-symbols-outlined text-[15px]">warning</span>
+<span class="font-bold font-headline">Commercial Invoice • Page 2, Line 14</span>
+</div>
+<span class="text-[10px] bg-amber-soft text-amber-alert border border-amber-border px-2 py-0.5 rounded-full font-bold">Material Diff</span>
+</div>
+<div class="bg-white p-2 rounded-lg font-mono text-[12px] text-maritime-navy border border-amber-border flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="text-amber-alert font-bold select-none">!</span>
+<span class="tracking-tight text-maritime-navy font-medium">CRANKSHAFT ASSY <span class="bg-amber-soft text-amber-alert border border-amber-border px-1.5 py-0.5 rounded font-bold animate-pulse">GRADE 41Cr4</span></span>
+</div>
+<span class="material-symbols-outlined text-amber-alert text-[16px]">priority_high</span>
+</div>
+</div>
+</div>
+<!-- Stylized Document Viewer Window (Sandboxed PDF) -->
+<div class="flex flex-col rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+<!-- Top Document Viewer Action Strip -->
+<div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-slate-50 border-b border-slate-200 text-coastal-slate text-[11px]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sapphire-primary text-[18px]">picture_as_pdf</span>
+<span class="font-mono text-maritime-navy font-semibold truncate max-w-[220px] sm:max-w-xs">COMMERCIAL_INVOICE_PUNE_AUTO_INV-8842.PDF</span>
+<span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-soft text-emerald-mint text-[10px] font-bold tracking-wider">
+<span class="material-symbols-outlined text-[12px]">security</span> SANDBOXED PDF
+                  </span>
+</div>
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1 bg-white border border-slate-200 px-2 py-0.5 rounded-md">
+<button class="hover:text-maritime-navy text-slate-500" type="button"><span class="material-symbols-outlined text-[14px]">remove</span></button>
+<span class="font-mono text-maritime-navy font-medium">100%</span>
+<button class="hover:text-maritime-navy text-slate-500" type="button"><span class="material-symbols-outlined text-[14px]">add</span></button>
+</div>
+<span class="font-mono font-medium">Page 2 / 4</span>
+<button class="p-1 hover:text-maritime-navy rounded hover:bg-slate-200 transition-colors" title="Download Verified Slice" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+</button>
+<button class="p-1 hover:text-maritime-navy rounded hover:bg-slate-200 transition-colors" title="Full Screen Diff" type="button">
+<span class="material-symbols-outlined text-[16px]">fullscreen</span>
+</button>
+</div>
+</div>
+<!-- Rendered Document Viewport (Light contrast invoice sheet) -->
+<div class="p-4 bg-[#F8FAFC] relative overflow-x-auto min-h-[350px] flex items-center justify-center">
+<!-- Invoice Page Card -->
+<div class="w-full max-w-2xl bg-white text-maritime-navy rounded-lg p-5 border border-slate-200 shadow-md relative select-none">
+<!-- Subtle Stamp Graphic -->
+<div class="absolute right-6 top-5 opacity-10 pointer-events-none text-right">
+<span class="font-headline text-[38px] uppercase text-sapphire-primary leading-none font-extrabold">Pune Auto</span>
+<div class="text-[11px] font-mono font-semibold">EXPORT INVOICE 2026-IN</div>
+</div>
+<!-- Invoice Header Preview -->
+<div class="flex justify-between items-start pb-3 border-b border-slate-100">
+<div>
+<span class="text-[10px] tracking-wider uppercase text-sapphire-primary font-bold font-headline">Seller / Beneficiary</span>
+<p class="text-[14px] font-bold text-maritime-navy font-headline">Pune Precision Auto Components Ltd.</p>
+<p class="text-[11px] text-coastal-slate">MIDC Industrial Area, Bhosari, Pune, MH 411026, India</p>
+<p class="text-[10px] font-mono text-slate-400">GSTIN: 27AABCP8842K1ZK • LEI: 335800PUNEP98811</p>
+</div>
+<div class="text-right">
+<span class="text-[10px] tracking-wider uppercase text-slate-400 font-semibold">Invoice Ref</span>
+<p class="font-mono font-bold text-[13px] text-maritime-navy">INV-2026-8842</p>
+<p class="text-[11px] text-coastal-slate">Date: 18 FEB 2026</p>
+<p class="text-[10px] font-mono text-sapphire-primary font-bold">LC REF: LC-2026-8842</p>
+</div>
+</div>
+<!-- Stylized Line Items Table -->
+<div class="mt-3 overflow-hidden rounded-md border border-slate-200">
+<table class="w-full text-left font-mono text-[11px]">
+<thead class="bg-[#F0F7FF] text-maritime-navy uppercase text-[9px] tracking-wider border-b border-slate-200 font-bold">
+<tr>
+<th class="py-2 px-3">Item #</th>
+<th class="py-2 px-3">Description of Goods</th>
+<th class="py-2 px-3 text-right">Qty</th>
+<th class="py-2 px-3 text-right">Unit Price</th>
+<th class="py-2 px-3 text-right">Total (EUR)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 text-maritime-navy">
+<tr class="hover:bg-slate-50">
+<td class="py-2 px-3 text-slate-500">12</td>
+<td class="py-2 px-3">Flywheel Ring Gear SAE 1045</td>
+<td class="py-2 px-3 text-right">600 PCS</td>
+<td class="py-2 px-3 text-right">€145.00</td>
+<td class="py-2 px-3 text-right">€87,000.00</td>
+</tr>
+<tr class="hover:bg-slate-50">
+<td class="py-2 px-3 text-slate-500">13</td>
+<td class="py-2 px-3">Connecting Rod Assemblies 36MnVS4</td>
+<td class="py-2 px-3 text-right">1,200 PCS</td>
+<td class="py-2 px-3 text-right">€115.00</td>
+<td class="py-2 px-3 text-right">€138,000.00</td>
+</tr>
+<!-- Line 14: Discrepancy Active Callout Target -->
+<tr class="relative bg-amber-soft/60">
+<td class="py-2.5 px-3 font-bold text-amber-900">14</td>
+<td class="py-2.5 px-3">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-bold text-maritime-navy font-sans">Forged Steel Crankshafts</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-soft text-amber-alert border border-amber-border font-bold text-[10px] shadow-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-alert animate-ping"></span>
+                                GRADE 41Cr4
+                              </span>
+</div>
+</td>
+<td class="py-2.5 px-3 text-right font-bold text-amber-900">1,200 PCS</td>
+<td class="py-2.5 px-3 text-right font-bold text-amber-900">€383.33</td>
+<td class="py-2.5 px-3 text-right font-bold text-amber-900">€460,000.00</td>
+</tr>
+<tr class="hover:bg-slate-50">
+<td class="py-2 px-3 text-slate-500">15</td>
+<td class="py-2 px-3">Engine Balancing Counterweights</td>
+<td class="py-2 px-3 text-right">400 PCS</td>
+<td class="py-2 px-3 text-right">€0.00</td>
+<td class="py-2 px-3 text-right">FOC Sample</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Discrepancy Alert Callout Banner -->
+<div class="mt-3 flex items-start gap-2.5 p-3 rounded-lg bg-amber-soft border border-amber-border shadow-xs">
+<span class="material-symbols-outlined text-amber-alert text-[18px] flex-shrink-0 mt-0.5">error_outline</span>
+<div class="flex flex-col gap-0.5 text-[12px]">
+<div class="flex items-center gap-2">
+<span class="font-headline text-[11px] font-bold text-amber-alert uppercase tracking-wider">Discrepancy Detected</span>
+<span class="font-mono text-[10px] text-coastal-slate font-semibold">UCP 600 Art 18(c)</span>
+</div>
+<p class="text-maritime-navy font-body text-[12px] leading-snug">
+                        Clause 45A requires <span class="text-sapphire-primary font-mono font-bold">Grade 42CrMo4</span> (High Tensile Molybdenum Alloy). Found <span class="text-amber-alert font-mono font-bold">Grade 41Cr4</span> (Chromium Standard Alloy). Material specification divergence.
+                      </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Checker Action Strip (Bottom of Left Bento) -->
+<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+<div class="flex items-center gap-2 flex-wrap">
+<!-- Confirm Button (Emerald / Teal solid with white text) -->
+<button class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-mint text-white font-headline text-[12px] font-bold shadow-[0_4px_14px_rgba(5,150,105,0.25)] hover:bg-[#047857] active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Confirm Flag</span>
+</button>
+<!-- Dismiss Button (White button with slate text) -->
+<button class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-coastal-slate border border-slate-200 hover:bg-slate-50 font-headline text-[12px] font-semibold transition-all shadow-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+<span>Dismiss as ISBP Tolerance</span>
+</button>
+</div>
+<!-- Audit Hash Pill -->
+<div class="flex items-center gap-1.5 text-coastal-slate font-mono text-[11px] bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
+<span class="material-symbols-outlined text-[14px] text-sapphire-primary">fingerprint</span>
+<span class="tracking-wider">Audit Hash: #0x8842-CDCS-V4</span>
+</div>
+</div>
+</div>
+<!-- RIGHT PANEL: Multi-Agent AI Chatbot & CDCS Sign-Off (5 cols in 12-col grid = ~42%) -->
+<div class="xl:col-span-5 flex flex-col gap-3 bg-white/95 backdrop-blur-2xl rounded-2xl p-4 border border-ice-border shadow-[0_12px_36px_rgba(37,99,235,0.06)] relative">
+<!-- Specular Highlight Top Edge Accent (Ocean Cyan) -->
+<div class="absolute inset-x-6 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-ocean-cyan/40 to-transparent pointer-events-none"></div>
+<!-- Agent Header & Telemetry Status -->
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-2.5">
+<!-- Avatar Orb (Electric Sapphire & Coastal Cyan) -->
+<div class="relative w-9 h-9 rounded-full bg-gradient-to-tr from-sapphire-light to-coastal-teal flex items-center justify-center shadow-[0_4px_16px_rgba(29,78,216,0.3)]">
+<span class="material-symbols-outlined text-white text-[18px]">smart_toy</span>
+<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-mint ring-2 ring-white"></span>
+</div>
+<div class="flex flex-col leading-tight">
+<div class="flex items-center gap-1.5">
+<span class="font-headline text-[15px] font-bold tracking-tight text-maritime-navy">Orchestrator Copilot</span>
+<span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-blue-100 text-sapphire-primary font-bold uppercase">v4.2</span>
+</div>
+<span class="text-[11px] text-coastal-slate font-medium">Senior LC Specialist &amp; UCP 600 Engine</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5">
+<!-- Voice Toggle -->
+<button class="w-7 h-7 rounded-full bg-slate-100 text-sapphire-primary flex items-center justify-center hover:bg-slate-200 transition-colors border border-slate-200" title="Voice Response Enabled" type="button">
+<span class="material-symbols-outlined text-[15px]">volume_up</span>
+</button>
+<!-- Guardrail Badge -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-soft text-emerald-mint text-[11px] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-mint"></span>
+                  Critique Guard Active
+                </span>
+</div>
+</div>
+<!-- Multi-Agent Telemetry Strip -->
+<div class="p-2 px-3 rounded-xl bg-sky-soft border border-sky-border flex items-center justify-between text-[11px] text-coastal-slate font-medium">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-coastal-teal text-[16px]">bolt</span>
+<span><strong class="text-maritime-navy">4 Agents Active</strong> • Critique filtered 1 trivial "Ltd/Limited" suffix flag</span>
+</div>
+<button class="text-sapphire-primary hover:underline font-bold text-[11px] flex items-center" type="button">
+                Logs <span class="material-symbols-outlined text-[14px]">expand_more</span>
+</button>
+</div>
+<!-- Scrollable Conversational Chat Feed -->
+<div class="flex flex-col gap-3 max-h-[460px] overflow-y-auto pr-0.5">
+<!-- AI Card 1: Visual Summary Card -->
+<div class="flex flex-col gap-2 p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200">
+<div class="flex items-center justify-between text-coastal-slate text-[11px]">
+<div class="flex items-center gap-1 text-sapphire-primary font-bold font-headline">
+<span class="material-symbols-outlined text-[15px]">psychology</span>
+<span>Automated Discrepancy Findings</span>
+</div>
+<span class="font-mono text-[10px]">10:41 AM</span>
+</div>
+<p class="font-body text-maritime-navy text-[13px] leading-relaxed">
+                  I completed cross-indexing against MT700 clauses. <strong>2 Cited Discrepancies</strong> require your CDCS authorization before drafting the MT734 Refusal Advice:
+                </p>
+<!-- Interactive Citation Chips (Sunlit Amber) -->
+<div class="flex flex-col gap-1.5 pt-0.5">
+<button class="w-full flex items-center justify-between p-2 rounded-xl bg-amber-soft border border-amber-border text-amber-alert hover:bg-amber-100 transition-all text-left" type="button">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-amber-alert flex-shrink-0"></span>
+<span class="text-[12px] font-bold font-headline">Invoice p.2 L14: Grade Mismatch (42CrMo4 vs 41Cr4)</span>
+</div>
+<span class="material-symbols-outlined text-[16px]">north_east</span>
+</button>
+<button class="w-full flex items-center justify-between p-2 rounded-xl bg-amber-soft border border-amber-border text-amber-alert hover:bg-amber-100 transition-all text-left" type="button">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-amber-alert flex-shrink-0"></span>
+<span class="text-[12px] font-bold font-headline">B/L p.1: Missing Shipper Blank Endorsement</span>
+</div>
+<span class="material-symbols-outlined text-[16px]">north_east</span>
+</button>
+</div>
+<!-- Voice Breakdown Player Capsule -->
+<div class="flex items-center justify-between mt-1 p-2 rounded-xl bg-sky-soft border border-sky-border">
+<div class="flex items-center gap-2">
+<button class="w-6 h-6 rounded-full bg-gradient-to-r from-sapphire-primary to-coastal-teal text-white flex items-center justify-center shadow-xs" type="button">
+<span class="material-symbols-outlined text-[14px]">play_arrow</span>
+</button>
+<div class="flex items-center gap-0.5 h-3">
+<span class="w-0.5 h-2 bg-sapphire-primary rounded-full"></span>
+<span class="w-0.5 h-3 bg-ocean-cyan rounded-full"></span>
+<span class="w-0.5 h-1.5 bg-coastal-teal rounded-full"></span>
+<span class="w-0.5 h-3 bg-sapphire-light rounded-full"></span>
+<span class="w-0.5 h-2 bg-ocean-cyan rounded-full"></span>
+</div>
+<span class="text-[11px] font-semibold text-maritime-navy">Voice Breakdown Summary (14s)</span>
+</div>
+<span class="font-mono text-coastal-slate text-[10px]">TTS v2</span>
+</div>
+</div>
+<!-- User Message Bubble (Sky Blue / Sapphire Tint) -->
+<div class="flex justify-end pl-6">
+<div class="p-3 rounded-2xl rounded-tr-none bg-sky-soft border border-sky-border text-maritime-navy shadow-sm flex flex-col gap-1 max-w-[90%]">
+<p class="font-body text-[13px] leading-relaxed">
+                    Is Grade 41Cr4 acceptable under ISBP 821 if the Packing List states the full Purchase Order number?
+                  </p>
+<div class="flex justify-end items-center gap-1 text-coastal-slate text-[10px] font-mono">
+<span>10:43 AM</span>
+<span class="material-symbols-outlined text-[13px] text-sapphire-primary">done_all</span>
+</div>
+</div>
+</div>
+<!-- AI Response Card 2 (Structured UCP 600 / ISBP Reasoning Card) -->
+<div class="flex flex-col gap-2 p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200 relative pl-4">
+<!-- Coastal Sapphire Accent Bar -->
+<div class="absolute left-1.5 top-3 bottom-3 w-1 rounded-full bg-gradient-to-b from-sapphire-primary via-ocean-cyan to-coastal-teal"></div>
+<div class="flex items-center justify-between text-coastal-slate text-[11px]">
+<div class="flex items-center gap-1 text-sapphire-primary font-bold font-headline">
+<span class="material-symbols-outlined text-[15px]">gavel</span>
+<span>ISBP 821 §C3 &amp; UCP 600 Art 18(c)</span>
+</div>
+<span class="font-mono text-[10px]">Just now</span>
+</div>
+<p class="font-body text-maritime-navy text-[13px] leading-relaxed">
+<strong>No, it is not acceptable.</strong> Under <em>UCP 600 Article 18(c)</em>, the description of goods in the commercial invoice must correspond strictly with the credit description.
+                </p>
+<div class="bg-white p-2.5 rounded-xl border border-slate-200 text-[12px] font-body text-coastal-slate leading-relaxed">
+<span class="text-sapphire-primary font-bold">Legal Precedent:</span> A metallurgical designation change (from molybdenum alloy <strong class="text-maritime-navy">42CrMo4</strong> to lower-yield chromium <strong class="text-maritime-navy">41Cr4</strong>) is classified as a <strong class="text-amber-alert font-bold">material alteration</strong> of the goods, not a typographical variance. It cannot be cured by a PO match on ancillary documents.
+                </div>
+<!-- Suggestion Chips -->
+<div class="flex flex-wrap gap-1.5 pt-0.5">
+<button class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-sky-border hover:bg-sky-soft text-sapphire-primary text-[11px] font-semibold transition-all flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[13px]">outgoing_mail</span>
+<span>Draft Early RM Warning</span>
+</button>
+<button class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-sky-border hover:bg-sky-soft text-ocean-cyan text-[11px] font-semibold transition-all flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[13px]">compare</span>
+<span>Compare Packing List</span>
+</button>
+<button class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-sky-border hover:bg-sky-soft text-coastal-teal text-[11px] font-semibold transition-all flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[13px]">fact_check</span>
+<span>View Critique Reasoning</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Floating Pill Chat Input Bar (Clean white pill) -->
+<div class="relative flex items-center rounded-full bg-white border border-ice-border px-2.5 py-1.5 shadow-[0_4px_16px_rgba(37,99,235,0.06)]">
+<button class="p-1.5 rounded-full text-coastal-slate hover:text-sapphire-primary transition-colors" title="Attach Document Clause" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+</button>
+<input class="bg-transparent border-0 ring-0 focus:outline-none focus:ring-0 text-maritime-navy placeholder:text-slate-400 font-body text-[13px] flex-1 px-2" placeholder="Ask Copilot about ISBP rules, discrepancies, or MT734 notice..." type="text" value="Draft MT734 discrepancy clause for Grade 41Cr4"/>
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded-full text-coastal-slate hover:text-ocean-cyan transition-colors" title="Voice Input" type="button">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+</button>
+<button class="w-8 h-8 rounded-full bg-gradient-to-r from-sapphire-primary to-ocean-cyan text-white flex items-center justify-center shadow-[0_2px_10px_rgba(29,78,216,0.3)] hover:scale-105 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+</button>
+</div>
+</div>
+<!-- Human Verification Attestation Container -->
+<div class="p-3 rounded-2xl bg-[#F0F7FF] border border-[#BAE6FD] shadow-sm flex flex-col gap-1.5 relative overflow-hidden">
+<label class="flex items-center gap-3 cursor-pointer select-none">
+<input checked="" class="peer sr-only" id="cdcs-attest-toggle" type="checkbox"/>
+<div class="w-9 h-5 bg-slate-200 peer-checked:bg-gradient-to-r peer-checked:from-sapphire-primary peer-checked:to-ocean-cyan rounded-full relative transition-colors duration-200 ease-in-out flex-shrink-0">
+<div class="w-3.5 h-3.5 bg-white rounded-full absolute top-[3px] left-[3px] peer-checked:translate-x-4 transition-transform duration-200 shadow-sm"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-headline text-[12px] font-bold text-maritime-navy">Human Verification Attestation</span>
+<span class="text-[11px] text-coastal-slate">Certified CDCS Officer Review completed (No automated 'Comply' shortcut)</span>
+</div>
+</label>
+<!-- Final Action CTA Pill Button (Electric Sapphire to Ocean Cyan gradient) -->
+<button class="w-full mt-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-gradient-to-r from-sapphire-primary to-ocean-cyan text-white font-headline text-[13px] font-bold shadow-[0_4px_18px_rgba(29,78,216,0.3)] hover:brightness-105 active:scale-[0.99] transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span>Log Cited Review &amp; Copy Notes for Trade Platform</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Bottom Footer Compliance Bar -->
+<div class="w-full flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-xl bg-white/90 border border-ice-border text-coastal-slate text-[11px] font-medium shadow-xs">
+<div class="flex items-center gap-4 flex-wrap">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-mint"></span>
+<span>ICC UCP 600 Ruleset 2026 Engine Loaded</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-sapphire-primary">bolt</span>
+<span>Inference Latency: 142ms (Edge Mumbai)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-coastal-teal">encrypted</span>
+<span>AES-256 GCM Immutable Audit Ledger</span>
+</div>
+</div>
+<div class="flex items-center gap-2 font-mono text-[10px]">
+<span class="bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded text-maritime-navy font-bold">⌘ + Enter</span>
+<span>Confirm Flag</span>
+<span class="bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded text-maritime-navy font-bold ml-2">ESC</span>
+<span>Dismiss Modal</span>
+</div>
+</div>
+</div>
+<!-- Attestation Interactive Toggle Script -->
+<script>
+        document.getElementById('cdcs-attest-toggle')?.addEventListener('change', function(e) {
+          const isChecked = e.target.checked;
+          const parentContainer = e.target.closest('div.bg-\\[\\#F0F7FF\\]');
+          if (parentContainer) {
+            if (!isChecked) {
+              parentContainer.classList.add('opacity-70');
+            } else {
+              parentContainer.classList.remove('opacity-70');
+            }
+          }
+        });
+      </script>
+</main>
+</div>
+</body></html>

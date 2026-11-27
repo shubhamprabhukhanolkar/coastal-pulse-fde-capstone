@@ -1,0 +1,44 @@
+Here is the complete breakdown of the Coastal Commerce Bank capstone in plain, practical terms—covering the business, the real problem, what you need to do as a Lead FDE, and the exact First Slice you discovered.
+What is the Entire Business?
+Coastal Commerce Bank is a mid-size Indian private bank with a growing Export Trade Finance business centered on Export Letters of Credit (LCs).
+How an Export LC works: When an Indian exporter ships goods overseas, the foreign buyer’s bank issues an LC guaranteeing payment only if the exporter submits a bundle of shipping documents (Commercial Invoice, Bill of Lading, Packing List, Certificate of Origin, Insurance Certificate, etc.) that match the LC terms and strict international banking rules (UCP 600 and ISBP) down to the letter.
+The Bank’s Scale: Across 3 trade operations centres, Coastal Commerce Bank processes 3,800 export LC presentations every month (each bundle has 7 to 15 documents).
+The Team & Stakes: The bank has 41 qualified, CDCS-certified document checkers (9 of whom retire within 3 years, and training/certifying a replacement takes 6–12 months). Under UCP 600, checkers have up to 5 banking days to examine documents and decide Comply (pay the exporter) or Discrepant (hold payment and notify the exporter). If Coastal’s checkers miss a discrepancy and pay out, the foreign issuing bank refuses to reimburse Coastal—which happened 3 times last year, costing ₹6.4 crore in exposure.
+2. What is the Real Problem? (Symptom vs. Root Cause)
+The Sponsor’s Ask (The Symptom):
+Rohan Mehta (Head of Trade Finance) tells you: "Two digital competitors check documents in 1 day, and two of our large exporters already moved 18% of their volume. Buy or build me an AI that reads the documents and decides comply or discrepant."
+What Discovery Uncovered (The Root Cause):
+Rohan’s ask is a trap. If you build an AI that decides comply or discrepant, it violates bank policy, breaks UCP 600 rules, and still won't hit the 1-day target. Through your Mom Test and 5-Whys interviews across all 10 personas, you uncovered four real root causes:
+It’s a Queue Problem, Not a Reading-Speed Problem: Exporters wait a median of 4 working days, yet hands-on checking averages just 55 minutes (~11% of the cycle). Roughly 70% of those 4 days is idle waiting in queue.
+Broken Intake & Allocation Mechanics:
+Morning-only FIFO allocation: Team leads allocate files manually once a day at 9:30 am by centre with zero complexity routing—so clean, simple digital bundles sit stuck behind messy 15-document paper bundles.
+2:00 PM cut-off habit: Anything arriving after 2:00 pm is logged the next working day (a rule meant for physical paper couriers that was blindly applied to digital portal PDFs).
+Top-5 Discrepancies Drive 74% of Rework: 68% of first presentations have discrepancies, and 74% of all errors come from just 5 types: late shipment date, goods-description mismatch, missing endorsement, cross-document inconsistency, and presentation outside the period. Because files sit in queue for 3 days, exporters only hear about minor typos on Day 4.
+The Hidden 2023 Failure & Hard Tech/Risk Walls:
+IT already built a rules-based "auto-check" in 2023—it flagged so many false positives that checkers stopped opening it (it still runs silently today).
+62% of presentations arrive as unindexed paper/TIFF scans (a prior OCR pilot got only 54% accuracy on scans), while 38% arrive as clean digital PDFs through the trade portal.
+The bank’s India AI Gateway approves text models only (vision models are not yet approved) with a 20 MB limit, and the vendor Trade Finance Platform only has a Read API (writes are UI-only, and the next upgrade is 5 months out).
+What Do We Need to Do? (Our Lead FDE Strategy)
+Your job as a Forward Deployed Engineer is to reframe the engagement from "AI that decides" to "Assistive Pre-Check + Fast-Track Triage" while designing strictly inside the bank’s real tech and compliance boundaries (Extend → Conform → Propose):
+Extend Existing Systems: Pull structured LC terms via the Trade Platform’s Read API, ingest the 38% digital portal PDFs, and invoke Financial Crime’s existing Sanctions API unmodified at intake. Suppress the noisy 2023 auto-check tab so checkers don't suffer alert fatigue.
+Conform to Security, Residency & Model Risk: Route all LLM traffic through the private India AI Gateway (text-only, ≤20 MB) so customer documents never leave India; wrap external exporter PDFs as untrusted data to block indirect prompt injection; and log everything in an 8-year immutable audit archive.
+Propose One Lightweight Sidecar Workbench: Build a read-only sidecar workbench that pre-checks files upfront and routes clean bundles into a 1-day fast lane—leaving the vendor platform UI (5-month upgrade wait) and SWIFT completely untouched.
+Protect Human Accountability ("Where a Person Signs"): Financial Crime analysts clear 100% of sanctions hits (2.1% of files); Centre Team Leads oversee queue priorities; and CDCS-qualified checkers verify cited evidence and make 100% of final Comply / Discrepant decisions.
+4. What is the First Slice We Discovered? (And Why It Wins)
+Using your Opportunity Solution Tree (OST) and quantitative ICE Scoring (where this slice scored 576/1,000 vs. 9/1,000 for the sponsor’s autonomous AI ask), your First Slice is:
+An Assistive Top-5 Discrepancy Pre-Check & Clean-Presentation Fast-Track Triage Workbench, scoped to one pilot trade centre on the 38% digital portal PDF channel (~1,444 presentations/month bank-wide) over 4–6 weeks (2 weeks on 50 synthetic bundles → 2 weeks shadow mode → 2 weeks live measured pilot).
+How the First Slice Works Step-by-Step:
+Intraday / Overnight Digital Pre-Triage: Waive the legacy 2:00 pm next-day hold for digital portal PDFs (COO approved) so bundles are pre-checked overnight and ready at 9:00 am shift start.
+Deterministic Rules + Cited Text-LLM Pre-Check:
+Deterministic UCP 600 Rules verify exact shipment dates, presentation deadlines, and invoice/draft totals (zero hallucination risk).
+India Text LLM checks unstructured goods descriptions (Field 45A), missing endorsements, and cross-document consistency across the Top 5 discrepancy types, attaching exact document, page, and line citations to every finding. (Crucially, it never shows a green "AI Comply" badge, preventing month-end rubber-stamping.)
+Day-0 Unmodified Sanctions Pre-Screen: Automatically sends extracted parties, vessels, and ports to Financial Crime’s existing Sanctions API at intake so human review starts on Day 0 instead of Day 3.
+Fast-Track Clean Lane Routing: Bundles with zero Top-5 flags and clear sanctions go straight into a 1-Working-Day Fast-Track Lane for rapid CDCS checker sign-off; discrepant bundles are prioritized with cited flags so checkers verify faster and RMs can warn exporters early.
+What You Explicitly Say NO To in Slice 1:
+NO autonomous comply / discrepant decisions (UCP 600 & AI policy red line).
+NO 62% paper/TIFF scans or vision models (deferred to Wave 2 after gateway vision approval).
+NO automated clearance of sanctions matches.
+NO writes to the Trade Platform UI or SWIFT, and NO waiting 5 months for the vendor upgrade.
+Why This Slice Wins the Capstone Panel:
+Moves the exact sponsor metric: Attacks the 70% queue delay directly, cutting turnaround on standard digital portal LCs from 4 working days → 1 working day.
+Proven unit economics & retention: Frees ~5,200–7,220 senior checker hours/year (~6-month Base payback) to absorb the 9 retiring CDCS checkers, halts the 18% exporter volume attrition to digital competitors, and protects against ₹6.4 crore refusal losses.

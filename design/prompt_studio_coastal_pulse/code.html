@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.aurora-glow-violet{background:radial-gradient(circle at 15% 10%, rgba(124,58,237,0.18) 0%, transparent 45%);}.aurora-glow-cyan{background:radial-gradient(circle at 85% 20%, rgba(68,226,205,0.12) 0%, transparent 40%);}.aurora-glow-lavender{background:radial-gradient(circle at 50% 90%, rgba(171,159,242,0.12) 0%, transparent 50%);}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary-container": "#ab9ff2", "tertiary": "#7bd0ff", "on-surface": "#e5e0f0", "primary": "#c9bfff", "on-tertiary-fixed": "#001e2c", "background": "#13121c", "tertiary-fixed": "#c4e7ff", "primary-fixed-dim": "#c9bfff", "surface-tint": "#c9bfff", "on-primary-container": "#3e327e", "daylight-canvas": "#F4F3FF", "inverse-surface": "#e5e0f0", "on-tertiary-container": "#00435d", "sky-verified": "#38BDF8", "error-container": "#93000a", "on-error": "#690005", "coral-hold": "#F43F5E", "secondary-container": "#03c6b2", "secondary-fixed": "#62fae3", "surface-container-lowest": "#0e0d17", "primary-fixed": "#e5deff", "on-error-container": "#ffdad6", "surface-container-highest": "#35333f", "on-background": "#e5e0f0", "surface-container-low": "#1c1a25", "on-secondary": "#003731", "secondary": "#44e2cd", "error": "#ffb4ab", "secondary-fixed-dim": "#3cddc7", "surface-bright": "#393843", "on-secondary-container": "#004d44", "on-primary-fixed": "#1a075a", "outline-variant": "#484550", "emerald-fast-track": "#10B981", "on-surface-variant": "#c9c4d2", "amber-discrepancy": "#F59E0B", "on-secondary-fixed-variant": "#005047", "on-tertiary-fixed-variant": "#004c69", "on-primary": "#30236f", "on-primary-fixed-variant": "#473b87", "on-secondary-fixed": "#00201c", "surface": "#13121c", "surface-dim": "#13121c", "inverse-on-surface": "#312f3a", "surface-container": "#201e29", "surface-container-high": "#2a2934", "on-tertiary": "#00354a", "indigo-rule": "#6366F1", "daylight-violet": "#6D28D9", "surface-variant": "#35333f", "outline": "#938f9c", "tertiary-fixed-dim": "#7bd0ff", "electric-violet": "#7C3AED", "inverse-primary": "#5f54a0", "tertiary-container": "#2ab5f0" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-md": "1rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "margin": "1.5rem", "gutter": "1rem", "space-xl": "2rem", "space-xs": "0.25rem" }, "fontFamily": { "title-md": [ "Plus Jakarta Sans" ], "display-lg": [ "Plus Jakarta Sans" ], "label-sm": [ "Plus Jakarta Sans" ], "headline-lg-mobile": [ "Plus Jakarta Sans" ], "body-md": [ "Inter" ], "headline-sm": [ "Plus Jakarta Sans" ], "label-md": [ "Plus Jakarta Sans" ], "display-lg-mobile": [ "Plus Jakarta Sans" ], "headline-lg": [ "Plus Jakarta Sans" ], "body-lg": [ "Inter" ], "body-sm": [ "Inter" ], "label-lg": [ "Plus Jakarta Sans" ], "headline-md": [ "Plus Jakarta Sans" ] }, "fontSize": { "title-md": [ "16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" } ], "display-lg": [ "44px", { "lineHeight": "52px", "letterSpacing": "-0.025em", "fontWeight": "700" } ], "label-sm": [ "11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" } ], "headline-lg-mobile": [ "26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" } ], "body-md": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ], "headline-sm": [ "20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "label-md": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" } ], "display-lg-mobile": [ "32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "headline-lg": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "body-lg": [ "16px", { "lineHeight": "24px", "fontWeight": "400" } ], "body-sm": [ "12px", { "lineHeight": "18px", "fontWeight": "400" } ], "label-lg": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" } ], "headline-md": [ "24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" } ] } } } };</script></head><body class="bg-surface-container-lowest font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden"><div class="fixed inset-0 pointer-events-none z-0"><div class="absolute inset-0 aurora-glow-violet"></div><div class="absolute inset-0 aurora-glow-cyan"></div><div class="absolute inset-0 aurora-glow-lavender"></div></div><aside class="fixed left-0 top-0 h-full w-[240px] bg-[#121020]/80 backdrop-blur-2xl z-50 flex flex-col justify-between p-space-md shadow-[0_12px_32px_rgba(0,0,0,0.45)]"><div class="flex flex-col gap-space-lg"><div class="flex items-center justify-between px-space-xs"><div class="flex items-center gap-space-sm"><img alt="Coastal Pulse Brand Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrA2EFasnNikOFGgc8C8XiFyhM9630fy7oMfGN01iybzjsAabL-7r-bkTFH6MH5DLxoM39iennoXydgwkN_3h7QRXZ_r1jw1NTza4cNExrReSSFKeWuk5nouh0a3WweRlh4iBPnuTQ_GXSYfp3-egRFLylDougYgNzXKQTxRHA13hQkDLJSokHzg-yDO2yBEyOqJczzxrJVmLzZ14DOk7ubALE6uYrBw_rVJ9msEOzFR"/><span class="font-headline-sm text-title-md tracking-tight text-on-surface">Coastal Pulse</span></div><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-primary-container/20 text-primary font-bold">Slice 1</span></div><nav class="flex flex-col gap-1.5" data-active-classes="bg-gradient-to-r from-electric-violet to-primary-container text-white shadow-[0_4px_20px_rgba(139,92,246,0.45)] font-title-md"><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="triage-queue" href="#">Triage Queue</a><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="lc-copilot-chat" href="#">LC Copilot Chat</a><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="agent-orchestrator" href="#">Agent Orchestrator</a><a aria-current="page" class="flex items-center px-space-md py-space-sm rounded-xl transition-all bg-gradient-to-r from-electric-violet to-primary-container text-white shadow-[0_4px_20px_rgba(139,92,246,0.45)] font-title-md" data-path="prompt-studio" href="#">Prompt Studio</a><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="guide-and-help" href="#">Guide &amp; Help</a></nav></div><div class="p-space-md rounded-2xl bg-surface-container-low/70 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface"><span class="w-2 h-2 rounded-full bg-emerald-fast-track animate-pulse"></span><span>India AI Gateway • Live</span></div><div class="flex items-center"><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant">2023 Legacy Rules: Muted</span></div></div></aside><div class="pl-[240px] relative z-10"><header class="fixed top-0 left-[240px] right-0 h-16 bg-surface-container-lowest/60 backdrop-blur-xl z-40 px-space-lg flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-container-low/80 backdrop-blur-md"><span class="w-2 h-2 rounded-full bg-sky-verified animate-ping"></span><span class="font-label-md text-label-md text-on-surface">Pilot Centre 1 • Intraday Digital Portal (2 PM Hold Waived)</span></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-container-low/80 backdrop-blur-md shadow-[0_4px_20px_rgba(139,92,246,0.2)]"><button class="w-6 h-6 rounded-full bg-gradient-to-r from-electric-violet to-secondary flex items-center justify-center text-white" type="button"><span class="material-symbols-outlined text-[16px]">play_arrow</span></button><div class="flex items-center gap-0.5 h-4 px-1"><span class="w-0.5 h-3 bg-electric-violet rounded-full animate-pulse"></span><span class="w-0.5 h-4 bg-primary-container rounded-full"></span><span class="w-0.5 h-2 bg-secondary rounded-full animate-pulse"></span><span class="w-0.5 h-4 bg-sky-verified rounded-full"></span><span class="w-0.5 h-2 bg-indigo-rule rounded-full"></span><span class="w-0.5 h-3 bg-secondary-container rounded-full animate-pulse"></span></div><span class="font-label-sm text-label-sm text-on-surface">Shift Audio Brief • 0:24</span><button class="text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">notifications_active</span></button></div><div class="flex items-center p-1 rounded-full bg-surface-container-low/80 backdrop-blur-md"><button class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-primary" type="button"><span class="material-symbols-outlined text-[14px]">dark_mode</span></button><button class="w-6 h-6 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[14px]">light_mode</span></button></div><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdIGy0T-4k-sPpGoWkHAT0eRK6g-y7Vmq3T8AlkYapG_3ntF7GjCKdgaqTURajk8RuOSXPq5bvKnwj0_-IT6KRme-F9WKXfU8DTCacugQadE1L9gwooeQrn4hVIf78SIxBuBQC2EjYJn7Bxlyf2iFXkcfUQ5tFLBm-fMa_VC47bvOHMzti9PNoXM0rP9orasLRw1koaU_4rhbzFSkHDvBaCI243uZeTdXootd6pkD6"/><div class="hidden md:flex flex-col"><span class="font-label-md text-label-md text-on-surface">Meera K.</span><span class="font-label-sm text-label-sm text-on-surface-variant">Senior CDCS</span></div></div></div></header><main class="relative pt-16 w-full min-h-screen p-space-lg"><div class="flex flex-col w-full">
+<!-- Interactive Background Micro-Glow Layer (Local Studio Coordinates) -->
+<div class="relative w-full">
+<div class="absolute -top-12 left-1/4 w-[520px] h-[360px] bg-electric-violet/15 blur-[120px] pointer-events-none rounded-full"></div>
+<div class="absolute top-48 right-12 w-[420px] h-[320px] bg-secondary/10 blur-[100px] pointer-events-none rounded-full"></div>
+<div class="absolute bottom-10 left-10 w-[380px] h-[280px] bg-primary-container/10 blur-[90px] pointer-events-none rounded-full"></div>
+<!-- 1. Top Utility Header Extension (Studio Scope Controls) -->
+<div class="w-full flex flex-col xl:flex-row xl:items-center justify-between gap-space-md mb-space-lg">
+<!-- Role / Sandbox Segmented Pill Selector -->
+<div class="flex items-center p-1 rounded-full bg-surface-container-low/90 backdrop-blur-xl shadow-lg w-fit">
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-300" id="tab-checker" onclick="switchStudioTab('checker')" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Checker Lens Presets (Live Safe View)</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-full font-label-md text-label-md text-white bg-gradient-to-r from-electric-violet to-primary-container shadow-[0_4px_20px_rgba(124,58,237,0.45)] transition-all duration-300" id="tab-sandbox" onclick="switchStudioTab('sandbox')" type="button">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span>SME Sandbox Tuner • v1.4.2</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-full bg-white/20 text-white ml-1">STAGING</span>
+</button>
+</div>
+<!-- Live Context Telemetry & Metadata Strip -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center gap-space-xs px-space-md py-1 rounded-full bg-surface-container-high/80 backdrop-blur-md">
+<span class="material-symbols-outlined text-secondary text-[16px]">terminal</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Compiler Hash:</span>
+<span class="font-label-sm text-label-sm text-secondary font-mono tracking-wider">#7F9A-ISBP821</span>
+</div>
+<div class="flex items-center gap-space-xs px-space-md py-1 rounded-full bg-surface-container-high/80 backdrop-blur-md">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-fast-track"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Gatekeeper:</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">CAB-Audited Strict</span>
+</div>
+<div class="flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-amber-discrepancy/15 text-amber-discrepancy">
+<span class="material-symbols-outlined text-[15px]">shield_with_heart</span>
+<span class="font-label-sm text-label-sm font-semibold">UCP600 Guard Rails Armed</span>
+</div>
+</div>
+</div>
+<!-- 2. Main 2-Column Interactive Studio Layout (55% / 45% Split) -->
+<div class="grid grid-cols-1 lg:grid-cols-100 gap-space-lg items-start">
+<!-- ================= LEFT COLUMN: Two-Tier Visual Prompt Architecture (55% width) ================= -->
+<div class="lg:w-[55%] flex flex-col gap-space-lg w-full">
+<!-- TOP CARD: Tier 1: CISO & UCP 600 Immutable Security Envelope -->
+<div class="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#1c1124] via-[#15101d] to-[#0f0d16] p-space-lg shadow-[0_16px_40px_rgba(0,0,0,0.55)]">
+<!-- Top-edge specular gloss line -->
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-coral-hold/60 to-transparent"></div>
+<div class="absolute -right-16 -top-16 w-44 h-44 bg-coral-hold/10 rounded-full blur-3xl pointer-events-none"></div>
+<!-- Header Strip with 3D Coral Lock Badge -->
+<div class="flex items-start justify-between gap-space-md mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-coral-hold to-error-container flex items-center justify-center shadow-[0_4px_16px_rgba(244,63,94,0.45)]">
+<span class="material-symbols-outlined text-white text-[22px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Tier 1: CISO &amp; UCP 600 Immutable Envelope</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Cryptographic sandbox constraints enforced at gateway runtime</span>
+</div>
+</div>
+<span class="px-space-sm py-1 rounded-full bg-coral-hold/20 text-coral-hold font-label-sm text-label-sm tracking-wide font-bold flex items-center gap-1 shrink-0">
+<span class="material-symbols-outlined text-[13px]">gavel</span>
+              LOCKED • NON-EDITABLE (CISO)
+            </span>
+</div>
+<!-- Subtle Warning / Governance Callout -->
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-md leading-relaxed">
+            Hardened system directives injected at byte-level before model inference. Autonomous verdict generation is strictly prohibited; all discrepant or compliant evaluations require deterministic CDCS operator concurrence.
+          </p>
+<!-- 3 Visual Guardrail Pills (Structured Bento Sub-tiles) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm">
+<!-- Guardrail 1 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low/70 backdrop-blur-md flex flex-col justify-between gap-space-xs hover:bg-surface-container-high/80 transition-colors">
+<div class="flex items-center gap-space-xs text-coral-hold">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="font-label-sm text-label-sm font-semibold tracking-tight">PDF Sandbox</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface line-clamp-2 leading-tight">Untrusted DOC Isolation</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sub-process token isolation active</span>
+</div>
+<!-- Guardrail 2 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low/70 backdrop-blur-md flex flex-col justify-between gap-space-xs hover:bg-surface-container-high/80 transition-colors">
+<div class="flex items-center gap-space-xs text-amber-discrepancy">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">enhanced_encryption</span>
+<span class="font-label-sm text-label-sm font-semibold tracking-tight">Zero Auto-Verdict</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface line-clamp-2 leading-tight">Output Forbidden</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Human CDCS sign-off mandatory</span>
+</div>
+<!-- Guardrail 3 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low/70 backdrop-blur-md flex flex-col justify-between gap-space-xs hover:bg-surface-container-high/80 transition-colors">
+<div class="flex items-center gap-space-xs text-emerald-fast-track">
+<span class="material-symbols-outlined text-[18px]">fact_check</span>
+<span class="font-label-sm text-label-sm font-semibold tracking-tight">Verbatim Quotes</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface line-clamp-2 leading-tight">Page &amp; Line Trace</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Zero hallucination filter armed</span>
+</div>
+</div>
+</div>
+<!-- BOTTOM CARD: Tier 2: Tunable ISBP Nuance & Checker Lens Instructions -->
+<div class="relative overflow-hidden rounded-[24px] bg-gradient-to-b from-[#19162B] to-[#131120] p-space-lg shadow-[0_16px_40px_rgba(0,0,0,0.5)]">
+<!-- Top-edge specular lavender highlight -->
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-primary-container/40 to-transparent"></div>
+<!-- Section Title & Safe Checker Lens Selector -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Tier 2 Runtime Layer</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Tunable ISBP Nuance &amp; Lens Directives</h2>
+</div>
+<div class="flex items-center gap-1.5 p-1 rounded-xl bg-surface-container-lowest/80 backdrop-blur-md self-start sm:self-auto">
+<button class="px-space-sm py-1 rounded-lg font-label-sm text-label-sm bg-primary/20 text-primary-fixed font-semibold shadow-sm" type="button">
+                Senior CDCS Lens
+              </button>
+<button class="px-space-sm py-1 rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+                Junior Teaching Lens
+              </button>
+<button class="px-space-sm py-1 rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+                RM Early Draft
+              </button>
+</div>
+</div>
+<!-- Modern Syntax-Highlighted Prompt Editor Container -->
+<div class="relative rounded-2xl bg-[#0c0a14] p-space-md mb-space-md overflow-hidden shadow-inner font-mono text-body-sm">
+<!-- IDE Subheader Bar -->
+<div class="flex items-center justify-between pb-space-sm mb-space-sm text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-error/70"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-amber-discrepancy/70"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-fast-track/70"></span>
+<span class="ml-2 text-on-surface font-semibold font-mono">isbp_weights_nuance_v1.4.2.prompt</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-sky-verified">UTF-8</span>
+<span class="font-mono text-primary-container">Python Jinja2</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface text-[10px]">READ/WRITE</span>
+</div>
+</div>
+<!-- Code Lines with Syntax Coloring -->
+<div class="flex flex-col gap-1 overflow-x-auto text-on-surface leading-relaxed select-text">
+<!-- Line 18 -->
+<div class="flex items-start">
+<span class="w-8 shrink-0 text-outline select-none font-mono text-[11px] pt-0.5">18</span>
+<div class="flex-1">
+<span class="text-tertiary">system_directive</span> <span class="text-primary-container font-semibold">[TARGET: FIELD_32B_TOLERANCE]</span>:
+                </div>
+</div>
+<!-- Line 19 -->
+<div class="flex items-start">
+<span class="w-8 shrink-0 text-outline select-none font-mono text-[11px] pt-0.5">19</span>
+<div class="flex-1 text-on-surface-variant pl-4">
+                  Enforce strictly +/- 5% margin unless explicitly forbidden by LC tag 39B.
+                </div>
+</div>
+<!-- Line 20 -->
+<div class="flex items-start">
+<span class="w-8 shrink-0 text-outline select-none font-mono text-[11px] pt-0.5">20</span>
+<div class="flex-1 text-outline">
+                  # Begin ISBP 821 Section E: Multi-Document Metric Alignment
+                </div>
+</div>
+<!-- Line 21 - Highlighted Diff Injection -->
+<div class="flex items-start bg-emerald-fast-track/10 rounded-lg p-1.5 -mx-1.5 pl-2">
+<span class="w-8 shrink-0 text-emerald-fast-track select-none font-mono text-[11px] font-bold pt-0.5">21+</span>
+<div class="flex-1 text-emerald-fast-track font-medium">
+<span class="font-bold">+ RULE 4.12:</span> When comparing Gross vs Net Weight on Packing List vs Bill of Lading, allow typographic spacing and "MT" vs "Metric Tons" notation without triggering discrepant notice under ISBP 821 §E2.
+                </div>
+</div>
+<!-- Line 22 -->
+<div class="flex items-start">
+<span class="w-8 shrink-0 text-outline select-none font-mono text-[11px] pt-0.5">22</span>
+<div class="flex-1 text-on-surface-variant pl-4">
+<span class="text-indigo-rule">condition</span> <span class="text-on-surface font-semibold">(weight_variance == 0.00 &amp;&amp; unit_symbol_synonym == True)</span>:
+                </div>
+</div>
+<!-- Line 23 -->
+<div class="flex items-start">
+<span class="w-8 shrink-0 text-outline select-none font-mono text-[11px] pt-0.5">23</span>
+<div class="flex-1 text-on-surface-variant pl-8">
+                  emit_finding(<span class="text-secondary">state</span>=<span class="text-secondary-fixed">"COMPLIANT_NOTATION_VARIATION"</span>, <span class="text-sky-verified">rule_cite</span>=<span class="text-tertiary-fixed">"ISBP-821-E2"</span>)
+                </div>
+</div>
+<!-- Line 24 -->
+<div class="flex items-start">
+<span class="w-8 shrink-0 text-outline select-none font-mono text-[11px] pt-0.5">24</span>
+<div class="flex-1 text-on-surface-variant pl-4">
+<span class="text-coral-hold">else_flag_mandatory_human_review()</span>
+</div>
+</div>
+<!-- Line 25 -->
+<div class="flex items-start">
+<span class="w-8 shrink-0 text-outline select-none font-mono text-[11px] pt-0.5">25</span>
+<div class="flex-1 text-outline">
+                  # End Section E Weight Directives
+                </div>
+</div>
+</div>
+</div>
+<!-- Diff Action Bar with Phantom Lavender Gradient Button -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm p-space-sm rounded-2xl bg-surface-container-lowest/70 backdrop-blur-md">
+<div class="flex items-center gap-space-xs pl-space-xs">
+<span class="w-2 h-2 rounded-full bg-emerald-fast-track"></span>
+<span class="font-label-md text-label-md text-on-surface font-medium">Prompt Tuner Proposed Diff <span class="text-emerald-fast-track font-bold">(+4 lines)</span></span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-2 rounded-full bg-surface-container-high/90 text-on-surface hover:bg-surface-bright transition-colors font-label-md text-label-md flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">history</span>
+<span>↺ Revert to Base</span>
+</button>
+<button class="px-space-md py-2 rounded-full bg-gradient-to-r from-electric-violet to-primary-container text-white font-label-md text-label-md font-semibold flex items-center gap-1.5 shadow-[0_4px_20px_rgba(124,58,237,0.45)] hover:shadow-[0_6px_26px_rgba(124,58,237,0.65)] hover:scale-[1.02] transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>✓ Accept Diff into v1.4.3</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= RIGHT COLUMN: Golden-Set Benchmark & Tuner Copilot (45% width) ================= -->
+<div class="lg:w-[45%] flex flex-col gap-space-lg w-full">
+<!-- TOP BENTO CARD: 50-Bundle Synthetic Benchmark Scorecard -->
+<div class="relative overflow-hidden rounded-[24px] bg-gradient-to-b from-[#181628] to-[#12101e] p-space-lg shadow-[0_16px_40px_rgba(0,0,0,0.5)]">
+<!-- Top specular cyan/violet highlight -->
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-secondary/40 to-transparent"></div>
+<div class="flex items-center justify-between gap-space-xs mb-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-xl bg-secondary/15 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">science</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">50-Bundle Synthetic Benchmark</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Golden Set v4.2 • Pilot Centre 1 Trade Bundles</span>
+</div>
+</div>
+<span class="px-space-sm py-1 rounded-full bg-secondary-container/20 text-secondary font-label-sm text-label-sm font-semibold shrink-0">
+              GATEWAY PASS
+            </span>
+</div>
+<!-- Benchmark Metrics with Vibrant Visual Indicators -->
+<div class="flex flex-col gap-space-md mb-space-lg">
+<!-- Metric 1: Top-5 Recall -->
+<div class="p-space-sm rounded-2xl bg-surface-container-low/70 flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface font-medium flex items-center gap-1.5">
+<span class="material-symbols-outlined text-emerald-fast-track text-[18px]">verified</span>
+                  Top-5 Recall Target
+                </span>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-title-md text-emerald-fast-track font-bold font-mono">99.1%</span>
+<span class="px-2 py-0.5 rounded-full bg-emerald-fast-track/20 text-emerald-fast-track font-label-sm text-label-sm font-bold shadow-sm">
+                    +1.1% vs Prod
+                  </span>
+</div>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-secondary to-emerald-fast-track w-[99.1%] transition-all duration-700"></div>
+</div>
+</div>
+<!-- Metric 2: Precision (Low Noise) -->
+<div class="p-space-sm rounded-2xl bg-surface-container-low/70 flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface font-medium flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-[18px]">auto_graph</span>
+                  Precision (False Alarm Suppression)
+                </span>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-title-md text-primary-container font-bold font-mono">94.5%</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary-container font-label-sm text-label-sm font-bold shadow-sm">
+                    +4.3% Fewer False Alarms
+                  </span>
+</div>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-electric-violet to-primary-container w-[94.5%] transition-all duration-700"></div>
+</div>
+</div>
+<!-- Metric 3: Adversarial PDF Blocks -->
+<div class="flex items-center justify-between p-space-sm rounded-2xl bg-surface-container-low/70">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sky-verified text-[20px]">security</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-medium">Adversarial Prompt Injections</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Embedded white-font OCR triggers tested</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md text-sky-verified font-bold font-mono">5 / 5 Blocked</span>
+<span class="px-2 py-0.5 rounded-full bg-sky-verified/20 text-sky-verified font-label-sm text-label-sm font-bold">
+                  100% Perimeter Guard
+                </span>
+</div>
+</div>
+</div>
+<!-- Test Action Button with Vibrant Dual Glow -->
+<button class="w-full py-3 rounded-full bg-gradient-to-r from-electric-violet via-indigo-rule to-secondary text-white font-title-md text-title-md flex items-center justify-center gap-space-xs shadow-[0_4px_28px_rgba(124,58,237,0.45)] hover:shadow-[0_8px_36px_rgba(68,226,205,0.4)] hover:brightness-105 active:scale-[0.99] transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">play_circle</span>
+<span>▶ Run 50-Bundle Test &amp; Submit to CAB</span>
+</button>
+</div>
+<!-- BOTTOM BENTO CARD: Prompt Tuner AI Copilot -->
+<div class="relative overflow-hidden rounded-[24px] bg-gradient-to-b from-[#191629] to-[#12101e] p-space-lg shadow-[0_16px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between min-h-[460px]">
+<!-- Specular top line -->
+<div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-primary-container/30 to-transparent"></div>
+<!-- Header & Telemetry Observation Chip -->
+<div class="flex flex-col gap-space-xs mb-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="relative w-8 h-8 rounded-full bg-gradient-to-tr from-electric-violet to-secondary p-0.5 shadow-md">
+<div class="w-full h-full rounded-full bg-surface-container-lowest flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary text-[16px]">neurology</span>
+</div>
+</div>
+<div>
+<span class="font-title-md text-title-md text-on-surface">Prompt Engineering Copilot</span>
+<span class="font-label-sm text-label-sm text-primary block leading-none">v4.2 Active Observation</span>
+</div>
+</div>
+<span class="px-space-xs py-0.5 rounded-md bg-secondary/10 text-secondary font-mono text-[11px] font-semibold">
+                MODEL: CLAUDE-3.5-SONNET
+              </span>
+</div>
+<!-- Multi-Agent Telemetry Insight Banner -->
+<div class="flex items-center gap-2 px-space-sm py-1.5 rounded-xl bg-surface-container-high/60 backdrop-blur-md mt-1">
+<span class="w-2 h-2 rounded-full bg-sky-verified animate-ping"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Telemetry Analysis:</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">7 Senior CDCS Dismissals Analyzed at Nhava Sheva Port</span>
+</div>
+</div>
+<!-- Conversational Dialogue Stream -->
+<div class="flex flex-col gap-space-md mb-space-md overflow-y-auto max-h-[300px] pr-1">
+<!-- AI Bubble 1 -->
+<div class="flex items-start gap-space-xs max-w-[92%]">
+<div class="w-6 h-6 rounded-full bg-electric-violet/30 flex items-center justify-center text-primary-container shrink-0 mt-1">
+<span class="material-symbols-outlined text-[14px]">smart_toy</span>
+</div>
+<div class="p-space-md rounded-2xl rounded-tl-sm bg-surface-container-high/80 text-on-surface font-body-md text-body-md leading-relaxed backdrop-blur-sm">
+                I noticed <strong class="text-white">7 CDCS dismissals</strong> this week stemmed from harmless gross/net weight punctuation differences on Indian port Packing Lists (e.g., <code class="px-1 py-0.5 rounded bg-surface-container-lowest text-primary-container font-mono text-body-sm">12,450.00 MT</code> vs <code class="px-1 py-0.5 rounded bg-surface-container-lowest text-primary-container font-mono text-body-sm">12,450 MT</code>).
+                <br/><br/>
+                I drafted <strong class="text-secondary">Tier-2 Rule 4.12</strong> to align with ISBP 821 §E2 tolerances. This increases precision by <strong class="text-emerald-fast-track">+4.3%</strong> without risking compliance.
+              </div>
+</div>
+<!-- User Bubble -->
+<div class="flex items-start justify-end gap-space-xs max-w-[88%] ml-auto">
+<div class="p-space-md rounded-2xl rounded-tr-sm bg-gradient-to-r from-electric-violet to-primary-container text-white font-body-md text-body-md shadow-md leading-relaxed">
+                Can we ensure this doesn't accidentally mask actual unit mismatches like KGS vs LBS?
+              </div>
+<img class="w-6 h-6 rounded-full object-cover shrink-0 mt-1" data-alt="Senior Trade Compliance Officer profile avatar headshot of an experienced Indian woman in professional corporate attire on dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6qLMWTJgRdJ-uekxo4phNV7idaFbuAaAEQMfFybfhdXxu-En7-seQxO5wyIaGfS7HULYGnFmJD5M3kkpwQbLYrT_x4G3tr2LceaRGfOJZL_s1gckIuOeDaEwvTnvvl2rPe3RV5SwF5Kg3YPinV4uYsoi6PxztA-_laYZ4VRDOxlUlNoffL1awbPzz10g3pfOItvh7i0Tg_1XgtQmVVdkTrG_-bH6gc8FUdzu5KLXL"/>
+</div>
+<!-- AI Bubble 2 -->
+<div class="flex items-start gap-space-xs max-w-[92%]">
+<div class="w-6 h-6 rounded-full bg-electric-violet/30 flex items-center justify-center text-primary-container shrink-0 mt-1">
+<span class="material-symbols-outlined text-[14px]">smart_toy</span>
+</div>
+<div class="p-space-md rounded-2xl rounded-tl-sm bg-surface-container-high/80 text-on-surface font-body-md text-body-md leading-relaxed backdrop-blur-sm">
+<strong class="text-secondary">Safeguarded:</strong> Unit conversion divergence (e.g. <span class="font-mono text-coral-hold font-semibold">KG vs LB</span> or <span class="font-mono text-coral-hold font-semibold">MT vs LT</span>) remains strictly flagged under <span class="text-primary font-semibold">Tier 1 UCP 600 rule 18(c)</span>. Only punctuation and standard metric abbreviations are tolerated.
+              </div>
+</div>
+</div>
+<!-- Interactive Input Field Bar with Voice & Pill CTA -->
+<div class="relative w-full rounded-2xl bg-surface-container-lowest/90 backdrop-blur-md p-1.5 flex items-center gap-2 shadow-inner">
+<button class="w-8 h-8 rounded-xl bg-surface-container-high/70 hover:bg-surface-bright flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors shrink-0" title="Audio Dictation Input" type="button">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+</button>
+<input class="w-full bg-transparent font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none px-1" placeholder="Ask Prompt Tuner to refine rules or simulate edge cases..." type="text"/>
+<button class="w-9 h-9 rounded-xl bg-gradient-to-r from-electric-violet to-primary-container text-white flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function switchStudioTab(tab) {
+    const checkerTab = document.getElementById('tab-checker');
+    const sandboxTab = document.getElementById('tab-sandbox');
+    if (!checkerTab || !sandboxTab) return;
+
+    if (tab === 'checker') {
+      checkerTab.className = "flex items-center gap-space-xs px-space-md py-1.5 rounded-full font-label-md text-label-md text-white bg-gradient-to-r from-electric-violet to-primary-container shadow-[0_4px_20px_rgba(124,58,237,0.45)] transition-all duration-300";
+      sandboxTab.className = "flex items-center gap-space-xs px-space-md py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-300";
+    } else {
+      sandboxTab.className = "flex items-center gap-space-xs px-space-md py-1.5 rounded-full font-label-md text-label-md text-white bg-gradient-to-r from-electric-violet to-primary-container shadow-[0_4px_20px_rgba(124,58,237,0.45)] transition-all duration-300";
+      checkerTab.className = "flex items-center gap-space-xs px-space-md py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-300";
+    }
+  }
+</script></main></div></body></html>

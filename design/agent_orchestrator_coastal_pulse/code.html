@@ -1,0 +1,445 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.aurora-glow-violet{background:radial-gradient(circle at 15% 10%, rgba(124,58,237,0.18) 0%, transparent 45%);}.aurora-glow-cyan{background:radial-gradient(circle at 85% 20%, rgba(68,226,205,0.12) 0%, transparent 40%);}.aurora-glow-lavender{background:radial-gradient(circle at 50% 90%, rgba(171,159,242,0.12) 0%, transparent 50%);}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "background": "#13121c", "tertiary-fixed-dim": "#7bd0ff", "on-secondary-fixed": "#00201c", "primary-fixed": "#e5deff", "on-primary": "#30236f", "electric-violet": "#7C3AED", "surface-container-highest": "#35333f", "indigo-rule": "#6366F1", "on-tertiary-container": "#00435d", "surface-dim": "#13121c", "daylight-violet": "#6D28D9", "error": "#ffb4ab", "on-error-container": "#ffdad6", "primary-container": "#ab9ff2", "on-secondary": "#003731", "on-primary-fixed-variant": "#473b87", "surface": "#13121c", "sky-verified": "#38BDF8", "on-tertiary-fixed": "#001e2c", "on-background": "#e5e0f0", "surface-container": "#201e29", "on-secondary-fixed-variant": "#005047", "surface-variant": "#35333f", "on-surface-variant": "#c9c4d2", "surface-container-high": "#2a2934", "primary": "#c9bfff", "inverse-surface": "#e5e0f0", "surface-tint": "#c9bfff", "daylight-canvas": "#F4F3FF", "secondary-fixed": "#62fae3", "amber-discrepancy": "#F59E0B", "on-surface": "#e5e0f0", "on-primary-container": "#3e327e", "inverse-on-surface": "#312f3a", "primary-fixed-dim": "#c9bfff", "surface-bright": "#393843", "error-container": "#93000a", "outline": "#938f9c", "outline-variant": "#484550", "surface-container-lowest": "#0e0d17", "coral-hold": "#F43F5E", "secondary-container": "#03c6b2", "on-secondary-container": "#004d44", "secondary": "#44e2cd", "tertiary-container": "#2ab5f0", "emerald-fast-track": "#10B981", "secondary-fixed-dim": "#3cddc7", "on-primary-fixed": "#1a075a", "on-tertiary-fixed-variant": "#004c69", "on-error": "#690005", "inverse-primary": "#5f54a0", "on-tertiary": "#00354a", "surface-container-low": "#1c1a25", "tertiary-fixed": "#c4e7ff", "tertiary": "#7bd0ff" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1.5rem", "space-md": "1rem", "margin": "1.5rem", "space-xl": "2rem", "gutter": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem" }, "fontFamily": { "display-lg": [ "Plus Jakarta Sans" ], "label-md": [ "Plus Jakarta Sans" ], "headline-lg": [ "Plus Jakarta Sans" ], "headline-sm": [ "Plus Jakarta Sans" ], "body-lg": [ "Inter" ], "headline-lg-mobile": [ "Plus Jakarta Sans" ], "label-sm": [ "Plus Jakarta Sans" ], "headline-md": [ "Plus Jakarta Sans" ], "label-lg": [ "Plus Jakarta Sans" ], "display-lg-mobile": [ "Plus Jakarta Sans" ], "body-md": [ "Inter" ], "body-sm": [ "Inter" ], "title-md": [ "Plus Jakarta Sans" ] }, "fontSize": { "display-lg": [ "44px", { "lineHeight": "52px", "letterSpacing": "-0.025em", "fontWeight": "700" } ], "label-md": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" } ], "headline-lg": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "headline-sm": [ "20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "body-lg": [ "16px", { "lineHeight": "24px", "fontWeight": "400" } ], "headline-lg-mobile": [ "26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" } ], "label-sm": [ "11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" } ], "headline-md": [ "24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" } ], "label-lg": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" } ], "display-lg-mobile": [ "32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "body-md": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ], "body-sm": [ "12px", { "lineHeight": "18px", "fontWeight": "400" } ], "title-md": [ "16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" } ] } } } };</script><style>@keyframes flowWave { 0% { stroke-dashoffset: 40; } 100% { stroke-dashoffset: 0; } } @keyframes pulseGlow { 0%, 100% { opacity: 0.35; filter: drop-shadow(0 0 2px rgba(68,226,205,0.4)); } 50% { opacity: 0.95; filter: drop-shadow(0 0 8px rgba(124,58,237,0.8)) drop-shadow(0 0 14px rgba(45,212,191,0.6)); } } .flow-stream { stroke-dasharray: 8 12; animation: flowWave 1.4s linear infinite; } .flow-fast { stroke-dasharray: 6 10; animation: flowWave 1s linear infinite; } .beam-pulse { animation: pulseGlow 3s ease-in-out infinite; }</style></head><body class="bg-surface-container-lowest font-body-md text-on-surface antialiased min-h-screen relative overflow-x-hidden"><div class="fixed inset-0 pointer-events-none z-0"><div class="absolute inset-0 aurora-glow-violet"></div><div class="absolute inset-0 aurora-glow-cyan"></div><div class="absolute inset-0 aurora-glow-lavender"></div></div><aside class="fixed left-0 top-0 h-full w-[240px] bg-surface-container-lowest/80 backdrop-blur-2xl z-50 flex flex-col justify-between p-space-md shadow-[0_12px_32px_rgba(0,0,0,0.45)]"><div class="flex flex-col gap-space-lg"><div class="flex items-center justify-between px-space-xs"><div class="flex items-center gap-space-sm"><img alt="Coastal Pulse Brand Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrA2EFasnNikOFGgc8C8XiFyhM9630fy7oMfGN01iybzjsAabL-7r-bkTFH6MH5DLxoM39iennoXydgwkN_3h7QRXZ_r1jw1NTza4cNExrReSSFKeWuk5nouh0a3WweRlh4iBPnuTQ_GXSYfp3-egRFLylDougYgNzXKQTxRHA13hQkDLJSokHzg-yDO2yBEyOqJczzxrJVmLzZ14DOk7ubALE6uYrBw_rVJ9msEOzFR"><span class="font-headline-sm text-title-md tracking-tight text-on-surface">Coastal Pulse</span></div><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-primary-container/20 text-primary font-bold">Slice 1</span></div><nav class="flex flex-col gap-1.5" data-active-classes="bg-gradient-to-r from-electric-violet to-primary-container text-white shadow-[0_4px_20px_rgba(139,92,246,0.45)] font-title-md"><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="triage-queue" href="#">Triage Queue</a><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="lc-copilot-chat" href="#">LC Copilot Chat</a><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md bg-gradient-to-r from-electric-violet to-primary-container text-white shadow-[0_4px_20px_rgba(139,92,246,0.45)] font-title-md" data-path="agent-orchestrator" href="#">Agent Orchestrator</a><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="prompt-studio" href="#">Prompt Studio</a><a class="flex items-center px-space-md py-space-sm rounded-xl font-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="guide-and-help" href="#">Guide &amp; Help</a></nav></div><div class="p-space-md rounded-2xl bg-surface-container-low/70 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface"><span class="w-2 h-2 rounded-full bg-emerald-fast-track animate-pulse"></span><span>India AI Gateway • Live</span></div><div class="flex items-center"><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant">2023 Legacy Rules: Muted</span></div></div></aside><div class="pl-[240px] relative z-10"><header class="fixed top-0 left-[240px] right-0 h-16 bg-surface-container-lowest/60 backdrop-blur-xl z-40 px-space-lg flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-container-low/80 backdrop-blur-md"><span class="w-2 h-2 rounded-full bg-sky-verified animate-ping"></span><span class="font-label-md text-label-md text-on-surface">Multi-Agent Supervision &amp; Safety Telemetry</span></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-container-low/80 backdrop-blur-md shadow-[0_4px_20px_rgba(139,92,246,0.2)]"><button class="w-6 h-6 rounded-full bg-gradient-to-r from-electric-violet to-secondary flex items-center justify-center text-white" type="button"><span class="material-symbols-outlined text-[16px]">play_arrow</span></button><div class="flex items-center gap-0.5 h-4 px-1"><span class="w-0.5 h-3 bg-electric-violet rounded-full animate-pulse"></span><span class="w-0.5 h-4 bg-primary-container rounded-full"></span><span class="w-0.5 h-2 bg-secondary rounded-full animate-pulse"></span><span class="w-0.5 h-4 bg-sky-verified rounded-full"></span><span class="w-0.5 h-2 bg-indigo-rule rounded-full"></span><span class="w-0.5 h-3 bg-secondary-container rounded-full animate-pulse"></span></div><span class="font-label-sm text-label-sm text-on-surface">Shift Audio System Brief • 0:24</span><button class="text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">notifications_active</span></button></div><div class="flex items-center p-1 rounded-full bg-surface-container-low/80 backdrop-blur-md"><button class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-primary" type="button"><span class="material-symbols-outlined text-[14px]">dark_mode</span></button><button class="w-6 h-6 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[14px]">light_mode</span></button></div><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdIGy0T-4k-sPpGoWkHAT0eRK6g-y7Vmq3T8AlkYapG_3ntF7GjCKdgaqTURajk8RuOSXPq5bvKnwj0_-IT6KRme-F9WKXfU8DTCacugQadE1L9gwooeQrn4hVIf78SIxBuBQC2EjYJn7Bxlyf2iFXkcfUQ5tFLBm-fMa_VC47bvOHMzti9PNoXM0rP9orasLRw1koaU_4rhbzFSkHDvBaCI243uZeTdXootd6pkD6"><div class="hidden md:flex flex-col"><span class="font-label-md text-label-md text-on-surface">Meera K.</span><span class="font-label-sm text-label-sm text-on-surface-variant">Senior CDCS</span></div></div></div></header><main class="relative pt-16 w-full min-h-screen p-space-lg"><div class="flex flex-col w-full gap-space-lg">
+<!-- TOP SLO METRIC BENTO ROW (4 FROSTED GLASS CARDS) -->
+<section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter w-full">
+<!-- SLO Card 1: Unit Run Cost -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-low/75 backdrop-blur-2xl p-space-lg shadow-xl shadow-surface-container-lowest/60 group hover:shadow-cyan-500/10 transition-all duration-300">
+<div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-tertiary-container/15 blur-2xl pointer-events-none"></div>
+<div class="flex items-start justify-between relative z-10">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-xl bg-tertiary/15 text-tertiary flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[20px]">currency_rupee</span>
+</div>
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Unit Run Cost</span>
+</div>
+<!-- Circular Progress Ring (92% efficiency) -->
+<div class="relative w-11 h-11 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+<path class="text-surface-container-highest stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3"></path>
+<path class="text-tertiary stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-dasharray="92, 100" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<span class="absolute font-label-sm text-label-sm text-tertiary font-bold">92%</span>
+</div>
+</div>
+<div class="mt-space-md relative z-10">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-extrabold">₹78</span>
+<span class="font-title-md text-title-md text-on-surface-variant font-medium">/ LC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Enforced Under ₹85 Budget Ceiling</p>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center gap-space-xs relative z-10">
+<span class="px-space-xs py-0.5 rounded-full bg-secondary/15 text-secondary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> ₹7 under budget
+        </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">• Target: ₹85</span>
+</div>
+</div>
+<!-- SLO Card 2: Citation Grounding -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-low/75 backdrop-blur-2xl p-space-lg shadow-xl shadow-surface-container-lowest/60 group hover:shadow-emerald-500/10 transition-all duration-300">
+<div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-emerald-fast-track/15 blur-2xl pointer-events-none"></div>
+<div class="flex items-start justify-between relative z-10">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-xl bg-emerald-fast-track/15 text-emerald-fast-track flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[20px]">fact_check</span>
+</div>
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Citation Grounding</span>
+</div>
+<!-- Circular Progress Ring (99.4%) -->
+<div class="relative w-11 h-11 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+<path class="text-surface-container-highest stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3"></path>
+<path class="text-emerald-fast-track stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-dasharray="99.4, 100" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<span class="absolute font-label-sm text-label-sm text-emerald-fast-track font-bold">99%</span>
+</div>
+</div>
+<div class="mt-space-md relative z-10">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-extrabold">99.4%</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Verbatim Citation Precision Rate</p>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center gap-space-xs relative z-10">
+<span class="px-space-xs py-0.5 rounded-full bg-emerald-fast-track/15 text-emerald-fast-track font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">verified</span> 0 Hallucinated Items
+        </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">• ISBP 821 Grounded</span>
+</div>
+</div>
+<!-- SLO Card 3: Checker Dismissal Rate -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-low/75 backdrop-blur-2xl p-space-lg shadow-xl shadow-surface-container-lowest/60 group hover:shadow-purple-500/10 transition-all duration-300">
+<div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-electric-violet/15 blur-2xl pointer-events-none"></div>
+<div class="flex items-start justify-between relative z-10">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-xl bg-electric-violet/15 text-primary flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[20px]">rule_folder</span>
+</div>
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Checker Dismissals</span>
+</div>
+<!-- Sparkline Curve -->
+<div class="w-14 h-9 flex items-center justify-end">
+<svg class="w-full h-7 overflow-visible" viewBox="0 0 60 28">
+<path class="text-primary-container" d="M 2 24 Q 15 18, 25 20 T 45 8 T 58 4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path>
+<circle class="fill-primary animate-ping" cx="58" cy="4" r="3"></circle>
+<circle class="fill-primary" cx="58" cy="4" r="3"></circle>
+</svg>
+</div>
+</div>
+<div class="mt-space-md relative z-10">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-extrabold">6.8%</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Dismissal Rate (&lt;12% Target)</p>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center gap-space-xs relative z-10">
+<span class="px-space-xs py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> 93.2% CDCS Agreement
+        </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">• Wave 4 Active</span>
+</div>
+</div>
+<!-- SLO Card 4: Indirect Prompt Injection Defense -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-low/75 backdrop-blur-2xl p-space-lg shadow-xl shadow-surface-container-lowest/60 group hover:shadow-rose-500/10 transition-all duration-300">
+<div class="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-coral-hold/15 blur-2xl pointer-events-none"></div>
+<div class="flex items-start justify-between relative z-10">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-xl bg-coral-hold/15 text-coral-hold flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[20px]">shield_lock</span>
+</div>
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Indirect Injection</span>
+</div>
+<div class="px-2 py-1 rounded-full bg-coral-hold/15 text-coral-hold font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">lock</span> SECURE
+        </div>
+</div>
+<div class="mt-space-md relative z-10">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-extrabold">5 / 5</span>
+<span class="font-title-md text-title-md text-coral-hold font-medium">Blocked</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Payload Token Neutralizer Defense</p>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center gap-space-xs relative z-10">
+<span class="px-space-xs py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-medium flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-fast-track"></span> Zero Untrusted Leaks
+        </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">• 100% Perimeter Guard</span>
+</div>
+</div>
+</section>
+<!-- CENTER INTERACTIVE PIPELINE TOPOLOGY CANVAS -->
+<section class="relative w-full rounded-2xl bg-surface-container-lowest/90 backdrop-blur-2xl p-space-lg shadow-2xl overflow-hidden min-h-[520px] flex flex-col justify-between">
+<!-- Starry dot grid background -->
+<div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#ab9ff2 1px, transparent 1px); background-size: 24px 24px;"></div>
+<!-- Ambient Aurora Glows -->
+<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-electric-violet/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute bottom-10 right-1/4 w-96 h-96 bg-secondary/10 rounded-full blur-3xl pointer-events-none"></div>
+<!-- Canvas Header Bar -->
+<div class="flex flex-wrap items-center justify-between gap-space-md relative z-20 pb-space-sm">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-fast-track opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-fast-track"></span>
+</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Live Agent Pipeline Topology</h2>
+</div>
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-surface-container-high text-on-surface-variant">
+          Wave 4 Active Ingestion • 14.2 docs/sec
+        </span>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-space-xs px-space-md py-1 rounded-full bg-surface-container-high/80 text-on-surface text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-secondary text-[16px]">tune</span>
+<span>Auto-Rebalancing: <strong class="text-secondary font-semibold">ON</strong></span>
+</div>
+<div class="flex items-center gap-1.5 px-space-md py-1 rounded-full bg-surface-container-high/80 text-on-surface text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-sky-verified text-[16px]">speed</span>
+<span>End-to-End Latency: <strong class="text-primary font-semibold">142ms</strong></span>
+</div>
+</div>
+</div>
+<!-- Interactive Node Flow Grid -->
+<div class="relative w-full my-auto py-space-md z-10 grid grid-cols-12 gap-space-md items-center min-h-[380px]">
+<!-- SVG Connector Overlay (Desktop Curved Connector Beams) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none hidden lg:block z-0 overflow-visible" preserveAspectRatio="none" viewBox="0 0 1200 360"><defs><filter id="glowFilter" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="blur"></feGaussianBlur><feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter><filter id="strongGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="blur"></feGaussianBlur><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 2 0"></feColorMatrix><feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter><linearGradient id="luminousIntake" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38BDF8" stop-opacity="0.9"></stop><stop offset="60%" stop-color="#ab9ff2" stop-opacity="1"></stop><stop offset="100%" stop-color="#7C3AED" stop-opacity="0.95"></stop></linearGradient><linearGradient id="luminousBranch1" x1="0%" y1="50%" x2="100%" y2="0%"><stop offset="0%" stop-color="#7C3AED" stop-opacity="0.9"></stop><stop offset="50%" stop-color="#ab9ff2" stop-opacity="0.9"></stop><stop offset="100%" stop-color="#38BDF8" stop-opacity="0.95"></stop></linearGradient><linearGradient id="luminousBranch2" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#7C3AED" stop-opacity="0.9"></stop><stop offset="50%" stop-color="#62fae3" stop-opacity="0.95"></stop><stop offset="100%" stop-color="#44e2cd" stop-opacity="1"></stop></linearGradient><linearGradient id="luminousBranch3" x1="0%" y1="50%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7C3AED" stop-opacity="0.9"></stop><stop offset="60%" stop-color="#c9bfff" stop-opacity="0.85"></stop><stop offset="100%" stop-color="#7C3AED" stop-opacity="1"></stop></linearGradient><linearGradient id="luminousConverge1" x1="0%" y1="0%" x2="100%" y2="50%"><stop offset="0%" stop-color="#38BDF8" stop-opacity="0.85"></stop><stop offset="60%" stop-color="#ab9ff2" stop-opacity="0.9"></stop><stop offset="100%" stop-color="#F59E0B" stop-opacity="1"></stop></linearGradient><linearGradient id="luminousConverge2" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#44e2cd" stop-opacity="0.9"></stop><stop offset="60%" stop-color="#ab9ff2" stop-opacity="0.9"></stop><stop offset="100%" stop-color="#F59E0B" stop-opacity="1"></stop></linearGradient><linearGradient id="luminousConverge3" x1="0%" y1="100%" x2="100%" y2="50%"><stop offset="0%" stop-color="#7C3AED" stop-opacity="0.85"></stop><stop offset="60%" stop-color="#c9bfff" stop-opacity="0.85"></stop><stop offset="100%" stop-color="#F59E0B" stop-opacity="1"></stop></linearGradient><linearGradient id="luminousFinal" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F59E0B" stop-opacity="1"></stop><stop offset="60%" stop-color="#44e2cd" stop-opacity="0.95"></stop><stop offset="100%" stop-color="#10B981" stop-opacity="1"></stop></linearGradient></defs><g opacity="0.45" class="beam-pulse"><path d="M 210 180 C 270 180, 290 180, 340 180" fill="none" stroke="url(#luminousIntake)" stroke-width="6" filter="url(#strongGlow)"></path><path d="M 490 160 C 530 140, 560 60, 620 60" fill="none" stroke="url(#luminousBranch1)" stroke-width="5" filter="url(#glowFilter)"></path><path d="M 490 180 C 540 180, 560 180, 620 180" fill="none" stroke="url(#luminousBranch2)" stroke-width="6" filter="url(#strongGlow)"></path><path d="M 490 200 C 530 220, 560 300, 620 300" fill="none" stroke="url(#luminousBranch3)" stroke-width="5" filter="url(#glowFilter)"></path><path d="M 780 60 C 830 60, 850 140, 890 160" fill="none" stroke="url(#luminousConverge1)" stroke-width="5" filter="url(#glowFilter)"></path><path d="M 780 180 C 820 180, 850 180, 890 180" fill="none" stroke="url(#luminousConverge2)" stroke-width="6" filter="url(#strongGlow)"></path><path d="M 780 300 C 830 300, 850 220, 890 200" fill="none" stroke="url(#luminousConverge3)" stroke-width="5" filter="url(#glowFilter)"></path><path d="M 1030 180 C 1050 180, 1070 180, 1090 180" fill="none" stroke="url(#luminousFinal)" stroke-width="6" filter="url(#strongGlow)"></path></g><g opacity="0.55"><path d="M 210 180 C 270 180, 290 180, 340 180" fill="none" stroke="url(#luminousIntake)" stroke-width="2.5" stroke-linecap="round"></path><path d="M 490 160 C 530 140, 560 60, 620 60" fill="none" stroke="url(#luminousBranch1)" stroke-width="2" stroke-linecap="round"></path><path d="M 490 180 C 540 180, 560 180, 620 180" fill="none" stroke="url(#luminousBranch2)" stroke-width="2.5" stroke-linecap="round"></path><path d="M 490 200 C 530 220, 560 300, 620 300" fill="none" stroke="url(#luminousBranch3)" stroke-width="2" stroke-linecap="round"></path><path d="M 780 60 C 830 60, 850 140, 890 160" fill="none" stroke="url(#luminousConverge1)" stroke-width="2" stroke-linecap="round"></path><path d="M 780 180 C 820 180, 850 180, 890 180" fill="none" stroke="url(#luminousConverge2)" stroke-width="2.5" stroke-linecap="round"></path><path d="M 780 300 C 830 300, 850 220, 890 200" fill="none" stroke="url(#luminousConverge3)" stroke-width="2" stroke-linecap="round"></path><path d="M 1030 180 C 1050 180, 1070 180, 1090 180" fill="none" stroke="url(#luminousFinal)" stroke-width="2.5" stroke-linecap="round"></path></g><g class="flow-stream"><path d="M 210 180 C 270 180, 290 180, 340 180" fill="none" stroke="#e5deff" stroke-width="2" stroke-linecap="round" filter="url(#glowFilter)"></path><path d="M 490 160 C 530 140, 560 60, 620 60" fill="none" stroke="#7bd0ff" stroke-width="2" stroke-linecap="round" filter="url(#glowFilter)"></path><path d="M 490 180 C 540 180, 560 180, 620 180" fill="none" stroke="#62fae3" stroke-width="2.5" stroke-linecap="round" filter="url(#glowFilter)"></path><path d="M 490 200 C 530 220, 560 300, 620 300" fill="none" stroke="#ab9ff2" stroke-width="2" stroke-linecap="round" filter="url(#glowFilter)"></path><path d="M 780 60 C 830 60, 850 140, 890 160" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" filter="url(#glowFilter)"></path><path d="M 780 180 C 820 180, 850 180, 890 180" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" filter="url(#glowFilter)"></path><path d="M 780 300 C 830 300, 850 220, 890 200" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" filter="url(#glowFilter)"></path><path d="M 1030 180 C 1050 180, 1070 180, 1090 180" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" filter="url(#glowFilter)"></path></g><g class="flow-fast"><circle r="3" fill="#62fae3"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 210 180 C 270 180, 290 180, 340 180"></animateMotion></circle><circle r="2.5" fill="#7bd0ff"><animateMotion dur="2.5s" repeatCount="indefinite" path="M 490 160 C 530 140, 560 60, 620 60"></animateMotion></circle><circle r="3" fill="#62fae3"><animateMotion dur="1.8s" repeatCount="indefinite" path="M 490 180 C 540 180, 560 180, 620 180"></animateMotion></circle><circle r="2.5" fill="#c9bfff"><animateMotion dur="2.8s" repeatCount="indefinite" path="M 490 200 C 530 220, 560 300, 620 300"></animateMotion></circle><circle r="2.5" fill="#F59E0B"><animateMotion dur="2.4s" repeatCount="indefinite" path="M 780 60 C 830 60, 850 140, 890 160"></animateMotion></circle><circle r="3" fill="#F59E0B"><animateMotion dur="1.7s" repeatCount="indefinite" path="M 780 180 C 820 180, 850 180, 890 180"></animateMotion></circle><circle r="2.5" fill="#F59E0B"><animateMotion dur="2.6s" repeatCount="indefinite" path="M 780 300 C 830 300, 850 220, 890 200"></animateMotion></circle><circle r="3" fill="#10B981"><animateMotion dur="1.3s" repeatCount="indefinite" path="M 1030 180 C 1050 180, 1070 180, 1090 180"></animateMotion></circle></g></svg>
+<!-- NODE 1: Intake & Sandbox Gate (Span 2 cols) -->
+<div class="col-span-12 md:col-span-4 lg:col-span-2 relative z-10">
+<div class="rounded-2xl bg-surface-container-low/90 backdrop-blur-xl p-space-md shadow-lg shadow-black/40 hover:scale-[1.02] transition-transform">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="w-8 h-8 rounded-lg bg-sky-verified/15 text-sky-verified flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">file_upload</span>
+</div>
+<span class="w-2 h-2 rounded-full bg-sky-verified"></span>
+</div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Portal PDF &amp; Gate</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">&lt;20MB Payload Isolation</p>
+<div class="flex flex-wrap gap-1 mt-space-sm">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-sky-verified font-label-sm text-label-sm font-semibold">Sandbox OCR</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">v2.4 Clean</span>
+</div>
+</div>
+</div>
+<!-- NODE 2: Central Orchestrator Hub (Span 3 cols) -->
+<div class="col-span-12 md:col-span-8 lg:col-span-3 relative z-10">
+<div class="rounded-2xl bg-gradient-to-b from-surface-container-high to-surface-container-low/95 backdrop-blur-2xl p-space-md shadow-2xl shadow-electric-violet/20 ring-1 ring-primary/40 relative">
+<!-- Hub Specular Halo -->
+<div class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-electric-violet/30 blur-lg pointer-events-none"></div>
+<div class="flex items-center justify-between mb-space-xs">
+<div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-electric-violet to-primary-container text-white flex items-center justify-center shadow-lg shadow-electric-violet/40">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span> SUPERVISOR
+            </span>
+</div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Orchestrator Supervisor</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Multi-Model Routing &amp; Policy Guard</p>
+<div class="flex flex-wrap gap-1.5 mt-space-sm pt-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">₹78 Cost Enforced</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-emerald-fast-track font-label-sm text-label-sm font-medium">No Drift</span>
+</div>
+</div>
+</div>
+<!-- NODE 3: 3 Parallel Workers (Span 3 cols stacked) -->
+<div class="col-span-12 md:col-span-6 lg:col-span-3 flex flex-col gap-2 relative z-10">
+<!-- Worker 1: UCP 600 Engine -->
+<div class="rounded-xl bg-surface-container-low/90 backdrop-blur-md p-space-sm shadow-md hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-md bg-indigo-rule/20 text-sky-verified flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">calculate</span>
+</div>
+<span class="font-title-md text-label-lg font-semibold text-on-surface">UCP 600 Deterministic</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">100% Math</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 text-xs">Dates, Expiry, Tolerance • 0 LLM Calls</p>
+</div>
+<!-- Worker 2: Day-0 Sanctions API -->
+<div class="rounded-xl bg-surface-container-low/90 backdrop-blur-md p-space-sm shadow-md hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-md bg-secondary/20 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">public</span>
+</div>
+<span class="font-title-md text-label-lg font-semibold text-on-surface">Day-0 Sanctions API</span>
+</div>
+<span class="font-label-sm text-label-sm text-emerald-fast-track font-semibold">0 Hits</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 text-xs">OFSI, UN &amp; DGFT Vessel Screening</p>
+</div>
+<!-- Worker 3: India Trade-LLM Extractor -->
+<div class="rounded-xl bg-surface-container-low/90 backdrop-blur-md p-space-sm shadow-md hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-md bg-electric-violet/20 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">neurology</span>
+</div>
+<span class="font-title-md text-label-lg font-semibold text-on-surface">India Trade-LLM (45A)</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold">Local AI</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 text-xs">Goods Field 45A Cross-Doc Extractor</p>
+</div>
+</div>
+<!-- NODE 4: Quality Gate Node (SELECTED STATE) (Span 3 cols) -->
+<div class="col-span-12 md:col-span-6 lg:col-span-3 relative z-10">
+<div class="rounded-2xl bg-surface-container-high/95 backdrop-blur-2xl p-space-md shadow-2xl shadow-amber-discrepancy/15 ring-2 ring-amber-discrepancy relative group cursor-pointer">
+<!-- Active selection corner badge -->
+<div class="absolute -top-3 -right-2 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-discrepancy to-emerald-fast-track text-on-secondary-fixed font-label-sm text-label-sm font-extrabold shadow-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">search_check</span> INSPECTED
+          </div>
+<div class="flex items-center justify-between mb-space-xs">
+<div class="w-9 h-9 rounded-xl bg-amber-discrepancy/20 text-amber-discrepancy flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[20px]">grading</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-emerald-fast-track/15 text-emerald-fast-track font-label-sm text-label-sm font-semibold">Active Critique</span>
+</div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Citation &amp; ISBP Critique</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Verifies Exact Quotes &amp; Blocks 2023 False Alarms</p>
+<div class="flex flex-wrap gap-1.5 mt-space-sm pt-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-amber-discrepancy font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[11px]">filter_alt</span> 1 Trivial Suppressed
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm">No Verdict Words</span>
+</div>
+</div>
+</div>
+<!-- NODE 5: Final Target Node (Span 1 col on ultra-wide / flex end) -->
+<div class="col-span-12 lg:col-span-1 flex lg:flex-col items-center justify-center relative z-10">
+<div class="rounded-xl bg-surface-container-low/90 backdrop-blur-md p-space-xs shadow-lg text-center flex lg:flex-col items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-emerald-fast-track/20 text-emerald-fast-track flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<div class="text-left lg:text-center">
+<span class="font-label-sm text-label-sm font-bold text-on-surface block">CDCS Workbench</span>
+<span class="font-body-sm text-[10px] text-on-surface-variant block">Human Sign-off</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Canvas Bottom Meta Strip -->
+<div class="relative z-20 flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex items-center gap-space-md text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> 0 Unchecked Autonomous Actions
+        </span>
+<span class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span> WORM Cryptographic Ledger Ready
+        </span>
+</div>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-sm text-label-sm font-bold flex items-center gap-1 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">tune</span> Adjust Confidence Thresholds
+      </button>
+</div>
+</section>
+<!-- BOTTOM GLASSMORPHIC LIVE INSPECTOR DRAWER (INSPECTING SELECTED NODE) -->
+<section class="rounded-2xl bg-surface-container-low/80 backdrop-blur-2xl p-space-lg shadow-xl shadow-surface-container-lowest/70 flex flex-col gap-space-md">
+<!-- Drawer Header -->
+<div class="flex flex-wrap items-center justify-between gap-space-md pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-amber-discrepancy/15 text-amber-discrepancy flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">troubleshoot</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-title-md font-bold text-on-surface flex items-center gap-space-xs">
+            Inspector: Citation &amp; ISBP Critique Agent
+            <span class="px-2 py-0.5 rounded-full bg-emerald-fast-track/15 text-emerald-fast-track font-label-sm text-label-sm font-semibold">Active Node</span>
+</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Live telemetry stream from verification layer • Latency: 38ms</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-space-sm py-1 rounded-lg bg-surface-container-highest font-label-sm text-label-sm text-on-surface">Instance: #INSP-CRITIQUE-88A</span>
+<button class="px-space-md py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold hover:shadow-lg hover:shadow-primary/30 transition-all flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">refresh</span> Force Evaluation
+        </button>
+</div>
+</div>
+<!-- Inspector 2-Column Split -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Left Column: Live Critique Saves Today (Span 7 cols) -->
+<div class="lg:col-span-7 flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface uppercase tracking-wider font-bold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-emerald-fast-track text-[16px]">verified</span> Live Critique Saves Today
+          </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">ISBP 821 Verified Citations</span>
+</div>
+<!-- Pill 1: Suppressed False Alarm (Pvt Ltd vs Private Limited) -->
+<div class="rounded-xl bg-surface-container-high/60 backdrop-blur-md p-space-md flex flex-col gap-1.5 hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded-full bg-amber-discrepancy/15 text-amber-discrepancy font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">block</span> SUPPRESSED FALSE ALARM
+            </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">14:02:18 IST</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium">
+            Beneficiary Name: “Coastal Logistics <strong class="text-tertiary">Pvt Ltd</strong>” vs LC “Coastal Logistics <strong class="text-primary">Private Limited</strong>”
+          </p>
+<div class="flex items-center gap-2 pt-1 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary text-[16px]">menu_book</span>
+<span>Permissible abbreviation match under <strong class="text-secondary font-semibold">ISBP 821 Paragraph A1</strong> (Punctuation &amp; Company Suffix Variance).</span>
+</div>
+</div>
+<!-- Pill 2: Suppressed False Alarm (Trailing zeroes) -->
+<div class="rounded-xl bg-surface-container-high/60 backdrop-blur-md p-space-md flex flex-col gap-1.5 hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded-full bg-amber-discrepancy/15 text-amber-discrepancy font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">block</span> SUPPRESSED FALSE ALARM
+            </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">13:48:50 IST</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium">
+            Packing List Weight Net: “12,450.00 MT” vs Bill of Lading “12,450 MT”
+          </p>
+<div class="flex items-center gap-2 pt-1 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary text-[16px]">menu_book</span>
+<span>Mathematical identity verified under <strong class="text-secondary font-semibold">ISBP 821 §E2</strong> (Tolerance &amp; Zeroes). No human intervention needed.</span>
+</div>
+</div>
+<!-- Pill 3: Verified Discrepancy Quote -->
+<div class="rounded-xl bg-surface-container-high/60 backdrop-blur-md p-space-md flex flex-col gap-1.5 hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded-full bg-coral-hold/15 text-coral-hold font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">flag</span> VERIFIED DISCREPANCY
+            </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">13:12:04 IST</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium">
+            Commercial Invoice Line 14: “Alloy Steel Bars Grade <strong class="text-coral-hold font-semibold">41Cr4</strong>” vs LC Field 45A “Grade <strong class="text-emerald-fast-track font-semibold">42CrMo4</strong>”
+          </p>
+<div class="flex items-center gap-2 pt-1 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-primary-container text-[16px]">format_quote</span>
+<span>Page 2 Line 14 citation confirmed with 100% verbatim character match. Discrepancy queued for CDCS review.</span>
+</div>
+</div>
+</div>
+<!-- Right Column: Enterprise Guardrail Health (Span 5 cols) -->
+<div class="lg:col-span-5 flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface uppercase tracking-wider font-bold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[16px]">security</span> Enterprise Guardrail Health
+          </span>
+<span class="font-label-sm text-label-sm text-emerald-fast-track font-semibold">All Enforced</span>
+</div>
+<!-- Guardrail 1: India Residency -->
+<div class="rounded-xl bg-surface-container-high/50 p-space-sm flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-emerald-fast-track/15 text-emerald-fast-track flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">my_location</span>
+</div>
+<div>
+<h4 class="font-title-md text-label-lg font-bold text-on-surface">100% India Residency</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Local data perimeter • Zero cross-border egress</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-emerald-fast-track text-[20px]">check_circle</span>
+</div>
+<!-- Guardrail 2: Text-Only Gateway -->
+<div class="rounded-xl bg-surface-container-high/50 p-space-sm flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-sky-verified/15 text-sky-verified flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+</div>
+<div>
+<h4 class="font-title-md text-label-lg font-bold text-on-surface">Text-Only Gateway</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Stripped payload tokens • Sandboxed attachments</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-emerald-fast-track text-[20px]">check_circle</span>
+</div>
+<!-- Guardrail 3: Zero Trade Platform Writes -->
+<div class="rounded-xl bg-surface-container-high/50 p-space-sm flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-electric-violet/15 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">edit_off</span>
+</div>
+<div>
+<h4 class="font-title-md text-label-lg font-bold text-on-surface">Zero Platform Writes</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Read-only observation bridge • CDCS human signature</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-emerald-fast-track text-[20px]">check_circle</span>
+</div>
+<!-- Guardrail 4: 8-Yr WORM Audit Linked -->
+<div class="rounded-xl bg-surface-container-high/50 p-space-sm flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-tertiary/15 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</div>
+<div>
+<h4 class="font-title-md text-label-lg font-bold text-on-surface">8-Yr WORM Audit Linked</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Immutable SHA-256 hash (#0x8842-CDCS-V4)</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-emerald-fast-track text-[20px]">check_circle</span>
+</div>
+</div>
+</div>
+</section>
+</div></main></div>
+
+</body></html>

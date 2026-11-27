@@ -1,0 +1,17 @@
+﻿.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+*.log
+node_modules/
+dist/
+backend/local_storage/
+.tools/
+.runtime/
+.pytest_cache/
+.coverage
+playwright-report/
+test-results/
+.DS_Store

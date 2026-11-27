@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Triage Queue (Light Mode) — Coastal Pulse</title><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.aurora-mesh-violet{background:radial-gradient(circle at 18% 12%, rgba(216,180,254,0.45) 0%, transparent 50%);}.aurora-mesh-cyan{background:radial-gradient(circle at 82% 16%, rgba(186,230,253,0.5) 0%, transparent 45%);}.aurora-mesh-mint{background:radial-gradient(circle at 50% -5%, rgba(204,251,241,0.6) 0%, transparent 48%);}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "background": "#F5F3FF", "surface": "#FFFFFF", "surface-card": "#FFFFFF", "border-lavender": "#E4DFFF", "ink-midnight": "#131126", "slate-body": "#475569", "slate-muted": "#64748B", "primary": "#6D28D9", "electric-violet": "#7C3AED", "emerald-fast-track": "#10B981", "teal-light": "#CCFBF1", "teal-dark": "#0D9488", "amber-discrepancy": "#F59E0B", "amber-light": "#FEF3C7", "amber-dark": "#D97706", "coral-hold": "#F43F5E", "coral-light": "#FFE4E6", "coral-dark": "#E11D48", "sky-verified": "#0284C7", "sky-light": "#E0F2FE", "indigo-rule": "#6366F1" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "3xl": "1.5rem", "full": "9999px" }, "spacing": { "space-lg": "1.5rem", "space-md": "1rem", "margin": "1.5rem", "space-xl": "2rem", "gutter": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem" }, "fontFamily": { "display-lg": [ "Plus Jakarta Sans", "sans-serif" ], "label-md": [ "Plus Jakarta Sans", "sans-serif" ], "headline-lg": [ "Plus Jakarta Sans", "sans-serif" ], "headline-sm": [ "Plus Jakarta Sans", "sans-serif" ], "body-lg": [ "Inter", "sans-serif" ], "label-sm": [ "Plus Jakarta Sans", "sans-serif" ], "headline-md": [ "Plus Jakarta Sans", "sans-serif" ], "label-lg": [ "Plus Jakarta Sans", "sans-serif" ], "body-md": [ "Inter", "sans-serif" ], "body-sm": [ "Inter", "sans-serif" ], "title-md": [ "Plus Jakarta Sans", "sans-serif" ] } } } };</script></head><body class="bg-[#F5F3FF] font-body-md text-ink-midnight antialiased min-h-screen relative overflow-x-hidden"><div class="fixed inset-0 pointer-events-none z-0"><div class="absolute inset-0 aurora-mesh-violet"></div><div class="absolute inset-0 aurora-mesh-cyan"></div><div class="absolute inset-0 aurora-mesh-mint"></div></div><!-- Fixed Left Vertical Sidebar (240px wide, pure white frosted) --><aside class="fixed left-0 top-0 h-full w-[240px] bg-white/95 backdrop-blur-2xl z-50 flex flex-col justify-between p-space-md border-r border-[#E4DFFF] shadow-[0_12px_32px_rgba(109,40,217,0.06)]"><div class="flex flex-col gap-space-lg"><div class="flex items-center justify-between px-space-xs"><div class="flex items-center gap-space-sm"><img alt="Coastal Pulse Brand Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrA2EFasnNikOFGgc8C8XiFyhM9630fy7oMfGN01iybzjsAabL-7r-bkTFH6MH5DLxoM39iennoXydgwkN_3h7QRXZ_r1jw1NTza4cNExrReSSFKeWuk5nouh0a3WweRlh4iBPnuTQ_GXSYfp3-egRFLylDougYgNzXKQTxRHA13hQkDLJSokHzg-yDO2yBEyOqJczzxrJVmLzZ14DOk7ubALE6uYrBw_rVJ9msEOzFR"/><span class="font-headline-sm text-title-md font-bold tracking-tight text-ink-midnight">Coastal Pulse</span></div><span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#6D28D9] font-bold">Slice 1</span></div><nav class="flex flex-col gap-1.5"><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-all bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white shadow-[0_6px_20px_rgba(109,40,217,0.35)] font-title-md" data-path="triage-queue" href="#"><span class="material-symbols-outlined text-[18px]">inbox</span><span>Triage Queue</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl font-body-md text-[#475569] hover:bg-[#EDE9FE]/50 hover:text-[#6D28D9] transition-all" data-path="lc-copilot-chat" href="#"><span class="material-symbols-outlined text-[18px]">smart_toy</span><span>LC Copilot Chat</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl font-body-md text-[#475569] hover:bg-[#EDE9FE]/50 hover:text-[#6D28D9] transition-all" data-path="agent-orchestrator" href="#"><span class="material-symbols-outlined text-[18px]">hub</span><span>Agent Orchestrator</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl font-body-md text-[#475569] hover:bg-[#EDE9FE]/50 hover:text-[#6D28D9] transition-all" data-path="prompt-studio" href="#"><span class="material-symbols-outlined text-[18px]">terminal</span><span>Prompt Studio</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl font-body-md text-[#475569] hover:bg-[#EDE9FE]/50 hover:text-[#6D28D9] transition-all" data-path="guide-and-help" href="#"><span class="material-symbols-outlined text-[18px]">help</span><span>Guide &amp; Help</span></a></nav></div><div class="p-space-md rounded-2xl bg-white/90 backdrop-blur-md border border-[#E4DFFF] shadow-[0_6px_20px_rgba(109,40,217,0.05)] flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs font-label-md text-label-md text-ink-midnight font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span>India AI Gateway • Live</span></div><div class="flex items-center"><span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-[#EDE9FE] text-[#6D28D9] font-medium">2023 Legacy Rules: Muted</span></div></div></aside><div class="pl-[240px] relative z-10"><!-- Top Floating Glass Utility Bar (64px height, crisp pure white) --><header class="fixed top-0 left-[240px] right-0 h-16 bg-white/95 backdrop-blur-xl z-40 px-space-lg flex items-center justify-between border-b border-[#E4DFFF] shadow-[0_10px_28px_rgba(109,40,217,0.06)]"><div class="flex items-center gap-space-sm px-space-md py-1.5 rounded-full bg-[#EDE9FE]/80 border border-[#DDD6FE]"><span class="w-2 h-2 rounded-full bg-[#6D28D9] animate-ping"></span><span class="font-label-md text-label-md text-[#6D28D9] font-semibold">Pilot Centre 1 • Intraday Digital Portal (2 PM Hold Waived)</span></div><div class="flex items-center gap-space-md"><!-- Audio Briefing waveform player pill --><div class="flex items-center gap-space-sm px-space-md py-1.5 rounded-full bg-white border border-[#E4DFFF] shadow-[0_4px_16px_rgba(109,40,217,0.08)]"><button class="w-6 h-6 rounded-full bg-gradient-to-r from-[#6D28D9] to-[#0D9488] flex items-center justify-center text-white shadow-sm" type="button"><span class="material-symbols-outlined text-[16px]">play_arrow</span></button><div class="flex items-center gap-0.5 h-4 px-1"><span class="w-0.5 h-3 bg-[#6D28D9] rounded-full animate-pulse"></span><span class="w-0.5 h-4 bg-[#8B5CF6] rounded-full"></span><span class="w-0.5 h-2 bg-[#0D9488] rounded-full animate-pulse"></span><span class="w-0.5 h-4 bg-[#0284C7] rounded-full"></span><span class="w-0.5 h-2 bg-[#6366F1] rounded-full"></span><span class="w-0.5 h-3 bg-[#10B981] rounded-full animate-pulse"></span></div><span class="font-label-sm text-label-sm text-ink-midnight font-medium">Shift Audio Brief • 0:24</span><button class="text-[#64748B] hover:text-[#6D28D9] transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">notifications_active</span></button></div><!-- Theme Switcher pill (Light Mode Active: golden sun glowing pill) --><div class="flex items-center p-1 rounded-full bg-white border border-[#E4DFFF] shadow-sm"><button class="w-6 h-6 rounded-full bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shadow-sm" title="Light Mode Active" type="button"><span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">light_mode</span></button><button class="w-6 h-6 rounded-full flex items-center justify-center text-[#64748B] hover:text-ink-midnight transition-colors" title="Dark Mode" type="button"><span class="material-symbols-outlined text-[14px]">dark_mode</span></button></div><!-- User profile chip --><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-[#EDE9FE]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdIGy0T-4k-sPpGoWkHAT0eRK6g-y7Vmq3T8AlkYapG_3ntF7GjCKdgaqTURajk8RuOSXPq5bvKnwj0_-IT6KRme-F9WKXfU8DTCacugQadE1L9gwooeQrn4hVIf78SIxBuBQC2EjYJn7Bxlyf2iFXkcfUQ5tFLBm-fMa_VC47bvOHMzti9PNoXM0rP9orasLRw1koaU_4rhbzFSkHDvBaCI243uZeTdXootd6pkD6"/><div class="hidden md:flex flex-col"><span class="font-label-md text-label-md text-ink-midnight font-bold">Meera K.</span><span class="font-label-sm text-label-sm text-slate-muted">Senior CDCS</span></div></div></div></header><main class="relative pt-16 w-full min-h-screen p-space-lg"><div class="flex flex-col w-full relative"><!-- Header Banner Summary & Live Telemetry --><div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-md mb-space-lg">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-headline-md text-headline-md font-bold text-ink-midnight tracking-tight">Active Triage Queue</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CCFBF1] text-[#0D9488] border border-[#99F6E4] text-label-sm font-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#0D9488] animate-ping"></span>
+          Live Ingestion Wave 4
+        </span>
+</div>
+<p class="font-body-md text-body-md text-slate-body">
+        Intraday Trade Document OCR • 49 Cross-Border Letters of Credit ingested across Pilot Centre 1
+      </p>
+</div>
+<!-- Live SLA & Agent Readiness Ticker -->
+<div class="flex items-center gap-space-sm bg-white/95 backdrop-blur-xl p-2 px-space-md rounded-2xl border border-[#E4DFFF] shadow-[0_10px_28px_rgba(109,40,217,0.06)]">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-[#CCFBF1] flex items-center justify-center text-[#0D9488]">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-slate-muted leading-none">UCP 600 Engine</span>
+<span class="text-label-md font-label-md text-[#0D9488] font-bold">Active &amp; Synced</span>
+</div>
+</div>
+<div class="h-6 w-px bg-[#E4DFFF] mx-1"></div>
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-[#E0F2FE] flex items-center justify-center text-[#0284C7]">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+</div>
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-slate-muted leading-none">Batch Throughput</span>
+<span class="text-label-md font-label-md text-[#0284C7] font-bold">14.2 docs/sec</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 1. Hero Bento Metric Row (4 columns) -->
+<section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter mb-space-xl">
+<!-- Card 1: Fast-Track Ready (Emerald-Cyan) -->
+<div class="relative overflow-hidden rounded-[24px] bg-white p-space-lg border border-[#E4DFFF] shadow-[0_10px_28px_rgba(109,40,217,0.08)] transition-all duration-300 hover:shadow-[0_16px_36px_rgba(13,148,136,0.16)] hover:-translate-y-0.5 group">
+<div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-[#0D9488]"></div>
+<div class="flex items-start justify-between mb-space-md relative z-10">
+<div class="w-11 h-11 rounded-2xl bg-[#CCFBF1] border border-[#5EEAD4] flex items-center justify-center text-[#0D9488] shadow-sm">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CCFBF1] text-[#0D9488] border border-[#5EEAD4] text-label-sm font-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#0D9488] animate-pulse"></span>
+          0 Top-5 Flags • Sanctions Clear
+        </span>
+</div>
+<div class="relative z-10 flex items-baseline justify-between mb-space-xs">
+<div class="text-[44px] leading-tight font-display-lg font-bold text-ink-midnight tracking-tight">18</div>
+<!-- Teal Micro Sparkline -->
+<div class="w-24 h-9">
+<svg class="w-full h-full text-emerald-500" fill="none" preserveaspectratio="none" viewbox="0 0 96 36">
+<path d="M0 32 L16 26 L32 28 L48 18 L64 21 L80 9 L96 4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M0 32 L16 26 L32 28 L48 18 L64 21 L80 9 L96 4 L96 36 L0 36 Z" fill="currentColor" fill-opacity="0.16"></path>
+</svg>
+</div>
+</div>
+<div class="relative z-10 flex items-center justify-between">
+<span class="text-title-md font-title-md font-bold text-ink-midnight">1-Day Fast-Track Ready</span>
+<span class="text-label-sm font-label-sm text-[#0D9488] font-semibold flex items-center">+6 intraday</span>
+</div>
+</div>
+<!-- Card 2: Cited Pre-Check Queue (Amber-Gold) -->
+<div class="relative overflow-hidden rounded-[24px] bg-white p-space-lg border border-[#E4DFFF] shadow-[0_10px_28px_rgba(109,40,217,0.08)] transition-all duration-300 hover:shadow-[0_16px_36px_rgba(245,158,11,0.16)] hover:-translate-y-0.5 group">
+<div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500"></div>
+<div class="flex items-start justify-between mb-space-md relative z-10">
+<div class="w-11 h-11 rounded-2xl bg-[#FEF3C7] border border-[#FCD34D] flex items-center justify-center text-[#D97706] shadow-sm">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">format_quote</span>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7] text-[#D97706] border border-[#FCD34D] text-label-sm font-label-sm font-semibold">
+          Top-5 Quotes Ready
+        </span>
+</div>
+<div class="relative z-10 flex items-baseline justify-between mb-space-xs">
+<div class="text-[44px] leading-tight font-display-lg font-bold text-ink-midnight tracking-tight">29</div>
+<!-- Amber Micro Sparkline -->
+<div class="w-24 h-9">
+<svg class="w-full h-full text-amber-500" fill="none" preserveaspectratio="none" viewbox="0 0 96 36">
+<path d="M0 24 L20 20 L40 26 L60 14 L75 16 L96 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M0 24 L20 20 L40 26 L60 14 L75 16 L96 6 L96 36 L0 36 Z" fill="currentColor" fill-opacity="0.16"></path>
+</svg>
+</div>
+</div>
+<div class="relative z-10 flex items-center justify-between">
+<span class="text-title-md font-title-md font-bold text-ink-midnight">Cited Pre-Check Queue</span>
+<span class="text-label-sm font-label-sm text-slate-muted font-medium">89% confidence</span>
+</div>
+</div>
+<!-- Card 3: Sanctions Hold (Coral-Rose) -->
+<div class="relative overflow-hidden rounded-[24px] bg-white p-space-lg border border-[#E4DFFF] shadow-[0_10px_28px_rgba(109,40,217,0.08)] transition-all duration-300 hover:shadow-[0_16px_36px_rgba(244,63,94,0.16)] hover:-translate-y-0.5 group">
+<div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-500 via-rose-400 to-[#E11D48]"></div>
+<div class="flex items-start justify-between mb-space-md relative z-10">
+<div class="w-11 h-11 rounded-2xl bg-[#FFE4E6] border border-[#FDA4AF] flex items-center justify-center text-[#E11D48] shadow-sm">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE4E6] text-[#E11D48] border border-[#FDA4AF] text-label-sm font-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-ping"></span>
+          Locked • FinCrime
+        </span>
+</div>
+<div class="relative z-10 flex items-baseline justify-between mb-space-xs">
+<div class="text-[44px] leading-tight font-display-lg font-bold text-ink-midnight tracking-tight">2</div>
+<!-- Coral Warning Pulse Ring indicator -->
+<div class="flex items-center justify-center w-9 h-9 rounded-full bg-[#FFE4E6] border border-[#FDA4AF]">
+<span class="material-symbols-outlined text-[#E11D48] text-[20px] animate-bounce">lock</span>
+</div>
+</div>
+<div class="relative z-10 flex items-center justify-between">
+<span class="text-title-md font-title-md font-bold text-ink-midnight">Sanctions Hold</span>
+<span class="text-label-sm font-label-sm text-[#E11D48] font-semibold">Isolated Protocol</span>
+</div>
+</div>
+<!-- Card 4: SLA Velocity (Electric Violet) -->
+<div class="relative overflow-hidden rounded-[24px] bg-white p-space-lg border border-[#E4DFFF] shadow-[0_10px_28px_rgba(109,40,217,0.08)] transition-all duration-300 hover:shadow-[0_16px_36px_rgba(109,40,217,0.16)] hover:-translate-y-0.5 group">
+<div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#6D28D9] via-[#8B5CF6] to-[#7C3AED]"></div>
+<div class="flex items-start justify-between mb-space-md relative z-10">
+<div class="w-11 h-11 rounded-2xl bg-[#EDE9FE] border border-[#DDD6FE] flex items-center justify-center text-[#6D28D9] shadow-sm">
+<span class="material-symbols-outlined text-[24px]">electric_bolt</span>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EDE9FE] text-[#6D28D9] border border-[#DDD6FE] font-label-sm text-label-sm font-semibold">
+          78% Faster vs 4.0d Baseline
+        </span>
+</div>
+<div class="relative z-10 flex items-baseline justify-between mb-space-xs">
+<div class="text-[44px] leading-tight font-display-lg font-bold text-ink-midnight tracking-tight">0.8 <span class="text-headline-sm font-headline-sm font-normal text-slate-muted">Days</span></div>
+<!-- Violet Upward Trend Mini SVG -->
+<div class="w-24 h-9">
+<svg class="w-full h-full text-[#6D28D9]" fill="none" preserveaspectratio="none" viewbox="0 0 96 36">
+<path d="M0 34 C24 30, 48 18, 72 10 L96 4" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path>
+<path d="M0 34 C24 30, 48 18, 72 10 L96 4 L96 36 L0 36 Z" fill="currentColor" fill-opacity="0.15"></path>
+</svg>
+</div>
+</div>
+<div class="relative z-10 flex items-center justify-between">
+<span class="text-title-md font-title-md font-bold text-ink-midnight">Centre 1 Median SLA</span>
+<span class="text-label-sm font-label-sm text-[#6D28D9] font-semibold">Under 24h Turnaround</span>
+</div>
+</div>
+</section>
+<!-- 2. Workspace Filter & Presentation Table Section -->
+<section class="flex flex-col gap-space-md mb-28">
+<!-- Filter Control Bar -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md p-space-xs">
+<!-- Pill Tabs -->
+<div class="flex items-center gap-1.5 p-1 rounded-full bg-white/95 backdrop-blur-xl border border-[#E4DFFF] max-w-fit shadow-sm">
+<!-- Active Tab -->
+<button class="flex items-center gap-2 px-space-md py-2 rounded-full bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white font-title-md text-title-md font-bold shadow-[0_4px_16px_rgba(109,40,217,0.35)] transition-all" type="button">
+<span>All Portal Bundles</span>
+<span class="px-2 py-0.5 rounded-full bg-white/20 text-white font-label-sm text-label-sm font-bold">49</span>
+</button>
+<button class="flex items-center gap-2 px-space-md py-2 rounded-full font-body-md text-body-md text-[#475569] hover:text-ink-midnight hover:bg-[#F5F3FF] transition-all" type="button">
+<span>Fast-Track Lane</span>
+<span class="px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0D9488] font-label-sm text-label-sm font-semibold">18</span>
+</button>
+<button class="flex items-center gap-2 px-space-md py-2 rounded-full font-body-md text-body-md text-[#475569] hover:text-ink-midnight hover:bg-[#F5F3FF] transition-all" type="button">
+<span>Cited Review</span>
+<span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#D97706] font-label-sm text-label-sm font-semibold">29</span>
+</button>
+<button class="flex items-center gap-2 px-space-md py-2 rounded-full font-body-md text-body-md text-[#475569] hover:text-ink-midnight hover:bg-[#F5F3FF] transition-all" type="button">
+<span>Sanctions Hold</span>
+<span class="px-2 py-0.5 rounded-full bg-[#FFE4E6] text-[#E11D48] font-label-sm text-label-sm font-semibold">2</span>
+</button>
+</div>
+<!-- Search & Sort Controls -->
+<div class="flex items-center gap-space-sm flex-1 lg:max-w-md justify-end">
+<div class="relative w-full max-w-sm">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-muted text-[18px]">search</span>
+<input class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-[#E4DFFF] text-body-md text-ink-midnight placeholder:text-slate-muted/70 focus:outline-none focus:ring-2 focus:ring-[#6D28D9] shadow-sm transition-all" placeholder="Filter by LC number, exporter, port, or bank..." type="text"/>
+</div>
+<button class="shrink-0 flex items-center gap-1.5 px-space-md py-2.5 rounded-full bg-white border border-[#E4DFFF] text-ink-midnight font-label-lg text-label-lg hover:bg-[#F5F3FF] transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-[#0284C7]">swap_vert</span>
+<span>Expiring First ↓</span>
+</button>
+</div>
+</div>
+<!-- Presentation Cards Grid (Stacked Responsive Bentos) -->
+<div class="flex flex-col gap-space-md">
+<!-- Presentation Card 1: LC-2026-8841 (TK) -->
+<div class="relative overflow-hidden rounded-[20px] bg-white p-space-lg border border-[#E4DFFF] shadow-[0_10px_28px_rgba(109,40,217,0.06)] transition-all duration-300 hover:shadow-[0_16px_36px_rgba(109,40,217,0.12)] hover:-translate-y-0.5">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<!-- Identity & Metadata -->
+<div class="flex items-start gap-space-md min-w-0">
+<!-- Vibrant Avatar Circle -->
+<div class="shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6366F1] to-[#0D9488] flex items-center justify-center text-white font-title-md text-title-md font-bold shadow-[0_4px_16px_rgba(99,102,241,0.3)]">
+              TK
+            </div>
+<div class="flex flex-col min-w-0">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-headline-sm text-title-md font-bold text-ink-midnight tracking-tight">LC-2026-8841</span>
+<span class="text-slate-muted font-body-md">•</span>
+<span class="font-headline-sm text-title-md font-semibold text-ink-midnight">Tiruppur Knitwear Exports</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm text-body-sm text-slate-body mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-[#0284C7]">account_balance</span>
+                  Issuing Bank: HSBC Singapore
+                </span>
+<span>•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-[#6D28D9]">anchor</span>
+                  Port: Chennai to Rotterdam
+                </span>
+</div>
+</div>
+</div>
+<!-- Mid Section: Value, Docs, and Semantic Status -->
+<div class="flex flex-wrap items-center gap-space-sm xl:gap-space-md">
+<!-- Sky-blue Currency Chip -->
+<div class="flex items-center gap-1.5 px-space-md py-1.5 rounded-full bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] font-title-md text-title-md font-bold">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+<span>$420,000 USD</span>
+</div>
+<!-- File Extracted Chip -->
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F3FF] border border-[#E4DFFF] text-slate-body font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] text-[#6D28D9]">description</span>
+<span>7 PDFs • 100% Extracted</span>
+</div>
+<!-- Mint-Teal Semantic Badge -->
+<div class="flex items-center gap-2 px-space-md py-1.5 rounded-full bg-[#CCFBF1] text-[#0D9488] border border-[#5EEAD4] font-label-md text-label-md font-semibold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-[#0D9488] animate-pulse"></span>
+<span>0 Top-5 Flags • Fast-Track Ready</span>
+</div>
+<!-- Action Button -->
+<button class="shrink-0 flex items-center gap-2 px-space-lg py-2.5 rounded-full bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white font-title-md text-title-md font-semibold shadow-[0_4px_16px_rgba(109,40,217,0.35)] hover:brightness-110 active:scale-95 transition-all" type="button">
+<span>Open Workbench</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Presentation Card 2: LC-2026-8842 (PP) -->
+<div class="relative overflow-hidden rounded-[20px] bg-white p-space-lg border border-[#E4DFFF] shadow-[0_10px_28px_rgba(109,40,217,0.06)] transition-all duration-300 hover:shadow-[0_16px_36px_rgba(245,158,11,0.12)] hover:-translate-y-0.5">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<!-- Identity & Metadata -->
+<div class="flex items-start gap-space-md min-w-0">
+<!-- Amber Gradient Avatar Circle -->
+<div class="shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br from-[#F59E0B] to-[#FBBF24] flex items-center justify-center text-white font-title-md text-title-md font-bold shadow-[0_4px_16px_rgba(245,158,11,0.3)]">
+              PP
+            </div>
+<div class="flex flex-col min-w-0">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-headline-sm text-title-md font-bold text-ink-midnight tracking-tight">LC-2026-8842</span>
+<span class="text-slate-muted font-body-md">•</span>
+<span class="font-headline-sm text-title-md font-semibold text-ink-midnight">Pune Precision Auto</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm text-body-sm text-slate-body mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-[#0284C7]">account_balance</span>
+                  Issuing Bank: Deutsche Bank Frankfurt
+                </span>
+<span>•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-[#6D28D9]">anchor</span>
+                  Port: Nhava Sheva to Hamburg
+                </span>
+</div>
+</div>
+</div>
+<!-- Mid Section: Value, Docs, and Semantic Status -->
+<div class="flex flex-wrap items-center gap-space-sm xl:gap-space-md">
+<div class="flex items-center gap-1.5 px-space-md py-1.5 rounded-full bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] font-title-md text-title-md font-bold">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+<span>€685,000 EUR</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F3FF] border border-[#E4DFFF] text-slate-body font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] text-[#6D28D9]">description</span>
+<span>9 PDFs</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EDE9FE] text-[#6D28D9] border border-[#DDD6FE] font-label-md text-label-md font-medium">
+<span class="material-symbols-outlined text-[16px]">fact_check</span>
+<span>Critique Verified</span>
+</div>
+<!-- Warm Amber Discrepancy Status Pill -->
+<div class="flex items-center gap-2 px-space-md py-1.5 rounded-full bg-[#FEF3C7] text-[#D97706] border border-[#FCD34D] font-label-md text-label-md font-semibold shadow-sm">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span>2 Cited Flags (Goods 45A, B/L Endorsement)</span>
+</div>
+<!-- Action Button -->
+<button class="shrink-0 flex items-center gap-2 px-space-lg py-2.5 rounded-full bg-white text-[#6D28D9] border border-[#E4DFFF] font-title-md text-title-md font-semibold hover:bg-[#EDE9FE]/50 transition-all shadow-sm" type="button">
+<span>Review Citations</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Presentation Card 3: LC-2026-8845 (OS) -->
+<div class="relative overflow-hidden rounded-[20px] bg-white p-space-lg border border-[#E4DFFF] shadow-[0_10px_28px_rgba(109,40,217,0.06)] transition-all duration-300 hover:shadow-[0_16px_36px_rgba(244,63,94,0.12)] hover:-translate-y-0.5">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<!-- Identity & Metadata -->
+<div class="flex items-start gap-space-md min-w-0">
+<!-- Coral Rose Gradient Avatar Circle -->
+<div class="shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br from-[#F43F5E] to-[#FB7185] flex items-center justify-center text-white font-title-md text-title-md font-bold shadow-[0_4px_16px_rgba(244,63,94,0.3)]">
+              OS
+            </div>
+<div class="flex flex-col min-w-0">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-headline-sm text-title-md font-bold text-ink-midnight tracking-tight">LC-2026-8845</span>
+<span class="text-slate-muted font-body-md">•</span>
+<span class="font-headline-sm text-title-md font-semibold text-ink-midnight">OceanStar Marine</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm text-body-sm text-slate-body mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-[#0284C7]">account_balance</span>
+                  Issuing Bank: Standard Chartered Dubai
+                </span>
+<span>•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-[#6D28D9]">anchor</span>
+                  Port: Mundra to Jebel Ali
+                </span>
+</div>
+</div>
+</div>
+<!-- Mid Section: Value, Docs, and Semantic Status -->
+<div class="flex flex-wrap items-center gap-space-sm xl:gap-space-md">
+<div class="flex items-center gap-1.5 px-space-md py-1.5 rounded-full bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] font-title-md text-title-md font-bold">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+<span>$310,000 USD</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F3FF] border border-[#E4DFFF] text-slate-body font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] text-[#6D28D9]">description</span>
+<span>5 PDFs</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFE4E6] text-[#E11D48] border border-[#FDA4AF] font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[16px]">security</span>
+<span>With FinCrime Analyst</span>
+</div>
+<!-- Coral-Rose Status Pill -->
+<div class="flex items-center gap-2 px-space-md py-1.5 rounded-full bg-[#FFE4E6] text-[#E11D48] border border-[#FDA4AF] font-label-md text-label-md font-bold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-[#E11D48] animate-ping"></span>
+<span>Potential Vessel Hit • Fast-Track Locked</span>
+</div>
+<!-- Action Button -->
+<button class="shrink-0 flex items-center gap-2 px-space-lg py-2.5 rounded-full bg-white text-ink-midnight border border-[#E4DFFF] font-title-md text-title-md font-semibold hover:bg-[#F5F3FF] transition-all shadow-sm" type="button">
+<span>View Sanctions Log</span>
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Presentation Card 4: LC-2026-8848 (BL) -->
+<div class="relative overflow-hidden rounded-[20px] bg-white p-space-lg border border-[#E4DFFF] shadow-[0_10px_28px_rgba(109,40,217,0.06)] transition-all duration-300 hover:shadow-[0_16px_36px_rgba(109,40,217,0.12)] hover:-translate-y-0.5">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<!-- Identity & Metadata -->
+<div class="flex items-start gap-space-md min-w-0">
+<!-- Emerald-Teal Gradient Avatar Circle -->
+<div class="shrink-0 w-12 h-12 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#0D9488] flex items-center justify-center text-white font-title-md text-title-md font-bold shadow-[0_4px_16px_rgba(16,185,129,0.3)]">
+              BL
+            </div>
+<div class="flex flex-col min-w-0">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-headline-sm text-title-md font-bold text-ink-midnight tracking-tight">LC-2026-8848</span>
+<span class="text-slate-muted font-body-md">•</span>
+<span class="font-headline-sm text-title-md font-semibold text-ink-midnight">Bharat Light &amp; Solar Tech</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm text-body-sm text-slate-body mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-[#0284C7]">account_balance</span>
+                  Issuing Bank: DBS Bank
+                </span>
+<span>•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-[#6D28D9]">anchor</span>
+                  Port: Cochin to Felixstowe
+                </span>
+</div>
+</div>
+</div>
+<!-- Mid Section: Value, Docs, and Semantic Status -->
+<div class="flex flex-wrap items-center gap-space-sm xl:gap-space-md">
+<div class="flex items-center gap-1.5 px-space-md py-1.5 rounded-full bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] font-title-md text-title-md font-bold">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+<span>$1,120,000 USD</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F3FF] border border-[#E4DFFF] text-slate-body font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] text-[#6D28D9]">description</span>
+<span>12 PDFs • Multi-modal B/L</span>
+</div>
+<!-- Vibrant Mint-Teal Glowing Status Pill -->
+<div class="flex items-center gap-2 px-space-md py-1.5 rounded-full bg-[#CCFBF1] text-[#0D9488] border border-[#5EEAD4] font-label-md text-label-md font-semibold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-[#0D9488] animate-pulse"></span>
+<span>0 Top-5 Flags • Fast-Track Ready</span>
+</div>
+<!-- Action Button -->
+<button class="shrink-0 flex items-center gap-2 px-space-lg py-2.5 rounded-full bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white font-title-md text-title-md font-semibold shadow-[0_4px_16px_rgba(109,40,217,0.35)] hover:brightness-110 active:scale-95 transition-all" type="button">
+<span>Open Workbench</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Floating Glassmorphic AI Copilot Dock (Pinned at bottom center) -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-3xl px-space-md pointer-events-none">
+<div class="pointer-events-auto relative overflow-hidden rounded-full bg-white/95 backdrop-blur-2xl p-2 pl-3 border border-[#E4DFFF] shadow-[0_20px_50px_rgba(109,40,217,0.18)] flex items-center justify-between gap-space-sm group">
+<!-- Top edge glow highlight on dock -->
+<div class="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#EDE9FE] to-transparent"></div>
+<!-- Left side: Pulsing Agent Orb -->
+<div class="flex items-center gap-space-sm min-w-0 flex-1">
+<div class="relative shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-tr from-[#6D28D9] to-[#0D9488] shadow-[0_0_15px_rgba(109,40,217,0.4)]">
+<div class="absolute inset-0 rounded-full bg-[#0D9488]/30 animate-ping"></div>
+<span class="material-symbols-outlined text-[20px] text-white" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<!-- Copilot Input Field -->
+<input class="w-full bg-transparent border-0 font-body-md text-body-md text-ink-midnight placeholder:text-[#64748B] focus:outline-none min-w-0 pr-2" placeholder="Ask Orchestrator Copilot to filter expiring LCs, summarize queue, or..." type="text"/>
+</div>
+<!-- Right side controls: Audio Waveform Mic, Submit Button, Shortcut -->
+<div class="flex items-center gap-2 shrink-0">
+<!-- Audio Mic Waveform Trigger -->
+<button class="w-9 h-9 rounded-full bg-[#F5F3FF] border border-[#E4DFFF] hover:bg-[#EDE9FE] flex items-center justify-center text-[#6D28D9] transition-colors" title="Hold for Voice Prompt" type="button">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+</button>
+<!-- Command Shortcut Pill -->
+<span class="hidden sm:inline-flex items-center px-2 py-1 rounded-md bg-[#EDE9FE] text-[#6D28D9] text-label-sm font-label-sm font-semibold border border-[#DDD6FE]">
+          ⌘K
+        </span>
+<!-- Primary Copilot Submit Button -->
+<button class="flex items-center gap-1.5 px-space-md py-2 rounded-full bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] text-white font-title-md text-label-lg shadow-[0_4px_16px_rgba(109,40,217,0.35)] hover:brightness-110 active:scale-95 transition-all" type="button">
+<span>Ask Copilot</span>
+<span class="text-xs">↵</span>
+</button>
+</div>
+</div>
+</div>
+</div></main></div></body></html>
