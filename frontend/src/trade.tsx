@@ -587,6 +587,7 @@ export function Workbench({ user }: { user: User }) {
     try {
       const l = await api("/presentations/" + lcId);
       setLc(l);
+      if (l.review_notes) setNotes(l.review_notes);
       setActive(l.active_review_seconds);
       setDocId((old) =>
         old && l.documents.some((d: any) => d.id === old)
@@ -946,6 +947,7 @@ export function Workbench({ user }: { user: User }) {
               className="primary"
               disabled={
                 busy ||
+                user.role !== "CHECKER" ||
                 (!notes &&
                   (!canReview || active < 180 || !attest || pending || locked))
               }

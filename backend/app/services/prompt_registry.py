@@ -1,5 +1,6 @@
 import difflib
 from sqlalchemy import select
+from sqlalchemy import text
 from ..models import PromptVersion, ResponseLens
 from ..agents.intake import scan_text
 
@@ -32,6 +33,7 @@ class PromptRegistry:
         return lens.instruction
 
     async def candidate(self, db, instruction, edited_content=None):
+        await db.execute(text('SELECT pg_advisory_xact_lock(884100)'))
         current = await self.active(db)
         validate_tier2(instruction)
         content = validate_tier2((edited_content or current.content) + '\nChecker feedback: ' + instruction)

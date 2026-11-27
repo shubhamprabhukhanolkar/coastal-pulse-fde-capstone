@@ -82,7 +82,11 @@ async def presentation(lc_id: str, user=Depends(current_user), db=Depends(sessio
     docs = (await db.scalars(select(Document).where(Document.lc_id==lc.id))).all()
     flags = (await db.scalars(select(Finding).where(Finding.lc_id==lc.id))).all()
     screens = (await db.scalars(select(Sanctions).where(Sanctions.lc_id==lc.id))).all()
-    return {**serialize(lc), 'documents':[{k:v for k,v in serialize(d).items() if k!='path'} for d in docs], 'findings':[serialize(f) for f in flags], 'sanctions':[serialize(s) for s in screens]}
+    sealed_notes = None
+    if lc.attested:
+        attestation = (await db.scalars(select(WormRecord).where(WormRecord.lc_id==lc.id, WormRecord.event=='CDCS_ATTESTATION').order_by(WormRecord.created_at.desc()))).first()
+        if attestation: sealed_notes = attestation.payload.get('copied_notes')
+    return {**serialize(lc), 'review_notes':sealed_notes, 'documents':[{k:v for k,v in serialize(d).items() if k!='path'} for d in docs], 'findings':[serialize(f) for f in flags], 'sanctions':[serialize(s) for s in screens]}
 
 @app.get('/api/v1/documents/{doc_id}/pdf')
 async def document_pdf(doc_id: str, user=Depends(current_user), db=Depends(session)):
@@ -91,6 +95,8 @@ async def document_pdf(doc_id: str, user=Depends(current_user), db=Depends(sessi
     await get_lc(db, doc.lc_id, user)
     path = __import__('pathlib').Path(doc.path).resolve()
     if not path.is_relative_to(settings().storage.resolve()): raise HTTPException(403)
+    if not path.exists() or __import__('hashlib').sha256(path.read_bytes()).hexdigest() != doc.sha256:
+        raise HTTPException(409, 'Source PDF hash differs from the archived intake hash; manual integrity review required')
     return FileResponse(path, media_type='application/pdf', filename=doc.name)
 
 @app.post('/api/v1/presentations/upload')
@@ -294,10 +300,11 @@ class TuneBody(BaseModel):
 @app.post('/api/v1/prompts/tune')
 async def tune(body:TuneBody,user=Depends(current_user),db=Depends(session)):
     require_role(user,'CHECKER','CRO')
-    try: candidate,diff=await PromptRegistry().candidate(db,body.instruction,body.content)
+    from .agents.prompt_tuner import PromptTunerAgent
+    try: candidate,diff,gateway,feedback_count=await PromptTunerAgent().propose(db,user,body.instruction,body.content)
     except ValueError as exc: raise HTTPException(400,str(exc)) from None
     await db.commit()
-    return {'candidate':serialize(candidate),'diff':diff,'mode':'LOCAL_RULE_ASSISTED_TUNER','note':'Synthetic benchmark evaluates fixed structured checks; candidate live-model quality is unmeasured.'}
+    return {'candidate':serialize(candidate),'diff':diff,'mode':gateway['mode'],'gateway':gateway,'dismissed_feedback_count':feedback_count,'note':'Synthetic benchmark evaluates fixed structured checks; candidate live-model quality is unmeasured.'}
 
 @app.post('/api/v1/prompts/{version}/activate')
 async def activate(version:str,user=Depends(current_user),db=Depends(session)):

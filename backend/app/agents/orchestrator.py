@@ -2,7 +2,7 @@ import asyncio
 from sqlalchemy import select
 from ..models import Document, Finding, Sanctions, Interception
 from ..services.audit import archive
-from .intake import DOC_TYPES
+from .intake import DOC_TYPES, field
 from .rules import DeterministicUCP600Engine
 from .extractor import ExtractorCrossDocAgent
 from .sanctions import SanctionsPreScreenService
@@ -42,7 +42,9 @@ class OrchestratorSupervisor:
                 accepted.append(checked)
                 db.add(Finding(lc_id=lc.id, **checked))
         await step('CritiqueAgent', f'{len(accepted)} exact-source flags retained; all candidates inspected')
-        scoped = len(docs) <= 7 and set(d.doc_type for d in docs) == set(DOC_TYPES) and lc.channel == 'DIGITAL_PORTAL' and lc.currency == lc.snapshot['currency']
+        currencies = {value[0] for d in docs if (value := field(d, 'Currency'))}
+        scoped = (len(docs) <= 7 and set(d.doc_type for d in docs) == set(DOC_TYPES)
+                  and lc.channel == 'DIGITAL_PORTAL' and currencies == {lc.snapshot['currency']})
         if screening['potential_hit']: lc.triage_lane = 'SANCTIONS_LOCKED'
         elif not scoped or gaps or meta['mode'] == 'BUDGET_HOLD': lc.triage_lane = 'STANDARD_MANUAL_QUEUE'
         elif accepted: lc.triage_lane = 'CITED_PRECHECK'
@@ -50,5 +52,5 @@ class OrchestratorSupervisor:
         await step('TriageRouter', lc.triage_lane + ' · CDCS review remains mandatory')
         lc.trace = trace
         await db.flush()
-        record = await archive(db, lc, 'PRECHECK_COMPLETED', {'gateway': meta, 'checked_types': ['LATE_SHIPMENT','PRESENTATION_PERIOD','AMOUNT_CURRENCY','GOODS_MISMATCH','ENDORSEMENT_CROSSDOC']})
+        record = await archive(db, lc, 'PRECHECK_COMPLETED', {'gateway': meta, 'raw_candidates': all_flags, 'checked_types': ['LATE_SHIPMENT','PRESENTATION_PERIOD','AMOUNT_CURRENCY','GOODS_MISMATCH','ENDORSEMENT_CROSSDOC']})
         return record

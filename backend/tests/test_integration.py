@@ -134,3 +134,52 @@ async def test_security_redteam_real_pdfs_and_signed_audit(client):
     pdf=await client.get('/api/v1/audit/LC-2026-8842?format=pdf',headers=cro)
     assert pdf.content.startswith(b'%PDF-')
     assert (await client.get('/api/v1/audit/LC-2026-9901',headers=cro)).status_code==404
+
+async def test_flag_review_attestation_and_sealed_notes(client):
+    h=await auth(client)
+    snap=snapshot('Pune Precision Auto','Precision steel shafts Grade 41Cr4')
+    files=[('files',(kind.replace(' ','_')+'.pdf',pdf_bytes(kind,lines),'application/pdf')) for kind,lines in bundle_lines(snap['exporter'],snap['goods_description'],bad=True).items()]
+    response=await client.post('/api/v1/presentations/upload',headers=h,data={'source_lc_id':'LC-2026-8842'},files=files)
+    done=[json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')][-1]
+    lc_id=done['lc_id']
+    detail=(await client.get('/api/v1/presentations/'+lc_id,headers=h)).json()
+    assert len(detail['findings'])==2
+    for f in detail['findings']:
+        assert (await client.post('/api/v1/findings/'+f['id']+'/review',headers=h,json={'status':'DISMISSED','reason':'no'})).status_code==400
+        assert (await client.post('/api/v1/findings/'+f['id']+'/review',headers=h,json={'status':'CONFIRMED'})).status_code==200
+    # Simulate a completed clock inside the isolated fixture database; the HTTP client cannot set it.
+    async with Session() as db:
+        lc=await db.get(Presentation,lc_id)
+        lc.active_review_seconds=180;lc.review_user_id='checker';await db.commit()
+    attestation=await client.post('/api/v1/presentations/'+lc_id+'/attest',headers=h,json={'accepted':True})
+    assert attestation.status_code==200 and 'Grade 42CrMo4' in attestation.json()['notes']
+    reread=(await client.get('/api/v1/presentations/'+lc_id,headers=h)).json()
+    assert reread['review_notes']==attestation.json()['notes']
+    assert (await client.post('/api/v1/findings/'+detail['findings'][0]['id']+'/review',headers=h,json={'status':'DISMISSED','reason':'This review is already sealed'})).status_code==409
+    async with Session() as db:
+        record=await db.get(WormRecord,attestation.json()['audit_id'])
+        assert record.payload['cdcs_attestation'] and record.payload['review_duration_seconds']==180
+
+async def test_multiple_currencies_route_to_manual_with_cited_arithmetic(client):
+    h=await auth(client);snap=snapshot('Tiruppur Knitwear Exports')
+    bundle=bundle_lines(snap['exporter'],snap['goods_description'])
+    bundle['Draft'][3]='Currency: EUR'
+    files=[('files',(kind.replace(' ','_')+'.pdf',pdf_bytes(kind,lines),'application/pdf')) for kind,lines in bundle.items()]
+    r=await client.post('/api/v1/presentations/upload',headers=h,data={'source_lc_id':'LC-2026-8841'},files=files)
+    events=[json.loads(line[6:]) for line in r.text.splitlines() if line.startswith('data: ')]
+    assert events[-1]['lane']=='STANDARD_MANUAL_QUEUE'
+
+async def test_budget_guard_blocks_before_any_provider_call(client,monkeypatch):
+    from app.services.llm_router import LLMGatewayRouter,ChatResult
+    from app.config import settings
+    from unittest.mock import patch
+    monkeypatch.setattr(settings(),'allow_external_ai',True)
+    monkeypatch.setattr(settings(),'gemini_api_key','fake-test-key')
+    async with Session() as db:
+        lc=await db.get(Presentation,'LC-2026-8841')
+        lc.ai_spend_inr=80
+        await db.flush()
+        with patch('app.services.llm_router.genai.Client') as provider:
+            result,meta=await LLMGatewayRouter().call(db,lc=lc,centre_id=1,action='budget_test',system='locked',prompt='question',schema=ChatResult)
+        assert result is None and meta['mode']=='BUDGET_HOLD' and not provider.called
+        await db.rollback()

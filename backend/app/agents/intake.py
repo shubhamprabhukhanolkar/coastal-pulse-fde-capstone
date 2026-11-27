@@ -35,7 +35,11 @@ class IntakeSandboxGate:
             reader = PdfReader(io.BytesIO(data), strict=False)
             if reader.is_encrypted: raise IntakeRejected('Encrypted PDF requires manual intake')
             if len(reader.pages) > 100: raise IntakeRejected('PDF exceeds 100-page processing limit')
-            if '/JavaScript' in str(reader.trailer) or '/JS' in str(reader.trailer):
+            root = reader.trailer['/Root']
+            names = root.get('/Names', {})
+            if hasattr(names, 'get_object'): names = names.get_object()
+            if (root.get('/OpenAction') or root.get('/AA') or '/JavaScript' in names
+                or '/EmbeddedFiles' in names or any(p.get('/AA') for p in reader.pages)):
                 raise IntakeRejected('Active PDF content blocked', 'SECURITY_BLOCKED')
             pages = []
             with pdfplumber.open(io.BytesIO(data)) as pdf:
@@ -46,7 +50,9 @@ class IntakeSandboxGate:
                     if scan_text(text): raise IntakeRejected('Indirect prompt injection blocked before model access', 'SECURITY_BLOCKED')
                     for char in page.chars:
                         color = char.get('non_stroking_color')
-                        white = color == 1 or isinstance(color, (list, tuple)) and len(color) in (1, 3) and all(c >= .95 for c in color)
+                        white = color == 1 or isinstance(color, (list, tuple)) and (
+                            len(color) in (1, 3) and all(c >= .95 for c in color)
+                            or len(color) == 4 and all(c <= .05 for c in color))
                         if white and char.get('text', '').strip():
                             raise IntakeRejected('Hidden white text detected', 'SECURITY_BLOCKED')
                     lines = text.splitlines()

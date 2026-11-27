@@ -170,6 +170,9 @@ function Shell() {
     );
   const location = useLocation();
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("coastal_theme", theme);
   }, [theme]);
@@ -266,7 +269,11 @@ function Shell() {
               <Moon size={16} className={theme === "dark" ? "selected" : ""} />
               <Sun size={16} className={theme === "light" ? "selected" : ""} />
             </button>
-            <div className="user-chip">
+            <button
+              className="user-chip"
+              aria-label="Open persona selector"
+              onClick={logout}
+            >
               <span className="avatar">
                 {user.name
                   .split(" ")
@@ -279,7 +286,7 @@ function Shell() {
                   {user.role === "CHECKER" ? "Senior CDCS" : user.role}
                 </small>
               </div>
-            </div>
+            </button>
           </div>
         </header>
         <main>
