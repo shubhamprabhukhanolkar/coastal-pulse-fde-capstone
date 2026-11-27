@@ -48,3 +48,13 @@ async def test_no_keys_diagnostic_makes_no_calls(cfg,monkeypatch):
         result,meta=await router.call(NS(),lc=None,centre_id=1,action='test',system='',prompt='',schema=ChatResult)
     assert result is None and meta['mode']=='DIAGNOSTIC'
     assert not gp.called and not cp.called and not router.ledger.record.called
+
+@pytest.mark.parametrize('status',[429,500,503])
+async def test_retryable_http_failure_uses_claude(cfg,status):
+    error=RuntimeError('synthetic provider failure')
+    error.status_code=status
+    g,_=gemini_client(error=error)
+    router=LLMGatewayRouter();router.ledger.record=AsyncMock()
+    with patch('app.services.llm_router.genai.Client',return_value=g),patch('app.services.llm_router.anthropic.AsyncAnthropic',return_value=claude_client()):
+        response,meta=await router.call(NS(),lc=None,centre_id=1,action='failure_test',system='locked',prompt='question',schema=ChatResult)
+    assert meta['provider']=='anthropic' and response['text']=='Human review required'

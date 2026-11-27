@@ -4,6 +4,7 @@ import asyncio
 import subprocess
 from pathlib import Path
 import sys
+from datetime import datetime, timezone
 import pytest
 import psycopg
 from psycopg import sql
@@ -22,6 +23,17 @@ os.environ['ALLOW_EXTERNAL_AI']='false'
 os.environ['GEMINI_API_KEY']=''
 os.environ['ANTHROPIC_API_KEY']=''
 os.environ.setdefault('JWT_SECRET_KEY','coastal-test-key-64-characters-01234567890123456789012345678901234')
+
+@pytest.fixture(autouse=True)
+def stable_intake_date(monkeypatch):
+    # Keep fixed November-2026 synthetic PDFs valid when this regression runs in later years.
+    import app.main
+    class FixedDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            value = datetime(2026, 11, 28, 8, tzinfo=timezone.utc)
+            return value.astimezone(tz) if tz else value.replace(tzinfo=None)
+    monkeypatch.setattr(app.main, 'datetime', FixedDateTime)
 
 @pytest.fixture(scope='session',autouse=True)
 def database():

@@ -99,6 +99,10 @@ class LLMGatewayRouter:
             except Exception as exc:
                 await self.ledger.record(db, lc=lc, centre_id=centre_id, action=action, provider=provider, model=model,
                     usage=usage, latency_ms=int((time.perf_counter()-start)*1000), fallback=fallback, status='FAILED_USAGE_UNKNOWN')
+                if lc:
+                    # A timed-out request can be billed without returning usage. Hold its worst-case
+                    # allowance against the remaining LC budget instead of assuming the call was free.
+                    lc.ai_spend_inr += max_cost
                 failures.append(provider + ': ' + type(exc).__name__)
                 code = getattr(exc, 'status_code', getattr(exc, 'code', None))
                 if code and code != 429 and isinstance(code, int) and code < 500 and code not in (408,):

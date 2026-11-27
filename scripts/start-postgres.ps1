@@ -4,7 +4,7 @@ $pgBin = Join-Path $root '.tools/postgres16/pgsql/bin'
 $pgData = Join-Path $root '.runtime/pgdata'
 New-Item -ItemType Directory -Path (Join-Path $root '.runtime') -Force | Out-Null
 if (Get-Command docker -ErrorAction SilentlyContinue) {
-    docker compose -f (Join-Path $root 'docker-compose.yml') up -d postgres
+    docker compose -f (Join-Path $root 'docker-compose.yml') up -d --wait postgres
     if ($LASTEXITCODE -eq 0) { exit 0 }
 }
 if (!(Test-Path (Join-Path $pgBin 'initdb.exe'))) { throw 'PostgreSQL 16 binaries missing. Run scripts/bootstrap.ps1.' }

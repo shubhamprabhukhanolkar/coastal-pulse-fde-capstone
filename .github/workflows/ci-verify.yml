@@ -1,0 +1,46 @@
+name: Verify local slice
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: coastal
+          POSTGRES_PASSWORD: coastal_dev_pw
+          POSTGRES_DB: coastal_pulse
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U coastal -d coastal_pulse"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      JWT_SECRET_KEY: ci-test-secret-only-012345678901234567890123456789012345678901234
+      DATABASE_URL: postgresql+asyncpg://coastal:coastal_dev_pw@127.0.0.1:5432/coastal_pulse
+      SYNC_DATABASE_URL: postgresql+psycopg://coastal:coastal_dev_pw@127.0.0.1:5432/coastal_pulse
+      ALLOW_EXTERNAL_AI: 'false'
+      GOOGLE_GENAI_USE_VERTEXAI: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Backend install, migrate and test
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run alembic upgrade head
+          uv run python -m app.seed
+          uv run pytest -q
+      - name: Frontend install and build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build

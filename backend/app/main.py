@@ -329,6 +329,7 @@ async def cfo(user=Depends(current_user),db=Depends(session)):
     lcs=await centre_rows(db,Presentation,user)
     total=sum(c.cost_inr for c in costs)
     return {'base':roi(18),'half':roi(9),'ledger':[serialize(c) for c in sorted(costs,key=lambda c:c.created_at,reverse=True)],
+        'unknown_usage_calls':sum(c.status=='FAILED_USAGE_UNKNOWN' for c in costs),
         'total_ai_inr':str(total),'blended_ai_inr_per_lc':str(total/len(lcs) if lcs else 0),'lc_count':len(lcs),
         'infra_side_cost_inr':settings().infra_side_cost_inr,'target_cap_inr':settings().cfo_target_cap_inr_per_lc,
         'pricing':[serialize(p) for p in (await db.scalars(select(ModelPricing))).all()]}

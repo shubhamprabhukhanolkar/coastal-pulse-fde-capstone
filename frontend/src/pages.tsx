@@ -1051,6 +1051,14 @@ function Cfo() {
           <h2>Per-action AI cost ledger</h2>
           <Badge>USD / INR · FX 92.99</Badge>
         </div>
+        {data.unknown_usage_calls > 0 && (
+          <Notice>
+            {data.unknown_usage_calls} failed provider attempts returned no
+            usage. Displayed totals include known usage only; conservative
+            allowances remain reserved against the LC budget pending billing
+            reconciliation.
+          </Notice>
+        )}
         {!data.ledger.length ? (
           <div className="empty compact-empty">
             <Coins size={24} />
@@ -1089,13 +1097,25 @@ function Cfo() {
                       </small>
                     </td>
                     <td>
-                      {c.input_tokens} / {c.output_tokens}
+                      {c.status === "FAILED_USAGE_UNKNOWN"
+                        ? "Unknown"
+                        : `${c.input_tokens} / ${c.output_tokens}`}
                     </td>
                     <td>
-                      {c.thinking_tokens} / {c.cached_tokens}
+                      {c.status === "FAILED_USAGE_UNKNOWN"
+                        ? "Unknown"
+                        : `${c.thinking_tokens} / ${c.cached_tokens}`}
                     </td>
-                    <td>${Number(c.cost_usd).toFixed(6)}</td>
-                    <td>{money(Number(c.cost_inr), 4)}</td>
+                    <td>
+                      {c.status === "FAILED_USAGE_UNKNOWN"
+                        ? "Unmetered"
+                        : "$" + Number(c.cost_usd).toFixed(6)}
+                    </td>
+                    <td>
+                      {c.status === "FAILED_USAGE_UNKNOWN"
+                        ? "Unmetered"
+                        : money(Number(c.cost_inr), 4)}
+                    </td>
                     <td>{c.latency_ms}ms</td>
                   </tr>
                 ))}

@@ -492,6 +492,7 @@ function PDFViewer({
   useEffect(() => {
     let cancelled = false;
     let task: any;
+    let renderTask: any;
     setLoading(true);
     setError("");
     setBoxes([]);
@@ -509,8 +510,9 @@ function PDFViewer({
         const c = canvas.current!;
         c.width = viewport.width;
         c.height = viewport.height;
-        await p.render({ canvasContext: c.getContext("2d")!, viewport })
-          .promise;
+        renderTask = p.render({ canvasContext: c.getContext("2d")!, viewport });
+        await renderTask.promise;
+        if (cancelled) return;
         const content = await p.getTextContent();
         if (quote) {
           const matches = content.items
@@ -540,7 +542,8 @@ function PDFViewer({
     })();
     return () => {
       cancelled = true;
-      task?.destroy();
+      renderTask?.cancel();
+      task?.destroy().catch(() => {});
     };
   }, [doc.id, page, quote]);
   return (
