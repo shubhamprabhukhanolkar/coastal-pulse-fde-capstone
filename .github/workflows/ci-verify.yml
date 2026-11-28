@@ -1,10 +1,28 @@
-name: Verify local slice
-on: [push, pull_request]
-permissions:
-  contents: read
+name: Verify and Deploy Coastal Pulse
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  PROJECT_ID: slabspro-slabsuser37
+  REGION: asia-south1
+  GAR_REPOSITORY: coastal-pulse
+  SERVICE_NAME: coastal-pulse
+  IMAGE_NAME: asia-south1-docker.pkg.dev/slabspro-slabsuser37/coastal-pulse/coastal-pulse
+
+concurrency:
+  group: coastal-pulse-p1-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   verify:
+    name: Backend Tests and Frontend Build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     services:
       postgres:
         image: postgres:16-alpine
@@ -44,3 +62,102 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  deploy:
+    name: Build and Deploy Coastal Pulse to Cloud Run
+    needs: verify
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      HAS_GCP_CREDS: ${{ secrets.GCP_CREDENTIALS != '' || secrets.GCP_SA_KEY != '' }}
+    steps:
+      - name: Check GCP Deployment Credentials
+        if: env.HAS_GCP_CREDS != 'true'
+        run: |
+          echo "Neither GCP_CREDENTIALS nor GCP_SA_KEY secret is configured in GitHub; skipping CI deploy."
+          echo "Manual deployment uses cloudbuild.yaml directly against slabspro-slabsuser37."
+      - uses: actions/checkout@v4
+        if: env.HAS_GCP_CREDS == 'true'
+      - name: Authenticate to Google Cloud
+        if: env.HAS_GCP_CREDS == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_CREDENTIALS || secrets.GCP_SA_KEY }}
+      - uses: google-github-actions/setup-gcloud@v2
+        if: env.HAS_GCP_CREDS == 'true'
+        with:
+          version: '>= 460.0.0'
+      - name: Configure Artifact Registry Docker Authentication
+        if: env.HAS_GCP_CREDS == 'true'
+        run: gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+      - name: Ensure Artifact Registry Repository Exists
+        if: env.HAS_GCP_CREDS == 'true'
+        run: |
+          gcloud artifacts repositories describe "$GAR_REPOSITORY" \
+            --location="$REGION" --project="$PROJECT_ID" --quiet || \
+          gcloud artifacts repositories create "$GAR_REPOSITORY" \
+            --repository-format=docker --location="$REGION" \
+            --description="Coastal Pulse application images" \
+            --project="$PROJECT_ID" --quiet
+      - name: Build and Push Unified Image
+        if: env.HAS_GCP_CREDS == 'true'
+        run: |
+          docker build --file Dockerfile \
+            --tag "$IMAGE_NAME:${{ github.sha }}" \
+            --tag "$IMAGE_NAME:latest" .
+          docker push "$IMAGE_NAME:${{ github.sha }}"
+          docker push "$IMAGE_NAME:latest"
+      - name: Prepare Coastal Pulse Runtime Configuration
+        if: env.HAS_GCP_CREDS == 'true'
+        run: |
+          python - <<'PY'
+          import json, os
+          values = {
+              "GCP_PROJECT": os.environ["PROJECT_ID"],
+              "GCP_REGION": os.environ["REGION"],
+              "PRIMARY_PROVIDER": "gemini_api",
+              "GEMINI_MODEL_NAME": "gemini-3.5-flash-lite",
+              "GROQ_MODEL": "openai/gpt-oss-120b",
+              "GOOGLE_GENAI_USE_VERTEXAI": "false",
+              "ALLOW_EXTERNAL_AI": "false",
+              "PORTAL_ASSISTANT_LIVE": "true",
+              "USD_TO_INR_RATE": "92.99",
+              "CFO_TARGET_CAP_INR_PER_LC": "85.00",
+              "INFRA_SIDE_COST_INR": "12.00",
+              "STATIC_DIR": "/app/static",
+              "LOCAL_STORAGE_DIR": "/app/data/local_storage",
+          }
+          with open(".runtime-env.yml", "w", encoding="utf-8") as output:
+              json.dump(values, output)
+          PY
+      - name: Deploy Coastal Pulse to Cloud Run
+        id: deploy
+        if: env.HAS_GCP_CREDS == 'true'
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          service: ${{ env.SERVICE_NAME }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          env_vars_file: .runtime-env.yml
+          env_vars_update_strategy: merge
+          secrets: |-
+            JWT_SECRET_KEY=coastal-pulse-jwt-secret:latest
+            GEMINI_API_KEY=coastal-pulse-gemini-key:latest
+            GROQ_API_KEY=coastal-pulse-groq-key:latest
+          flags: >-
+            --service-account=slabsuser37-service-account@slabspro-slabsuser37.iam.gserviceaccount.com
+            --allow-unauthenticated --ingress=all --port=8080
+            --min-instances=1 --max-instances=1 --concurrency=8
+            --memory=2Gi --cpu=2 --no-cpu-throttling --timeout=600s
+      - name: Check Hosted Application
+        if: env.HAS_GCP_CREDS == 'true'
+        env:
+          SERVICE_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          curl --fail --retry 5 --retry-delay 3 --retry-all-errors "$SERVICE_URL/api/v1/health"
+          curl --fail "$SERVICE_URL/" > /dev/null
+          echo "Coastal Pulse deployed to $SERVICE_URL"

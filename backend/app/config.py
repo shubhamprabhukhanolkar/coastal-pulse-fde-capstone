@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     usd_to_inr_rate: float = 92.99
     cfo_target_cap_inr_per_lc: float = 85
     infra_side_cost_inr: float = 12
+    static_dir: str = ''
 
     @property
     def storage(self) -> Path:

@@ -1,11 +1,13 @@
 import asyncio
 import io
 import json
+import mimetypes
 import re
 import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from decimal import Decimal
+from pathlib import Path
 from uuid import uuid4
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
 from fastapi.responses import StreamingResponse, FileResponse, Response
@@ -415,3 +417,15 @@ async def reconstruct(lc_id:str,format:str='json',user=Depends(current_user),db=
         SimpleDocTemplate(buffer).build(flow)
         return Response(buffer.getvalue(),media_type='application/pdf',headers={'Content-Disposition':f'attachment; filename="{lc.id}-audit.pdf"'})
     return Response(canonical(packet),media_type='application/json',headers={'Content-Disposition':f'attachment; filename="{lc.id}-signed-audit.json"'})
+
+mimetypes.add_type('application/javascript', '.mjs')
+static_path = Path(settings().static_dir).resolve() if settings().static_dir else None
+if static_path and static_path.is_dir():
+    @app.get('/{full_path:path}', include_in_schema=False)
+    async def spa_fallback(full_path: str):
+        if full_path == 'api' or full_path.startswith('api/'):
+            raise HTTPException(404)
+        target = (static_path / full_path).resolve()
+        if full_path and target.is_relative_to(static_path) and target.is_file():
+            return FileResponse(target)
+        return FileResponse(static_path / 'index.html')
