@@ -382,6 +382,19 @@ try {
   await page.getByRole("button", { name: "Guide my next step" }).click();
   await page.locator(".portal-answer-status").first().waitFor();
   check(
+    "Active chat hides topics and all suggestions",
+    (await page
+      .locator(".portal-suggestion-tools,.portal-faq-grid")
+      .count()) === 0,
+  );
+  check(
+    "Chat input provides a Home button beside Send",
+    (await page
+      .locator(".portal-input")
+      .getByRole("button", { name: "Back to assistant home" })
+      .count()) === 1,
+  );
+  check(
     "Role-aware CRO next step",
     await page
       .locator(".portal-answer-actions")
@@ -426,6 +439,19 @@ try {
       .innerText()
       .then((t) => t.includes("not covered in the portal knowledge base")),
   );
+  await page.getByRole("button", { name: "Back to assistant home" }).click();
+  await page.getByRole("button", { name: "Guide my next step" }).waitFor();
+  check(
+    "Home returns to welcome and restores saved suggestion preference",
+    (await page.locator(".portal-message").count()) === 0 &&
+      (await page.locator(".portal-faq-grid button").count()) > 0,
+  );
+  check(
+    "Home button is hidden on welcome screen",
+    (await page
+      .getByRole("button", { name: "Back to assistant home" })
+      .count()) === 0,
+  );
   await page
     .getByRole("combobox", { name: "Question topic" })
     .selectOption("Business rules");
@@ -433,10 +459,10 @@ try {
   const question = await faq.innerText();
   await faq.click();
   await page.waitForFunction(
-    () => document.querySelectorAll(".portal-answer-status").length === 4,
+    () => document.querySelectorAll(".portal-answer-status").length === 1,
   );
   check(
-    "FAQ card sends its question and keeps the enabled grid",
+    "FAQ card starts a clean chat and hides suggestions",
     (await page
       .locator(".portal-message.user")
       .last()
@@ -444,7 +470,7 @@ try {
       .then((t) => t.includes(question))) &&
       (await page
         .getByRole("region", { name: "Suggested questions" })
-        .count()) === 1,
+        .count()) === 0,
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(

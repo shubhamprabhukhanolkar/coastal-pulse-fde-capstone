@@ -10,6 +10,7 @@ import {
   CornerDownLeft,
   Check,
   MessageCircleQuestion,
+  House,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { api, stream, User } from "./api";
@@ -127,6 +128,13 @@ export default function PortalAssistant({ user }: { user: User }) {
     input = useRef<HTMLTextAreaElement>(null),
     requestId = useRef(0);
   const reducedMotion = useReducedMotion();
+  function returnHome() {
+    setMessages([]);
+    setMessage("");
+    setError("");
+    setTrace("");
+    input.current?.focus();
+  }
   useEffect(() => {
     try {
       localStorage.setItem(preferenceKey, String(suggestionsEnabled));
@@ -294,12 +302,7 @@ export default function PortalAssistant({ user }: { user: User }) {
               title="Start a new conversation"
               aria-label="New conversation"
               disabled={busy}
-              onClick={() => {
-                setMessages([]);
-                setError("");
-                setMessage("");
-                input.current?.focus();
-              }}
+              onClick={returnHome}
             >
               <Plus size={20} />
             </button>
@@ -448,37 +451,39 @@ export default function PortalAssistant({ user }: { user: User }) {
             ))}
           </div>
           <div className="portal-composer">
-            <div className="portal-suggestion-tools">
-              <label className="portal-topic-select">
-                <span>Topic</span>
-                <select
-                  aria-label="Question topic"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+            {!messages.length && (
+              <div className="portal-suggestion-tools">
+                <label className="portal-topic-select">
+                  <span>Topic</span>
+                  <select
+                    aria-label="Question topic"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    {categories.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label="Show suggested questions"
+                  aria-checked={suggestionsEnabled}
+                  aria-controls="portal-faq-grid"
+                  className="portal-suggestion-switch"
+                  onClick={() => setSuggestionsEnabled((v) => !v)}
                 >
-                  {categories.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="button"
-                role="switch"
-                aria-label="Show suggested questions"
-                aria-checked={suggestionsEnabled}
-                aria-controls="portal-faq-grid"
-                className="portal-suggestion-switch"
-                onClick={() => setSuggestionsEnabled((v) => !v)}
-              >
-                <span className="faq-switch-track">
-                  <span />
-                </span>
-                <span>Suggestions</span>
-              </button>
-            </div>
-            {suggestionsEnabled && (
+                  <span className="faq-switch-track">
+                    <span />
+                  </span>
+                  <span>Suggestions</span>
+                </button>
+              </div>
+            )}
+            {!messages.length && suggestionsEnabled && (
               <motion.div
                 id="portal-faq-grid"
                 className="portal-faq-grid"
@@ -526,6 +531,18 @@ export default function PortalAssistant({ user }: { user: User }) {
                   }
                 }}
               />
+              {messages.length > 0 && (
+                <button
+                  type="button"
+                  className="portal-home-button"
+                  aria-label="Back to assistant home"
+                  title="Back to assistant home"
+                  disabled={busy}
+                  onClick={returnHome}
+                >
+                  <House size={18} />
+                </button>
+              )}
               <button
                 className="primary"
                 disabled={busy || !message.trim() || !context}

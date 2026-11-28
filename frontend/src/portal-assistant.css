@@ -1236,3 +1236,30 @@
     font-size: 9px;
   }
 }
+.portal-home-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+}
+.portal-home-button:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--glow);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+}
+@media (max-width: 760px) {
+  .portal-home-button {
+    width: 32px;
+    height: 34px;
+  }
+  .portal-home-button svg {
+    width: 16px;
+    height: 16px;
+  }
+}
