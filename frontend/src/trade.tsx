@@ -435,7 +435,7 @@ function UploadModal({ lcs, onClose }: { lcs: any[]; onClose: () => void }) {
             onChange={(e) => setForce(e.target.checked)}
             disabled={busy}
           />
-          Simulate Gemini outage (force Claude fallback)
+          Simulate Gemini outage (force Groq fallback)
         </label>
         <ErrorBox error={error} />
         {steps.length > 0 && <Trace steps={steps} />}{" "}

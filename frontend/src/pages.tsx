@@ -112,7 +112,7 @@ function Outage({
       <span className="switch" />
       <div>
         <strong>Simulate Gemini outage</strong>
-        <small>Force Claude fallback on the next copilot action</small>
+        <small>Force Groq fallback on the next copilot action</small>
       </div>
       <Badge tone={value ? "amber" : "blue"}>{value ? "FORCED" : "OFF"}</Badge>
     </label>
@@ -141,7 +141,7 @@ export function Agents() {
       "blue",
     ],
     ["Sanctions pre-screen", "Day-0 Financial Crime", ShieldAlert, "rose"],
-    ["Cross-doc extractor", "Gemini → Claude gateway", Sparkles, "accent"],
+    ["Cross-doc extractor", "Gemini → Groq gateway", Sparkles, "accent"],
     ["Mandatory critic", "Grounding · noise · verdicts", ShieldCheck, "teal"],
     ["Triage router", "Budget · scope · human review", Network, "accent"],
   ] as const;
@@ -269,7 +269,7 @@ export function Agents() {
         <div>
           <h2>Gateway resilience</h2>
           <p>
-            Primary Gemini API, automatic Claude fallback, and local diagnostic
+            Primary Gemini API, automatic Groq fallback, and local diagnostic
             behavior when keys are absent.
           </p>
         </div>
@@ -1064,7 +1064,7 @@ function Cfo() {
             <Coins size={24} />
             <h3>₹0.00 in diagnostic mode</h3>
             <p>
-              Real Gemini and Claude usage appears here when API calls are
+              Real Gemini and Groq usage appears here when API calls are
               enabled. No simulated tokens are reported as spend.
             </p>
           </div>
@@ -1183,7 +1183,7 @@ function Ciso() {
       <ErrorBox error={error} />
       <Notice>
         India residency is simulated on this local machine. Direct Gemini or
-        Claude API use does not establish India-only processing. External AI is{" "}
+        Groq API use does not establish India-only processing. External AI is{" "}
         {data.external_ai_enabled
           ? "enabled by local configuration"
           : "disabled"}
@@ -1373,7 +1373,7 @@ function Ciso() {
         <div>
           <h2>Provider resilience</h2>
           <p>
-            Toggle the next test action to use Claude. With no keys, the gateway
+            Toggle the next test action to use Groq. With no keys, the gateway
             returns diagnostic guidance.
           </p>
         </div>

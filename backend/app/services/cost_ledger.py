@@ -6,8 +6,8 @@ from ..config import settings
 PRICES = {
     'gemini-2.5-flash': ('0.30', '2.50', '0.03'),
     'gemini-3-flash-preview': ('0.75', '3.75', '0.075'),
-    'claude-haiku-4-5': ('1.00', '5.00', '0.10'),
-    'claude-sonnet-4-5': ('3.00', '15.00', '0.30'),
+    'gemini-3.5-flash-lite': ('0.30', '2.50', '0.03'),
+    'openai/gpt-oss-120b': ('0.15', '0.60', '0.075'),
 }
 
 def calculate_cost(input_tokens, output_tokens, thinking_tokens, cached_tokens, rates, fx='92.99'):

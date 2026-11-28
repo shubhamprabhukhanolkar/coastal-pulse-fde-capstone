@@ -239,7 +239,7 @@ async def agents(user=Depends(current_user), db=Depends(session)):
     lcs = await centre_rows(db, Presentation, user)
     saves = await centre_rows(db, Interception, user)
     return {'traces':[{ 'lc_id':l.id,'steps':l.trace} for l in lcs], 'critique_saves':[serialize(s) for s in saves],
-            'mode':'LIVE' if settings().allow_external_ai and (settings().gemini_api_key or settings().anthropic_api_key) else 'DIAGNOSTIC',
+            'mode':'LIVE' if settings().allow_external_ai and (settings().gemini_api_key or settings().groq_api_key) else 'DIAGNOSTIC',
             'targets':{'precision':.88,'golden_precision':.90,'recall':.98,'groundedness':.98,'shadow_agreement':.92,'dismissal_max':.12}}
 
 class ChatBody(BaseModel):

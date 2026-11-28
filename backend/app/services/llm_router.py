@@ -5,7 +5,7 @@ from decimal import Decimal
 from pydantic import BaseModel, Field
 from google import genai
 from google.genai import types
-import anthropic
+import groq
 from .cost_ledger import CostLedgerService, PRICES, calculate_cost
 from ..config import settings
 
@@ -41,7 +41,7 @@ class LLMGatewayRouter:
     async def call(self, db, *, lc, centre_id, action, system, prompt, schema, force_fallback=False):
         cfg = settings()
         if cfg.google_genai_use_vertexai: raise RuntimeError('Vertex AI is prohibited for this local slice')
-        if not cfg.allow_external_ai or not (cfg.gemini_api_key or cfg.anthropic_api_key):
+        if not cfg.allow_external_ai or not (cfg.gemini_api_key or cfg.groq_api_key):
             return None, {'mode': 'DIAGNOSTIC', 'provider': 'LOCAL', 'reason': 'External AI disabled or no API keys; no remote request made'}
         # A row lock serializes per-LC spend across every action. Conservative upper-bound reservation includes retries.
         if lc:
@@ -50,19 +50,23 @@ class LLMGatewayRouter:
             lc = (await db.scalars(select(Presentation).where(Presentation.id == lc.id).with_for_update().execution_options(populate_existing=True))).one()
         if len(prompt) > 250_000: raise ValueError('Text exceeds gateway context cap')
         tokens_bound = len((system + prompt).encode('utf-8')) + 2048
-        rates = PRICES[cfg.claude_fallback_model]
-        _, max_cost = calculate_cost(tokens_bound, 2048, 0, 0, rates, cfg.usd_to_inr_rate)
+        configured_models = ([cfg.gemini_primary_model] if cfg.gemini_api_key and not force_fallback else []) + ([cfg.groq_model] if cfg.groq_api_key else [])
+        if not configured_models:
+            return None, {'mode':'DIAGNOSTIC','provider':'LOCAL','reason':'Groq fallback key unavailable'}
+        if any(model not in PRICES for model in configured_models):
+            raise ValueError('Only price-seeded models may be used')
+        max_cost = max(calculate_cost(tokens_bound, 2048, 0, 0, PRICES[model], cfg.usd_to_inr_rate)[1] for model in configured_models)
         if lc and Decimal(str(cfg.infra_side_cost_inr)) + lc.ai_spend_inr + max_cost * 4 > Decimal(str(cfg.cfo_target_cap_inr_per_lc)):
             return None, {'mode': 'BUDGET_HOLD', 'provider': 'LOCAL', 'reason': 'Conservative remaining call budget exceeds INR 85/LC'}
         providers = [] if force_fallback or not cfg.gemini_api_key else ['gemini', 'gemini']
-        if cfg.anthropic_api_key: providers += ['anthropic', 'anthropic']
+        if cfg.groq_api_key: providers += ['groq', 'groq']
         failures = []
         skip_providers = set()
         for provider in providers:
             if provider in skip_providers: continue
             start = time.perf_counter()
-            model = cfg.gemini_primary_model if provider == 'gemini' else cfg.claude_fallback_model
-            fallback = provider == 'anthropic'
+            model = cfg.gemini_primary_model if provider == 'gemini' else cfg.groq_model
+            fallback = provider == 'groq'
             usage = dict(input_tokens=0, output_tokens=0, thinking_tokens=0, cached_tokens=0)
             if model not in PRICES: raise ValueError('Only price-seeded models may be used')
             try:
@@ -70,22 +74,26 @@ class LLMGatewayRouter:
                     async with genai.Client(api_key=cfg.gemini_api_key, vertexai=False).aio as client:
                         result = await asyncio.wait_for(client.models.generate_content(model=model, contents=prompt,
                             config=types.GenerateContentConfig(system_instruction=system, response_mime_type='application/json',
-                                response_schema=schema, max_output_tokens=2048, thinking_config=types.ThinkingConfig(thinking_budget=0))), 35)
+                                response_schema=schema, max_output_tokens=2048,
+                                thinking_config=types.ThinkingConfig(thinking_level='minimal') if model.startswith('gemini-3') else types.ThinkingConfig(thinking_budget=0))), 35)
                     meta = result.usage_metadata
                     usage = dict(input_tokens=meta.prompt_token_count or 0, output_tokens=meta.candidates_token_count or 0,
                                  thinking_tokens=meta.thoughts_token_count or 0, cached_tokens=meta.cached_content_token_count or 0)
                     raw = result.text
                 else:
-                    async with anthropic.AsyncAnthropic(api_key=cfg.anthropic_api_key, timeout=35, max_retries=0) as client:
-                        result = await client.messages.create(model=model, max_tokens=2048, system=system,
-                            messages=[{'role': 'user', 'content': prompt + '\nReturn only JSON matching: ' + json.dumps(schema.model_json_schema())}])
+                    async with groq.AsyncGroq(api_key=cfg.groq_api_key, timeout=35, max_retries=0) as client:
+                        result = await client.chat.completions.create(model=model, max_completion_tokens=2048,
+                            reasoning_effort='low', response_format={'type':'json_object'},
+                            messages=[{'role':'system','content':system},
+                                      {'role': 'user', 'content': prompt + '\nReturn only JSON matching: ' + json.dumps(schema.model_json_schema())}])
                     u = result.usage
-                    cached = getattr(u, 'cache_read_input_tokens', 0) or 0
-                    creation = getattr(u, 'cache_creation_input_tokens', 0) or 0
-                    # Cache creation is not requested; reject unexpected accounting rather than silently underprice.
-                    if creation: raise ValueError('Unexpected cache creation usage')
-                    usage = dict(input_tokens=u.input_tokens + cached, output_tokens=u.output_tokens, thinking_tokens=0, cached_tokens=cached)
-                    raw = ''.join(b.text for b in result.content if b.type == 'text')
+                    if u is None: raise ValueError('Groq did not return usage metadata')
+                    cached = getattr(getattr(u, 'prompt_tokens_details', None), 'cached_tokens', 0) or 0
+                    thinking = getattr(getattr(u, 'completion_tokens_details', None), 'reasoning_tokens', 0) or 0
+                    # Groq completion_tokens includes reasoning; store it separately without double billing.
+                    if thinking > u.completion_tokens: raise ValueError('Invalid Groq reasoning token usage')
+                    usage = dict(input_tokens=u.prompt_tokens, output_tokens=u.completion_tokens-thinking, thinking_tokens=thinking, cached_tokens=cached)
+                    raw = result.choices[0].message.content
                 try:
                     parsed = schema.model_validate_json(raw)
                 except Exception:

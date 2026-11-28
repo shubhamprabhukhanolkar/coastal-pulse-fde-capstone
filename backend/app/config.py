@@ -1,6 +1,8 @@
 from pathlib import Path
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, AliasChoices
+from typing import Literal
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -11,9 +13,10 @@ class Settings(BaseSettings):
     sync_database_url: str = 'postgresql+psycopg://coastal:coastal_dev_pw@localhost:5432/coastal_pulse'
     local_storage_dir: str = './local_storage'
     gemini_api_key: str = ''
-    anthropic_api_key: str = ''
-    gemini_primary_model: str = 'gemini-2.5-flash'
-    claude_fallback_model: str = 'claude-haiku-4-5'
+    groq_api_key: str = ''
+    primary_provider: Literal['gemini_api'] = 'gemini_api'
+    gemini_primary_model: str = Field(default='gemini-3.5-flash-lite', validation_alias=AliasChoices('GEMINI_MODEL_NAME', 'GEMINI_PRIMARY_MODEL'))
+    groq_model: str = 'openai/gpt-oss-120b'
     google_genai_use_vertexai: bool = False
     allow_external_ai: bool = False
     usd_to_inr_rate: float = 92.99
