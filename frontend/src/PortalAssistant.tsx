@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { api, stream, User } from "./api";
-import { ErrorBox } from "./components";
+import { AudioBrief, ErrorBox } from "./components";
 import "./portal-assistant.css";
 
 export function RobotIcon({
@@ -266,6 +266,9 @@ export default function PortalAssistant({ user }: { user: User }) {
                   ? "Finding your next step…"
                   : "Here to help you find your flow"}
               </p>
+            </div>
+            <div className="portal-brief-control">
+              <AudioBrief route="/assistant" />
             </div>
             <label className="portal-header-context">
               Presentation context

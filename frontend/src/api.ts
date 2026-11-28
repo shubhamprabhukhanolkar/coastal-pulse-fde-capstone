@@ -52,7 +52,14 @@ export async function stream(
     const parts = buffer.split("\n\n");
     buffer = parts.pop() || "";
     for (const part of parts)
-      if (part.startsWith("data: ")) onEvent(JSON.parse(part.slice(6)));
+      if (part.startsWith("data: ")) {
+        const event = JSON.parse(part.slice(6));
+        onEvent(event);
+        if (event.event === "complete")
+          window.dispatchEvent(new Event("coastal-event"));
+        if (event.event === "error")
+          window.dispatchEvent(new Event("coastal-error"));
+      }
   }
 }
 export async function download(path: string, filename: string) {

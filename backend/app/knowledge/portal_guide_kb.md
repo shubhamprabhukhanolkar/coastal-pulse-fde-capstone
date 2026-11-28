@@ -153,7 +153,7 @@ Roles: ALL
 Category: Navigation
 Keywords: theme light dark audio voice briefing speed chimes lens concise teacher
 Q: How can I customize the experience?
-A: Use the header sun/moon toggle for light or dark mode. The audio pill plays a spoken briefing with pause/resume and speed control; chimes are opt-in. Workbench copilots offer Senior CDCS concise, Junior ISBP teacher, RM early-warning draft and Executive brief lenses. A response style never changes permissions or legal authority.
+A: Use the header sun/moon toggle for light or dark mode. The global Sound on/off switch controls subtle interface effects for clicks, navigation, switches, completed actions and errors; its preference is saved locally. In AI Portal Assistant, the Audio brief player sits before Presentation context in the chat header and offers spoken playback with pause/resume and speed control. Briefing playback is an explicit separate action. Workbench copilots offer Senior CDCS concise, Junior ISBP teacher, RM early-warning draft and Executive brief lenses. A response style never changes permissions or legal authority.
 
 ## assistant | Use AI Portal Assistant
 Roles: ALL

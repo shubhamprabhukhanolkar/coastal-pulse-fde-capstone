@@ -5,8 +5,6 @@ import {
   X,
   Play,
   Pause,
-  Volume2,
-  VolumeX,
   Check,
   LoaderCircle,
   AlertCircle,
@@ -58,6 +56,9 @@ export function Loading() {
   );
 }
 export function ErrorBox({ error }: { error: string }) {
+  useEffect(() => {
+    if (error) window.dispatchEvent(new Event("coastal-error"));
+  }, [error]);
   return error ? (
     <div className="error" role="alert">
       <AlertCircle size={17} />
@@ -294,38 +295,15 @@ export function Copilot({
 
 export function AudioBrief({ route }: { route: string }) {
   const [playing, setPlaying] = useState(false),
-    [speed, setSpeed] = useState(1),
-    [chimes, setChimes] = useState(
-      localStorage.getItem("coastal_chimes") === "true",
-    );
+    [speed, setSpeed] = useState(1);
   const utterance = useRef<SpeechSynthesisUtterance | null>(null);
   useEffect(() => {
-    speechSynthesis?.cancel();
+    window.speechSynthesis?.cancel();
     setPlaying(false);
     return () => {
-      speechSynthesis?.cancel();
+      window.speechSynthesis?.cancel();
     };
   }, [route]);
-  useEffect(() => {
-    function chime() {
-      if (!chimes) return;
-      const ac = new AudioContext(),
-        gain = ac.createGain();
-      gain.connect(ac.destination);
-      gain.gain.setValueAtTime(0.04, ac.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.7);
-      [880, 1320].forEach((f, i) => {
-        const o = ac.createOscillator();
-        o.frequency.value = f;
-        o.connect(gain);
-        o.start(ac.currentTime + i * 0.1);
-        o.stop(ac.currentTime + 0.7);
-      });
-      setTimeout(() => ac.close(), 850);
-    }
-    window.addEventListener("coastal-event", chime);
-    return () => window.removeEventListener("coastal-event", chime);
-  }, [chimes]);
   function play() {
     if (!("speechSynthesis" in window)) return;
     if (playing) {
@@ -338,22 +316,25 @@ export function AudioBrief({ route }: { route: string }) {
       setPlaying(true);
       return;
     }
-    const section = route.includes("exec")
-      ? "the executive oversight dashboard"
-      : route.includes("workbench")
-        ? "your cited document workbench"
-        : "the intraday triage queue";
+    const section = route.includes("assistant")
+      ? "AI Portal Assistant"
+      : route.includes("exec")
+        ? "the executive oversight dashboard"
+        : route.includes("workbench")
+          ? "your cited document workbench"
+          : "the intraday triage queue";
     const u = new SpeechSynthesisUtterance(
       `Welcome to Coastal Pulse. You are viewing ${section}. Digital portal presentations bypass the two P M hold. Inspect every source citation, review potential discrepancies and complete three minutes of active document examination. Sanctions hits stay locked for Financial Crime. A qualified checker retains every final legal decision.`,
     );
     u.rate = speed;
     u.onend = () => setPlaying(false);
+    u.onerror = () => setPlaying(false);
     utterance.current = u;
     speechSynthesis.speak(u);
     setPlaying(true);
   }
   return (
-    <div className="audio-pill">
+    <div className="audio-pill" data-sound-control>
       <button
         aria-label={playing ? "Pause audio briefing" : "Play audio briefing"}
         onClick={play}
@@ -365,7 +346,7 @@ export function AudioBrief({ route }: { route: string }) {
           <span key={i} style={{ height: h, animationDelay: `${i * 0.12}s` }} />
         ))}
       </div>
-      <span>Shift audio brief</span>
+      <span>Audio brief</span>
       <button
         className="speed"
         onClick={() => {
@@ -376,15 +357,6 @@ export function AudioBrief({ route }: { route: string }) {
         }}
       >
         {speed.toFixed(speed === 1 ? 1 : 2)}×
-      </button>
-      <button
-        aria-label={chimes ? "Mute event chimes" : "Enable event chimes"}
-        onClick={() => {
-          localStorage.setItem("coastal_chimes", String(!chimes));
-          setChimes(!chimes);
-        }}
-      >
-        {chimes ? <Volume2 size={15} /> : <VolumeX size={15} />}
       </button>
     </div>
   );

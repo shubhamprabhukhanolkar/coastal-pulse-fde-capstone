@@ -34,7 +34,7 @@ The login screen is an explicitly labeled **local persona simulator**, represent
 | `/exec/ciso` | Residency simulation, payload distribution, actual adversarial-PDF exercise, ABAC and fallback test control |
 | `/exec/cro` | Review metrics, blind-QA counters and case reconstruction with signed JSON/PDF downloads |
 
-The theme toggle persists Phantom Aurora dark or Coastal Sapphire Daylight light. The header audio pill uses browser speech synthesis with pause/resume and speed control; event chimes use Web Audio and are opt-in. Speech voice and duration depend on the browser's installed voices. No externally hosted fonts or images are required.
+The theme toggle persists Phantom Aurora dark or Coastal Sapphire Daylight light. A global Sound on/off switch controls opt-in interface effects for clicks, navigation, selections, successful actions and errors, with a saved local preference. Effects use a shared Web Audio context and muted interactions generate no tones. The spoken Audio brief player is in the AI Portal Assistant chat header, before Presentation context, with pause/resume and speed control. Briefing playback is an explicit separate action. Speech voice and duration depend on the browser's installed voices. No externally hosted fonts or images are required.
 
 Seeded examples:
 

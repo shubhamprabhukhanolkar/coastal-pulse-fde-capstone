@@ -4300,3 +4300,35 @@ td > small {
     font-size: 12px;
   }
 }
+.interface-sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  height: 36px;
+  padding: 7px 12px;
+  color: var(--muted);
+  background: var(--input);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.interface-sound-toggle.enabled {
+  color: var(--accent);
+  background: var(--glow);
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
+}
+.interface-sound-toggle:hover {
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .interface-sound-toggle {
+    width: 31px;
+    height: 31px;
+    padding: 6px;
+  }
+  .interface-sound-toggle > span {
+    display: none;
+  }
+}

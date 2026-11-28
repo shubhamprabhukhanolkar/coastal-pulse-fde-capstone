@@ -13,6 +13,25 @@ const context = await browser.newContext({
   reducedMotion: "reduce",
 });
 const page = await context.newPage();
+await page.addInitScript(() => {
+  window.__soundTest = { contexts: 0, starts: 0 };
+  const NativeAudioContext = window.AudioContext;
+  window.AudioContext = class extends NativeAudioContext {
+    constructor(...args) {
+      super(...args);
+      window.__soundTest.contexts++;
+    }
+    createOscillator() {
+      const oscillator = super.createOscillator();
+      const original = oscillator.start.bind(oscillator);
+      oscillator.start = (...args) => {
+        window.__soundTest.starts++;
+        return original(...args);
+      };
+      return oscillator;
+    }
+  };
+});
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 const checks = [];
@@ -37,6 +56,59 @@ try {
   check(
     "Authenticated queue loads",
     (await page.locator(".lc-row").count()) >= 6,
+  );
+  check(
+    "Slice label removed from brand",
+    (await page.locator(".brand sup").count()) === 0,
+  );
+  check(
+    "Global bar has sound toggle instead of briefing",
+    (await page.locator(".topbar .audio-pill").count()) === 0 &&
+      (await page.getByRole("switch", { name: "Interface sounds" }).count()) ===
+        1,
+  );
+  const soundToggle = page.getByRole("switch", { name: "Interface sounds" });
+  check(
+    "Interface effects are opt-in",
+    (await soundToggle.getAttribute("aria-checked")) === "false",
+  );
+  await soundToggle.click();
+  await page.waitForFunction(() => window.__soundTest.starts > 0);
+  check(
+    "Enabling sound creates a Web Audio cue",
+    await page.evaluate(() => window.__soundTest.contexts === 1),
+  );
+  const starts = await page.evaluate(() => window.__soundTest.starts);
+  await page
+    .getByRole("button", { name: "Toggle light and dark theme" })
+    .click();
+  await page.waitForFunction(
+    (count) => window.__soundTest.starts > count,
+    starts,
+  );
+  await page
+    .getByRole("button", { name: "Toggle light and dark theme" })
+    .click();
+  await page.reload();
+  await page.getByRole("heading", { name: /Every presentation/ }).waitFor();
+  check(
+    "Interface sound preference survives reload",
+    (await soundToggle.getAttribute("aria-checked")) === "true",
+  );
+  await soundToggle.click();
+  const mutedStarts = await page.evaluate(() => window.__soundTest.starts);
+  await page
+    .getByRole("button", { name: "Toggle light and dark theme" })
+    .click();
+  await page
+    .getByRole("button", { name: "Toggle light and dark theme" })
+    .click();
+  check(
+    "Muted clicks generate no audio",
+    await page.evaluate(
+      (count) => window.__soundTest.starts === count,
+      mutedStarts,
+    ),
   );
   await page.waitForFunction(() =>
     Array.from(document.querySelectorAll(".lc-row")).every(
@@ -173,6 +245,19 @@ try {
   );
   await page.getByRole("link", { name: "AI Portal Assistant" }).click();
   await page.getByRole("heading", { name: "AI Portal Assistant" }).waitFor();
+  check(
+    "Briefing player precedes presentation context in chat header",
+    await page.evaluate(() => {
+      const brief = document.querySelector(".portal-chat-header .audio-pill");
+      const select = document.querySelector(".portal-header-context");
+      return Boolean(
+        brief &&
+        select &&
+        brief.compareDocumentPosition(select) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    }),
+  );
   await page
     .getByRole("button", { name: "Guide my next step" })
     .waitFor({ state: "visible" });
@@ -362,6 +447,9 @@ try {
         .count()) === 1,
   );
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(
+    () => document.documentElement.scrollWidth <= window.innerWidth,
+  );
   check(
     "Mobile assistant fits viewport",
     await page.evaluate(

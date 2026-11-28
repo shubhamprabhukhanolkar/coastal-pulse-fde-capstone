@@ -27,7 +27,8 @@ import {
   BriefcaseBusiness,
 } from "lucide-react";
 import { api, User, getToken } from "./api";
-import { AudioBrief, Badge, ErrorBox, Loading } from "./components";
+import { Badge, ErrorBox, Loading } from "./components";
+import { InterfaceSounds } from "./InterfaceSounds";
 import { Queue, Workbench } from "./trade";
 import { Agents, Prompts, Executive } from "./pages";
 import PortalAssistant, { RobotIcon } from "./PortalAssistant";
@@ -49,7 +50,6 @@ export function Brand() {
       <div>
         Coastal<span>Pulse</span>
       </div>
-      <sup>SLICE 1</sup>
     </div>
   );
 }
@@ -263,7 +263,7 @@ function Shell() {
             <ChevronDown size={14} />
           </div>
           <div className="topbar-actions">
-            <AudioBrief route={location.pathname} />
+            <InterfaceSounds />
             <button
               className="theme-toggle"
               aria-label="Toggle light and dark theme"

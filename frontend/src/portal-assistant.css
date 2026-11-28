@@ -1184,3 +1184,55 @@
     font-size: 10px;
   }
 }
+.portal-brief-control {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.portal-brief-control + .portal-header-context {
+  margin-left: 2px;
+}
+.portal-chat-header .audio-pill {
+  font-size: 10px;
+  gap: 7px;
+  height: 35px;
+}
+.portal-chat-header .audio-pill > span {
+  display: inline;
+}
+.portal-chat-header .audio-pill .speed {
+  display: inline-flex;
+}
+@media (max-width: 1000px) {
+  .portal-chat-header .audio-pill > span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .portal-chat-header {
+    flex-wrap: wrap;
+  }
+  .portal-brief-control {
+    order: 3;
+    margin-left: 0;
+  }
+  .portal-brief-control + .portal-header-context {
+    order: 3;
+    width: auto;
+    flex: 1;
+    max-width: calc(100% - 105px);
+    margin: 0 0 0 auto;
+  }
+  .portal-header-context {
+    font-size: 10px;
+  }
+  .portal-chat-header .audio-pill {
+    gap: 5px;
+    height: 32px;
+  }
+  .portal-chat-header .audio-pill .waveform {
+    padding-right: 1px;
+  }
+  .portal-chat-header .audio-pill .speed {
+    font-size: 9px;
+  }
+}
