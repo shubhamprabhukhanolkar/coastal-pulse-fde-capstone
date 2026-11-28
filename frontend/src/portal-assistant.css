@@ -1022,3 +1022,45 @@
     transform: none;
   }
 }
+/* Keep the welcome view compact and balance six centered FAQ cards. */
+.portal-faq-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 900px;
+  width: 100%;
+  margin: 2px auto 9px;
+  gap: 8px;
+}
+.portal-faq-grid > button {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-height: 43px;
+  padding: 8px 11px;
+}
+.portal-faq-grid > button > svg {
+  margin-top: 0;
+}
+.portal-suggestion-tools {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (min-width: 1001px) {
+  .portal-conversation {
+    max-height: 720px;
+  }
+  .portal-thread:has(.portal-welcome) {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .portal-faq-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .portal-faq-grid > button {
+    min-height: 45px;
+    padding: 7px 8px;
+  }
+}

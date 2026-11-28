@@ -239,6 +239,7 @@ export default function PortalAssistant({ user }: { user: User }) {
     "pipeline",
     "providers",
     "assistant",
+    "evidence",
   ]);
   const prompts = (context?.prompts || [])
     .filter((p: any) =>
@@ -246,7 +247,7 @@ export default function PortalAssistant({ user }: { user: User }) {
         ? recommended.has(p.id)
         : p.category === category,
     )
-    .slice(0, 4);
+    .slice(0, 6);
   return (
     <div className="portal-assistant-page">
       <div className="portal-assistant-grid">

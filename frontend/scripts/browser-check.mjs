@@ -216,7 +216,7 @@ try {
   check(
     "FAQ grid enabled by default",
     (await suggestionToggle.getAttribute("aria-checked")) === "true" &&
-      (await page.locator(".portal-faq-grid button").count()) === 4,
+      (await page.locator(".portal-faq-grid button").count()) === 6,
   );
   await suggestionToggle.click();
   check(
@@ -243,16 +243,25 @@ try {
   );
   await suggestionToggle.click();
   check(
-    "FAQ cards use a two-column grid",
+    "Six FAQ cards form a centered three-column grid",
     await page.evaluate(() => {
       const cards = [
         ...document.querySelectorAll(".portal-faq-grid button"),
       ].map((e) => e.getBoundingClientRect());
       return (
-        cards.length === 4 &&
+        cards.length === 6 &&
         Math.abs(cards[0].top - cards[1].top) < 2 &&
         cards[1].left > cards[0].left &&
-        cards[2].top > cards[0].top
+        Math.abs(cards[0].top - cards[2].top) < 2 &&
+        cards[3].top > cards[0].top &&
+        Math.abs(
+          (cards[0].left + cards[2].right) / 2 -
+            document.querySelector(".portal-input").getBoundingClientRect()
+              .left -
+            document.querySelector(".portal-input").getBoundingClientRect()
+              .width /
+              2,
+        ) < 3
       );
     }),
   );
