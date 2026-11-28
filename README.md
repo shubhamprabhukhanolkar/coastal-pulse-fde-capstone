@@ -29,7 +29,7 @@ The login screen is an explicitly labeled **local persona simulator**, represent
 | `/workbench/:lcId` | Seven document tabs, real PDF canvas, exact quote highlights and indexed lines, grounded streaming chat/lenses, confirm/dismiss, active-review clock and CDCS attestation/copy |
 | `/agents` | Supervised topology, stored execution traces, critique saves, synthetic SLO results and fallback toggle |
 | `/prompts` | Locked Tier 1, editable/versioned Tier 2, local tuner, side-by-side diff, synthetic regression and CRO-only activation/rollback |
-| `/help` | Spoken guided tour, interactive steps, responsibility matrix, FAQ and copilot |
+| `/assistant` | AI Portal Assistant: animated robot, categorized FAQ chips, role/presentation-aware next steps, source-cited knowledge chat; `/help` redirects here |
 | `/exec/cfo` | Provider token/cost ledger, exact ROI, sensitivity switch, payback chart and separated risk/retention proxies |
 | `/exec/ciso` | Residency simulation, payload distribution, actual adversarial-PDF exercise, ABAC and fallback test control |
 | `/exec/cro` | Review metrics, blind-QA counters and case reconstruction with signed JSON/PDF downloads |
@@ -99,6 +99,12 @@ node scripts/browser-check.mjs
 Backend tests automatically create and use the separate `coastal_pulse_test` database, with its own ignored PDF/archive folder. Provider keys are disabled in tests. The test database retains append-only events across runs. Browser verification uses locally installed Chrome, exercises the running app and saves screenshots/results under ignored `.runtime/browser/`. It creates prompt candidates and a red-team audit event, without changing the seeded checker findings.
 
 The original local verification covered **41 backend tests**, **16 Chrome checks**, **TypeScript/Vite production build**, and **zero frontend dependency audit vulnerabilities**. The Groq update extends the backend provider/configuration tests and reruns the build and browser checks. Provider tests use mocks, never paid API requests. The 50-bundle regression measures local structured synthetic checks: 100% precision/recall/groundedness, 5/5 injection blocks, zero misses. **Live-model quality and shadow agreement are unmeasured**, not inferred from these synthetic results.
+
+AI Portal Assistant uses two reviewed files: `backend/app/knowledge/portal_guide_kb.md` (navigation, roles and exact next actions) and `backend/app/knowledge/business_process_kb.md` (business process, architecture, rules and troubleshooting). Each record contains a stable ID, role visibility, category, question, answer, retrieval keywords and optional route action. The authenticated `/api/v1/assistant/context` endpoint supplies server-verified role, centre, selected presentation state and role-eligible FAQs. Opening the assistant from a workbench carries that presentation into the context selector.
+
+Assistant requests use the existing backend `/api/v1/chat` SSE endpoint with `context=portal_assistant`. Local retrieval filters by role and ranks Q&A records. When enabled, Gemini/Groq selects from the retrieved record IDs; the backend renders only reviewed KB answer text and validates exact citations with the mandatory critic. Arbitrary generated prose, invented IDs and actions are not accepted. Unknown topics receive a knowledge-gap response. Diagnostic mode uses the same knowledge records without paid calls. Role and presentation state cannot be overridden in chat payloads. Answers include expandable sources and safe navigation links; the assistant does not execute banking actions. Edit the two KB files to maintain the content; records are reloaded per request. Animations respect reduced-motion preferences.
+
+Assistant verification: 54 backend tests cover role isolation, exact source grounding, selected-case state, refusals and adversarial model output. Browser verification additionally covers the new assistant, themes, citations, CRO next actions, sanctions holds and mobile layout.
 
 `.github/workflows/ci-verify.yml` runs PostgreSQL 16, frozen uv installation, Alembic, seeding, pytest and the frontend build on pushes/PRs. It has no deployment steps.
 

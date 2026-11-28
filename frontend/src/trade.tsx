@@ -493,15 +493,22 @@ function PDFViewer({
     let cancelled = false;
     let task: any;
     let renderTask: any;
+    const controller = new AbortController();
     setLoading(true);
     setError("");
     setBoxes([]);
     (async () => {
       try {
-        task = pdfjs.getDocument({
-          url: "/api/v1/documents/" + doc.id + "/pdf",
-          httpHeaders: { Authorization: "Bearer " + getToken() },
+        // Fetch first so route/quote changes can abort cleanly before PDF.js starts.
+        // Destroying PDF.js's streaming fetch mid-flight can orphan a worker rejection.
+        const response = await fetch("/api/v1/documents/" + doc.id + "/pdf", {
+          headers: { Authorization: "Bearer " + getToken() },
+          signal: controller.signal,
         });
+        if (!response.ok) throw new Error("Source PDF unavailable");
+        const data = await response.arrayBuffer();
+        if (cancelled) return;
+        task = pdfjs.getDocument({ data: new Uint8Array(data) });
         const pdf = await task.promise;
         const p = await pdf.getPage(page);
         const viewport = p.getViewport({ scale: 1.25 });
@@ -542,6 +549,7 @@ function PDFViewer({
     })();
     return () => {
       cancelled = true;
+      controller.abort();
       renderTask?.cancel();
       task?.destroy().catch(() => {});
     };

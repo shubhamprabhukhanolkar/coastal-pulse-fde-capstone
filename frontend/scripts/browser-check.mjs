@@ -171,14 +171,89 @@ try {
     "Signed audit download",
     downloaded.suggestedFilename().endsWith(".json"),
   );
-  await page.getByRole("link", { name: "Guide & Help" }).click();
+  await page.getByRole("link", { name: "AI Portal Assistant" }).click();
+  await page.getByRole("heading", { name: "AI Portal Assistant" }).waitFor();
   await page
-    .getByRole("button", { name: "Can AI make the final legal decision?" })
-    .click();
-  check(
-    "Interactive onboarding FAQ",
-    await page.getByText(/Every final legal decision belongs/).isVisible(),
+    .getByRole("button", { name: "Walk me through it" })
+    .waitFor({ state: "visible" });
+  await page.waitForFunction(
+    () => !document.querySelector(".portal-next-step button")?.disabled,
   );
+  check(
+    "Custom robot assistant replaces help",
+    (await page.locator(".portal-robot").count()) >= 3,
+  );
+  await page.screenshot({
+    path: path.join(out, "portal-assistant-dark.png"),
+    fullPage: true,
+  });
+  await page
+    .getByRole("button", { name: "Toggle light and dark theme" })
+    .click();
+  await page.screenshot({
+    path: path.join(out, "portal-assistant-light.png"),
+    fullPage: true,
+  });
+  await page
+    .getByRole("button", { name: "Toggle light and dark theme" })
+    .click();
+  await page.getByRole("button", { name: "Walk me through it" }).click();
+  await page.locator(".portal-answer-status").first().waitFor();
+  check(
+    "Role-aware CRO next step",
+    await page
+      .locator(".portal-answer-actions")
+      .getByRole("link", { name: "Open Model Risk & Audit" })
+      .isVisible(),
+  );
+  check(
+    "Knowledge citations shown",
+    (await page.locator(".portal-sources details").count()) > 0,
+  );
+  await page
+    .getByRole("combobox", { name: "Assistant presentation context" })
+    .selectOption("LC-2026-8845");
+  await page
+    .getByRole("heading", { name: "Handle a sanctions hold" })
+    .waitFor();
+  await page.getByRole("button", { name: "Walk me through it" }).click();
+  await page.waitForFunction(
+    () => document.querySelectorAll(".portal-answer-status").length === 2,
+  );
+  check(
+    "Presentation-aware sanctions guidance",
+    await page
+      .locator(".portal-answer")
+      .last()
+      .innerText()
+      .then((t) => t.includes("no sanctions clearance action")),
+  );
+  await page
+    .getByRole("textbox", { name: "Ask AI Portal Assistant" })
+    .fill("What is the capital of France?");
+  await page.getByRole("button", { name: "Send question" }).click();
+  await page.waitForFunction(
+    () => document.querySelectorAll(".portal-answer-status").length === 3,
+  );
+  check(
+    "Unsupported assistant questions are withheld",
+    await page
+      .locator(".portal-answer")
+      .last()
+      .innerText()
+      .then((t) => t.includes("not covered in the portal knowledge base")),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  check(
+    "Mobile assistant fits viewport",
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  );
+  await page.screenshot({
+    path: path.join(out, "portal-assistant-mobile.png"),
+    fullPage: true,
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("link", { name: "Triage Queue" }).click();
   await page.getByRole("heading", { name: /Every presentation/ }).waitFor();

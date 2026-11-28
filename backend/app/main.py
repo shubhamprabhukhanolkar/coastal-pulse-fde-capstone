@@ -248,10 +248,30 @@ class ChatBody(BaseModel):
     lens: str = 'SENIOR_CDCS_CONCISE'
     context: str = 'queue'
     force_fallback: bool = False
+    current_page: str = Field(default='/assistant', max_length=150)
+
+@app.get('/api/v1/assistant/context')
+async def assistant_context(lc_id: str | None=None, current_page: str='/assistant', user=Depends(current_user),db=Depends(session)):
+    from .services.portal_assistant import context
+    return await context(db,user,lc_id,current_page[:150])
 
 @app.post('/api/v1/chat')
 async def chat(body: ChatBody, user=Depends(current_user), db=Depends(session)):
     if scan_text(body.message): raise HTTPException(400, 'Instruction override blocked by gateway')
+    if body.context in ('portal_assistant','help'):
+        from .services.portal_assistant import answer
+        checked,lc=await answer(db,user,body.message,body.lc_id,body.current_page,body.force_fallback)
+        if lc:
+            record=await archive(db,lc,'PORTAL_ASSISTANT_RESPONSE',{'response':checked,'knowledge_files':['portal_guide_kb.md','business_process_kb.md']})
+        await db.commit()
+        if lc: mirror(record)
+        async def portal_stream():
+            yield 'data: '+json.dumps({'event':'trace','agent':'KnowledgeRetrieval + CritiqueAgent','message':checked['critic']})+'\n\n'
+            for chunk in re.findall(r'.{1,48}',checked['text'],re.S):
+                yield 'data: '+json.dumps({'event':'token','text':chunk})+'\n\n'
+                await asyncio.sleep(.01)
+            yield 'data: '+json.dumps({'event':'complete',**checked})+'\n\n'
+        return StreamingResponse(portal_stream(),media_type='text/event-stream')
     lc = await get_lc(db, body.lc_id, user) if body.lc_id else None
     docs = (await db.scalars(select(Document).where(Document.lc_id==lc.id))).all() if lc else []
     lens = await PromptRegistry().lens(db, body.lens)

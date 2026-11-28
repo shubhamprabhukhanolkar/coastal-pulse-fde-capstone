@@ -15,7 +15,6 @@ import {
   Bot,
   Network,
   SlidersHorizontal,
-  CircleHelp,
   Landmark,
   ShieldCheck,
   Scale,
@@ -30,7 +29,8 @@ import {
 import { api, User, getToken } from "./api";
 import { AudioBrief, Badge, ErrorBox, Loading } from "./components";
 import { Queue, Workbench } from "./trade";
-import { Agents, Prompts, Help, Executive } from "./pages";
+import { Agents, Prompts, Executive } from "./pages";
+import PortalAssistant, { RobotIcon } from "./PortalAssistant";
 import "./style.css";
 
 const nav = [
@@ -38,7 +38,7 @@ const nav = [
   ["/workbench/LC-2026-8842", "LC Copilot", Bot],
   ["/agents", "Agent Orchestrator", Network],
   ["/prompts", "Prompt Studio", SlidersHorizontal],
-  ["/help", "Guide & Help", CircleHelp],
+  ["/assistant", "AI Portal Assistant", RobotIcon],
 ] as const;
 export function Brand() {
   return (
@@ -209,6 +209,9 @@ function Shell() {
               aria-label={label}
               key={href}
               to={href}
+              state={
+                href === "/assistant" ? { from: location.pathname } : undefined
+              }
               className={({ isActive }) => (isActive ? "active" : "")}
             >
               <Icon size={19} />
@@ -298,7 +301,14 @@ function Shell() {
             />
             <Route path="/agents" element={<Agents />} />
             <Route path="/prompts" element={<Prompts user={user} />} />
-            <Route path="/help" element={<Help />} />
+            <Route
+              path="/assistant"
+              element={<PortalAssistant user={user} />}
+            />
+            <Route
+              path="/help"
+              element={<Navigate to="/assistant" replace />}
+            />
             <Route path="/exec/:persona" element={<Executive user={user} />} />
             <Route
               path="/login"
