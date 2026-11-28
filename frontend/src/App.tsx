@@ -53,7 +53,42 @@ export function Brand() {
     </div>
   );
 }
-function Login({ onLogin }: { onLogin: (u: User) => void }) {
+function ThemeToggle({
+  theme,
+  onToggle,
+}: {
+  theme: string;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label="Toggle light and dark theme"
+      aria-pressed={theme === "light"}
+      title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={onToggle}
+    >
+      <Moon
+        size={16}
+        className={`theme-moon ${theme === "dark" ? "selected" : ""}`}
+      />
+      <Sun
+        size={16}
+        className={`theme-sun ${theme === "light" ? "selected" : ""}`}
+      />
+    </button>
+  );
+}
+function Login({
+  onLogin,
+  theme,
+  onToggleTheme,
+}: {
+  onLogin: (u: User) => void;
+  theme: string;
+  onToggleTheme: () => void;
+}) {
   const [persona, setPersona] = useState("checker"),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -118,6 +153,9 @@ function Login({ onLogin }: { onLogin: (u: User) => void }) {
         <small>ASSISTIVE INTELLIGENCE. ACCOUNTABLE DECISIONS.</small>
       </div>
       <div className="login-form">
+        <div className="login-theme-control">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        </div>
         <Badge tone="blue">
           <LockKeyhole size={13} />
           LOCAL DEVELOPMENT ENVIRONMENT
@@ -187,7 +225,18 @@ function Shell() {
   if (!user)
     return (
       <Routes>
-        <Route path="/login" element={<Login onLogin={setUser} />} />
+        <Route
+          path="/login"
+          element={
+            <Login
+              onLogin={setUser}
+              theme={theme}
+              onToggleTheme={() =>
+                setTheme(theme === "dark" ? "light" : "dark")
+              }
+            />
+          }
+        />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     );
@@ -264,14 +313,10 @@ function Shell() {
           </div>
           <div className="topbar-actions">
             <InterfaceSounds />
-            <button
-              className="theme-toggle"
-              aria-label="Toggle light and dark theme"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            >
-              <Moon size={16} className={theme === "dark" ? "selected" : ""} />
-              <Sun size={16} className={theme === "light" ? "selected" : ""} />
-            </button>
+            <ThemeToggle
+              theme={theme}
+              onToggle={() => setTheme(theme === "dark" ? "light" : "dark")}
+            />
             <button
               className="user-chip"
               aria-label="Open persona selector"

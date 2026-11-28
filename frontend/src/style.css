@@ -512,6 +512,11 @@ code {
   padding: 4px;
   border: 1px solid var(--border);
 }
+.login-theme-control {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 18px;
+}
 .theme-toggle svg {
   padding: 5px;
   box-sizing: content-box;
@@ -519,8 +524,19 @@ code {
 }
 .theme-toggle .selected {
   background: var(--glow);
-  color: var(--accent);
   border-radius: 50%;
+}
+.theme-toggle .theme-sun {
+  color: var(--amber);
+}
+.theme-toggle .theme-moon {
+  color: var(--blue);
+}
+.theme-toggle .theme-sun.selected {
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+}
+.theme-toggle .theme-moon.selected {
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
 }
 .user-chip {
   display: flex;
