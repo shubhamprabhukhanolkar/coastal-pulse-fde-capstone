@@ -32,7 +32,7 @@ steps:
       - '--cpu=2'
       - '--no-cpu-throttling'
       - '--timeout=600s'
-      - '--set-env-vars=PRIMARY_PROVIDER=gemini_api,GEMINI_MODEL_NAME=gemini-3.5-flash-lite,GROQ_MODEL=openai/gpt-oss-120b,GOOGLE_GENAI_USE_VERTEXAI=false,ALLOW_EXTERNAL_AI=false,PORTAL_ASSISTANT_LIVE=true,USD_TO_INR_RATE=92.99,CFO_TARGET_CAP_INR_PER_LC=85.00,INFRA_SIDE_COST_INR=12.00,STATIC_DIR=/app/static,LOCAL_STORAGE_DIR=/app/data/local_storage,GCP_PROJECT=slabspro-slabsuser37,GCP_REGION=asia-south1'
+      - '--set-env-vars=PRIMARY_PROVIDER=gemini_api,GEMINI_MODEL_NAME=gemini-3.5-flash-lite,GROQ_MODEL=openai/gpt-oss-120b,GOOGLE_GENAI_USE_VERTEXAI=false,ALLOW_EXTERNAL_AI=false,PORTAL_ASSISTANT_LIVE=true,SYNTHETIC_PRECHECK_LIVE=true,USD_TO_INR_RATE=92.99,CFO_TARGET_CAP_INR_PER_LC=85.00,INFRA_SIDE_COST_INR=12.00,STATIC_DIR=/app/static,LOCAL_STORAGE_DIR=/app/data/local_storage,GCP_PROJECT=slabspro-slabsuser37,GCP_REGION=asia-south1'
       - '--set-secrets=JWT_SECRET_KEY=coastal-pulse-jwt-secret:latest,GEMINI_API_KEY=coastal-pulse-gemini-key:latest,GROQ_API_KEY=coastal-pulse-groq-key:latest'
 substitutions:
   _TAG: 'latest'

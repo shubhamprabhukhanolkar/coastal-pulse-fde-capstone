@@ -121,6 +121,20 @@ function Outage({
 }
 
 export function Agents() {
+  const [pdfBench, setPdfBench] = useState<any>(null),
+    [pdfBusy, setPdfBusy] = useState(false),
+    [pdfError, setPdfError] = useState("");
+  async function evaluatePdfs() {
+    setPdfBusy(true);
+    setPdfError("");
+    try {
+      setPdfBench(await api("/benchmark/pdfs", {}));
+    } catch (e) {
+      setPdfError((e as Error).message);
+    } finally {
+      setPdfBusy(false);
+    }
+  }
   const { data, error } = useData("/agents"),
     { data: bench } = useData("/benchmark");
   const [force, setForce] = useState(false),
@@ -136,6 +150,12 @@ export function Agents() {
   const nodes = [
     ["Intake sandbox", "Text layer · injection scan", FileCheck2, "blue"],
     [
+      "Cited field extraction",
+      "Source-linked JSON · one correction",
+      FileCheck2,
+      "accent",
+    ],
+    [
       "UCP 600 engine",
       "Dates · expiry · arithmetic",
       SlidersHorizontal,
@@ -143,6 +163,7 @@ export function Agents() {
     ],
     ["Sanctions pre-screen", "Day-0 Financial Crime", ShieldAlert, "rose"],
     ["Cross-doc extractor", "Gemini → Groq gateway", Sparkles, "accent"],
+    ["Evidence critic", "Independent semantic review", ShieldCheck, "teal"],
     ["Mandatory critic", "Grounding · noise · verdicts", ShieldCheck, "teal"],
     ["Triage router", "Budget · scope · human review", Network, "accent"],
   ] as const;
@@ -180,14 +201,14 @@ export function Agents() {
                     <Icon size={20} />
                   </span>
                   <span className="node-stage">
-                    {i === 4 ? "ALWAYS ON" : "STAGE " + (i + 1)}
+                    {[5, 6].includes(i) ? "EVIDENCE GATE" : "STAGE " + (i + 1)}
                   </span>
                 </div>
                 <h3>{name}</h3>
                 <p>{sub}</p>
                 <div className="node-bottom">
                   <span className="status-dot" />
-                  Supervised {i === 4 && <LockKeyhole size={13} />}
+                  Supervised {[5, 6].includes(i) && <LockKeyhole size={13} />}
                 </div>
               </div>
             ))}
@@ -234,6 +255,59 @@ export function Agents() {
               50 structured synthetic bundles. Live-model precision, recall and
               shadow agreement remain unmeasured.
             </Notice>
+            <div className="pdf-evaluation">
+              <h3>Rendered PDF golden set</h3>
+              <p>
+                50 distinct bundles: 16 clean, 29 discrepant, 5 adversarial.
+                Evaluates actual PDF intake and local checks; makes no model
+                calls.
+              </p>
+              <button
+                className="secondary full"
+                onClick={evaluatePdfs}
+                disabled={pdfBusy}
+              >
+                {pdfBusy
+                  ? "Evaluating the PDF bundles…"
+                  : "Evaluate 50 PDF bundles"}
+              </button>
+              <ErrorBox error={pdfError} />
+              {pdfBench && (
+                <>
+                  <p>
+                    <strong>
+                      {pdfBench.passed}/{pdfBench.bundles} passed
+                    </strong>{" "}
+                    · {pdfBench.injection_blocks}/5 security blocks
+                  </p>
+                  <p>
+                    Finding precision {Math.round(pdfBench.precision * 100)}% ·
+                    recall {Math.round(pdfBench.recall * 100)}% · quote
+                    grounding {Math.round(pdfBench.groundedness * 100)}%
+                  </p>
+                  <details>
+                    <summary>Inspect all case results</summary>
+                    <div className="pdf-result-list">
+                      {pdfBench.results.map((r: any) => (
+                        <div key={r.id}>
+                          <Badge tone={r.passed ? "teal" : "rose"}>
+                            {r.passed ? "Pass" : "Needs review"}
+                          </Badge>
+                          <span>
+                            {r.id} · {r.mechanism} · {r.layout}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                  <small className="muted">
+                    Diagnostic PDF evaluation. The real-model smoke tests are
+                    separate and do not establish live-model precision or
+                    recall.
+                  </small>
+                </>
+              )}
+            </div>
           </Card>
           <Card>
             <h3>

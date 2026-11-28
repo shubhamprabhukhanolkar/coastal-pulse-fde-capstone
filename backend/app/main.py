@@ -27,6 +27,7 @@ from .agents.intake import IntakeSandboxGate, IntakeRejected, MAX_BYTES, scan_te
 from .agents.critic import CritiqueAgent
 from .services import demo_bundles
 from .services.presentation_intake import process_documents
+from .services.prototype_workflow import CHECKERS, evidence_report, queue_status
 
 TASKS = set()
 
@@ -54,7 +55,7 @@ app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173','http:
 @app.get('/api/v1/health')
 async def health(db=Depends(session)):
     version = await db.scalar(text('SHOW server_version'))
-    return {'status':'ok','database':'PostgreSQL '+version,'mode':'local','residency':'INDIA_SIMULATION','external_ai_enabled':settings().allow_external_ai,'portal_assistant_live':settings().portal_assistant_live}
+    return {'status':'ok','database':'PostgreSQL '+version,'mode':'local','residency':'INDIA_SIMULATION','external_ai_enabled':settings().allow_external_ai,'portal_assistant_live':settings().portal_assistant_live,'synthetic_precheck_live':settings().synthetic_precheck_live}
 
 class LoginRequest(BaseModel):
     persona: str
@@ -80,7 +81,7 @@ async def presentations(user=Depends(current_user), db=Depends(session)):
     flags = await centre_rows(db, Finding, user)
     document_counts = dict((await db.execute(select(Document.lc_id, func.count(Document.id)).where(
         Document.lc_id.in_([lc.id for lc in lcs])).group_by(Document.lc_id))).all())
-    return [{**serialize(lc), 'document_count': document_counts.get(lc.id, 0),
+    return [{**serialize(lc), 'queue_simulation': queue_status(lc), 'document_count': document_counts.get(lc.id, 0),
         'flag_count':sum(f.lc_id==lc.id for f in flags), 'pending_flags':sum(f.lc_id==lc.id and f.status=='PENDING' for f in flags)} for lc in sorted(lcs, key=lambda p:p.created_at, reverse=True)]
 
 @app.get('/api/v1/presentations/{lc_id}')
@@ -93,7 +94,7 @@ async def presentation(lc_id: str, user=Depends(current_user), db=Depends(sessio
     if lc.attested:
         attestation = (await db.scalars(select(WormRecord).where(WormRecord.lc_id==lc.id, WormRecord.event=='CDCS_ATTESTATION').order_by(WormRecord.created_at.desc()))).first()
         if attestation: sealed_notes = attestation.payload.get('copied_notes')
-    return {**serialize(lc), 'review_notes':sealed_notes, 'documents':[{k:v for k,v in serialize(d).items() if k!='path'} for d in docs], 'findings':[serialize(f) for f in flags], 'sanctions':[serialize(s) for s in screens]}
+    return {**serialize(lc), 'queue_simulation': queue_status(lc), 'evidence': evidence_report(lc, docs, flags), 'review_notes':sealed_notes, 'documents':[{k:v for k,v in serialize(d).items() if k!='path'} for d in docs], 'findings':[serialize(f) for f in flags], 'sanctions':[serialize(s) for s in screens]}
 
 @app.get('/api/v1/documents/{doc_id}/pdf')
 async def document_pdf(doc_id: str, user=Depends(current_user), db=Depends(session)):
@@ -135,6 +136,7 @@ async def list_demo_bundles(user=Depends(current_user), db=Depends(session)):
 
 class DemoBundleRequest(BaseModel):
     bundle_id: str = Field(min_length=1, max_length=200)
+    force_fallback: bool = False
 
 
 @app.post('/api/v1/demo-bundles/import')
@@ -146,7 +148,46 @@ async def import_demo_bundle(body: DemoBundleRequest, user=Depends(current_user)
     return await start_intake(db, user, source, snapshot, staged, diagnostic_only=True)
 
 
-async def start_intake(db, user, source, snapshot, staged, force_fallback=False, diagnostic_only=False):
+@app.post('/api/v1/demo-bundles/analyze')
+async def analyze_synthetic_bundle(body: DemoBundleRequest, user=Depends(current_user), db=Depends(session)):
+    require_role(user, 'CHECKER')
+    if not settings().synthetic_precheck_live:
+        raise HTTPException(503, 'Synthetic AI pre-check is disabled in this environment')
+    bundle, as_of, staged = await asyncio.to_thread(demo_bundles.load_bundle, body.bundle_id)
+    source = await get_lc(db, bundle['source_lc_id'], user)
+    snapshot = demo_bundles.build_snapshot(bundle, as_of, source)
+    snapshot['requested_analysis'] = 'SYNTHETIC_AI'
+    return await start_intake(db, user, source, snapshot, staged, body.force_fallback, ai_demo=True)
+
+
+@app.get('/api/v1/prototype-checkers')
+async def prototype_checkers(user=Depends(current_user)):
+    require_role(user, 'CHECKER', 'CRO')
+    return {'simulation': True, 'checkers': [c for c in CHECKERS if c['centre_id'] == user.centre_id]}
+
+
+class AssignRequest(BaseModel):
+    checker_id: str | None = None
+
+
+@app.post('/api/v1/presentations/{lc_id}/assign')
+async def assign_presentation(lc_id: str, body: AssignRequest, user=Depends(current_user), db=Depends(session)):
+    require_role(user, 'CHECKER', 'CRO')
+    lc = await get_lc(db, lc_id, user, lock=True)
+    if lc.attested: raise HTTPException(409, 'Attested review is sealed')
+    checker = next((c for c in CHECKERS if c['id'] == body.checker_id and c['centre_id'] == user.centre_id), None)
+    if body.checker_id and not checker: raise HTTPException(400, 'Choose an eligible simulated checker in your centre')
+    before = lc.snapshot.get('assignment')
+    snapshot = dict(lc.snapshot)
+    snapshot['assignment'] = {**checker, 'assigned_by': user.id, 'assigned_at': now().isoformat()} if checker else None
+    lc.snapshot = snapshot
+    record = await archive(db, lc, 'SIMULATED_ASSIGNMENT', {'previous': before, 'assignment': snapshot['assignment'], 'simulation': True})
+    await db.commit()
+    mirror(record)
+    return {'lc_id': lc.id, 'queue_simulation': queue_status(lc)}
+
+
+async def start_intake(db, user, source, snapshot, staged, force_fallback=False, diagnostic_only=False, ai_demo=False):
     """Shared PDF gate, orchestration, stream and audit path for upload and demo intake."""
     lc_id = 'LC-2026-' + uuid4().hex[:8].upper()
     lc = Presentation(id=lc_id, exporter=snapshot['exporter'], centre_id=user.centre_id, amount=source.amount, currency=source.currency, snapshot=snapshot)
@@ -158,7 +199,7 @@ async def start_intake(db, user, source, snapshot, staged, force_fallback=False,
             lc = await work.get(Presentation, lc_id)
             record = None
             try:
-                record, reason = await process_documents(work, lc, staged, queue.put, force_fallback, diagnostic_only)
+                record, reason = await process_documents(work, lc, staged, queue.put, force_fallback, diagnostic_only, ai_demo)
                 await work.commit()
                 mirror(record)
                 await queue.put({'event':'complete','lc_id':lc_id,'lane':lc.triage_lane, **({'reason': reason} if reason else {})})
@@ -251,7 +292,7 @@ async def agents(user=Depends(current_user), db=Depends(session)):
     lcs = await centre_rows(db, Presentation, user)
     saves = await centre_rows(db, Interception, user)
     return {'traces':[{ 'lc_id':l.id,'steps':l.trace} for l in lcs], 'critique_saves':[serialize(s) for s in saves],
-            'mode':'LIVE' if settings().allow_external_ai and (settings().gemini_api_key or settings().groq_api_key) else 'DIAGNOSTIC',
+            'mode':'SYNTHETIC AI ENABLED' if settings().synthetic_precheck_live and (settings().gemini_api_key or settings().groq_api_key) else 'LIVE' if settings().allow_external_ai and (settings().gemini_api_key or settings().groq_api_key) else 'DIAGNOSTIC',
             'targets':{'precision':.88,'golden_precision':.90,'recall':.98,'groundedness':.98,'shadow_agreement':.92,'dismissal_max':.12}}
 
 class ChatBody(BaseModel):
@@ -354,6 +395,14 @@ async def activate(version:str,user=Depends(current_user),db=Depends(session)):
 async def benchmark(user=Depends(current_user)):
     from .benchmark import run_benchmark
     return await asyncio.to_thread(run_benchmark)
+
+
+@app.post('/api/v1/benchmark/pdfs')
+async def pdf_benchmark(user=Depends(current_user)):
+    from .services.pdf_evaluation import evaluate_golden
+    try: return await asyncio.to_thread(evaluate_golden)
+    except FileNotFoundError: raise HTTPException(503, 'Generate the synthetic golden PDF set before evaluating') from None
+    except ValueError: raise HTTPException(409, 'Golden fixture integrity check failed; regenerate the synthetic evaluation set') from None
 
 @app.get('/api/v1/exec/cfo')
 async def cfo(user=Depends(current_user),db=Depends(session)):

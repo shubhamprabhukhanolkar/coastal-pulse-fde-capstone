@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     google_genai_use_vertexai: bool = False
     allow_external_ai: bool = False
     portal_assistant_live: bool = False
+    synthetic_precheck_live: bool = False
     usd_to_inr_rate: float = 92.99
     cfo_target_cap_inr_per_lc: float = 85
     infra_side_cost_inr: float = 12

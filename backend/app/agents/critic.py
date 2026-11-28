@@ -21,6 +21,37 @@ class CritiqueAgent:
             return None, 'Trivial Ltd./Limited or punctuation noise suppressed'
         allowed = {'LATE_SHIPMENT', 'PRESENTATION_PERIOD', 'AMOUNT_CURRENCY', 'GOODS_MISMATCH', 'ENDORSEMENT_CROSSDOC'}
         if flag.get('kind') not in allowed: return None, 'Outside Top-5 scope; suppressed'
+        relevant = {'GOODS_MISMATCH': ['Goods'], 'LATE_SHIPMENT': ['On board date'], 'PRESENTATION_PERIOD': ['On board date'],
+            'AMOUNT_CURRENCY': ['Total', 'Currency'], 'ENDORSEMENT_CROSSDOC': ['Endorsement', 'Signature', 'Weight kg', 'Units']}
+        evidence = [field(doc, key) for key in relevant[flag['kind']]]
+        if not any(value and quote in value[3] for value in evidence):
+            return None, 'Quote does not support the claimed check category'
+        kind_docs = {'GOODS_MISMATCH': {'Commercial Invoice'}, 'LATE_SHIPMENT': {'Bill of Lading'},
+            'PRESENTATION_PERIOD': {'Bill of Lading'}, 'AMOUNT_CURRENCY': {'Commercial Invoice', 'Draft'}}
+        if flag['kind'] in kind_docs and getattr(doc, 'doc_type', '') not in kind_docs[flag['kind']]:
+            return None, 'Finding cites the wrong document type for this check'
+        for related in flag.get('related_evidence', []):
+            other = next((d for d in docs if d.name == related.get('doc_name')), None)
+            other_page = next((p for p in other.pages if p['page_number'] == related.get('page_number')), None) if other else None
+            if not other_page or not related.get('verbatim_quote') or related['verbatim_quote'] not in other_page['text']:
+                return None, 'Cross-document counterpart evidence is ungrounded'
+        if flag['kind'] == 'GOODS_MISMATCH':
+            from .evidence import goods_relation
+            goods = field(doc, 'Goods')
+            if goods and goods_relation(goods[0], flag.get('lc_clause', '')) == 'MATCH':
+                return None, 'Equivalent goods wording is not a material mismatch'
+        if flag['kind'] == 'ENDORSEMENT_CROSSDOC':
+            for key in ('Weight kg', 'Units'):
+                value = field(doc, key)
+                if not value or quote not in value[3]: continue
+                other_kind = 'Packing List' if getattr(doc, 'doc_type', '') == 'Commercial Invoice' else 'Commercial Invoice'
+                other = next((d for d in docs if getattr(d, 'doc_type', '') == other_kind), None)
+                counterpart = field(other, key) if other else None
+                if not counterpart or value[0] == counterpart[0]: return None, 'Cross-document difference is not supported by counterpart values'
+                if flag.get('source') == 'TEXT_LLM' and not flag.get('related_evidence'):
+                    return None, 'Cross-document AI finding requires a counterpart citation'
+                if flag.get('source') == 'TEXT_LLM' and not any(r['doc_name'] == other.name and r['page_number'] == counterpart[1] and r['verbatim_quote'] in counterpart[3] for r in flag['related_evidence']):
+                    return None, 'Counterpart quote does not support the cross-document comparison'
         clean = {k: flag[k] for k in ('kind', 'title', 'article', 'doc_name', 'page_number', 'verbatim_quote', 'lc_clause', 'source')}
         clean['line_number'] = line
         clean['title'] = FORBIDDEN.sub('[human decision reserved]', clean['title'])

@@ -73,8 +73,13 @@ def identify_doc(pages):
     return 'Unknown'
 
 def field(doc, key):
+    for item in getattr(doc, 'extracted_fields', []):
+        if item['key'] == key:
+            return item['normalized_value'], item['page_number'], item['line_number'], item['verbatim_quote']
+    from .evidence import ALIASES, normalize
     for page in doc.pages:
         for i, line in enumerate(page['lines'], 1):
-            if line.casefold().startswith(key.casefold() + ':'):
-                return line.split(':', 1)[1].strip(), page['page_number'], i, line
+            label, sep, value = line.partition(':')
+            if sep and ALIASES.get(label.strip().casefold(), label.strip()).casefold() == key.casefold():
+                return normalize(key, value), page['page_number'], i, line
     return None

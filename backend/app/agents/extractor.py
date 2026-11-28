@@ -4,6 +4,7 @@ from .intake import field
 from .rules import make_flag
 from ..services.llm_router import LLMGatewayRouter, ExtractionResult
 from ..services.prompt_registry import TIER1, PromptRegistry
+from .evidence import goods_relation
 
 class ExtractorCrossDocAgent:
     def diagnostic(self, snapshot, docs):
@@ -13,8 +14,10 @@ class ExtractorCrossDocAgent:
         invoice, bl, coo, packing = [by.get(t) for t in ('Commercial Invoice', 'Bill of Lading', 'Certificate of Origin', 'Packing List')]
         goods = field(invoice, 'Goods') if invoice else None
         if not goods: gaps.append('Invoice goods field absent')
-        elif re.sub(r'[^a-z0-9]', '', goods[0].casefold()) != re.sub(r'[^a-z0-9]', '', snapshot['goods_description'].casefold()):
+        elif goods_relation(goods[0], snapshot['goods_description']) == 'DIFFERENCE':
             flags.append(make_flag(invoice, 'Goods', 'GOODS_MISMATCH', 'Invoice goods differ from LC field 45A', 'UCP 600 Art. 18(c)', snapshot['goods_description'], 'LOCAL_STRUCTURED_DIAGNOSTIC'))
+        elif goods_relation(goods[0], snapshot['goods_description']) == 'UNCERTAIN':
+            gaps.append('Goods wording requires semantic verification; local comparison is uncertain')
         for doc, key, required, title in [(bl, 'Endorsement', snapshot.get('bl_endorsement_required', True), 'Required B/L endorsement is absent'),
                                            (coo, 'Signature', True, 'COO signature requires verification')]:
             value = field(doc, key) if doc else None

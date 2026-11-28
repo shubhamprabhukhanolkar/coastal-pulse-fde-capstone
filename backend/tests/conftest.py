@@ -21,6 +21,7 @@ os.environ['SYNC_DATABASE_URL']=url.set(database=test_name).render_as_string(hid
 os.environ['LOCAL_STORAGE_DIR']=str(root/'backend/local_storage/tests')
 os.environ['ALLOW_EXTERNAL_AI']='false'
 os.environ['PORTAL_ASSISTANT_LIVE']='false'
+os.environ['SYNTHETIC_PRECHECK_LIVE']='false'
 os.environ['GEMINI_API_KEY']=''
 os.environ['GROQ_API_KEY']=''
 os.environ.setdefault('JWT_SECRET_KEY','coastal-test-key-64-characters-01234567890123456789012345678901234')

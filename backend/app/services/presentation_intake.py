@@ -8,7 +8,7 @@ from ..models import Document, Interception
 from .audit import archive
 
 
-async def process_documents(db, lc, staged, emit=None, force_fallback=False, diagnostic_only=False):
+async def process_documents(db, lc, staged, emit=None, force_fallback=False, diagnostic_only=False, ai_demo=False):
     try:
         folder = settings().storage / 'pdfs' / lc.id
         folder.mkdir(parents=True, exist_ok=True)
@@ -24,7 +24,7 @@ async def process_documents(db, lc, staged, emit=None, force_fallback=False, dia
             if emit:
                 await emit({'agent': 'IntakeSandboxGate', 'message': f'Indexed {name}', 'status': 'DONE'})
         await db.flush()
-        record = await OrchestratorSupervisor().run(db, lc, emit, force_fallback, diagnostic_only=diagnostic_only)
+        record = await OrchestratorSupervisor().run(db, lc, emit, force_fallback, diagnostic_only=diagnostic_only, ai_demo=ai_demo)
         return record, None
     except IntakeRejected as exc:
         lc.triage_lane = exc.lane

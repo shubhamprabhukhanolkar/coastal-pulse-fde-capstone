@@ -50,7 +50,10 @@ async def test_signed_manifest_tamper_fails_closed(client):
     h=await auth(client)
     async with Session() as db:
         from app.models import Entitlement
-        entitlement=(await db.scalars(select(Entitlement).where(Entitlement.user_id=='checker'))).first()
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo('Asia/Kolkata')).date().isoformat()
+        entitlement=(await db.scalars(select(Entitlement).where(Entitlement.user_id=='checker', Entitlement.manifest_date==today))).first()
         signature=entitlement.signature
         entitlement.signature='tampered'
         await db.commit()

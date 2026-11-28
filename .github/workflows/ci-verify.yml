@@ -124,6 +124,7 @@ jobs:
               "GOOGLE_GENAI_USE_VERTEXAI": "false",
               "ALLOW_EXTERNAL_AI": "false",
               "PORTAL_ASSISTANT_LIVE": "true",
+              "SYNTHETIC_PRECHECK_LIVE": "true",
               "USD_TO_INR_RATE": "92.99",
               "CFO_TARGET_CAP_INR_PER_LC": "85.00",
               "INFRA_SIDE_COST_INR": "12.00",

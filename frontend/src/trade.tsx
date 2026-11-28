@@ -28,6 +28,7 @@ import { motion } from "framer-motion";
 import * as pdfjs from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { api, stream, User, getToken } from "./api";
+import { EvidenceReview, SyntheticAnalysis } from "./EvidenceReview";
 import {
   Card,
   Badge,
@@ -53,6 +54,8 @@ export function Lane({ lane }: { lane: string }) {
   return <Badge tone={tone}>{label}</Badge>;
 }
 export function Queue() {
+  const [checkers, setCheckers] = useState<any[]>([]);
+  const [assigning, setAssigning] = useState("");
   const [lcs, setLcs] = useState<any[]>([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
@@ -72,6 +75,9 @@ export function Queue() {
   );
   useEffect(() => {
     refresh();
+    api("/prototype-checkers")
+      .then((data) => setCheckers(data.checkers))
+      .catch(() => setCheckers([]));
     const t = setInterval(refresh, 30000);
     return () => clearInterval(t);
   }, [refresh]);
@@ -117,6 +123,20 @@ export function Queue() {
   function changePage(value: number) {
     setPage(value);
     worklist.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  async function assign(lcId: string, checkerId: string) {
+    setAssigning(lcId);
+    setError("");
+    try {
+      await api(`/presentations/${lcId}/assign`, {
+        checker_id: checkerId || null,
+      });
+      await refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setAssigning("");
+    }
   }
   return (
     <>
@@ -329,6 +349,52 @@ export function Queue() {
                         ? "Security review required"
                         : "Awaiting analyst review"}
                 </small>
+                {lc.queue_simulation && (
+                  <div className="queue-simulation">
+                    <small title={lc.queue_simulation.calendar}>
+                      Simulated SLA ·{" "}
+                      {lc.queue_simulation.sla_status
+                        .replaceAll("_", " ")
+                        .toLowerCase()}{" "}
+                      ·{" "}
+                      {Math.floor(
+                        lc.queue_simulation.age_business_minutes / 60,
+                      )}
+                      h {lc.queue_simulation.age_business_minutes % 60}m in
+                      business hours
+                    </small>
+                    <small>
+                      Target{" "}
+                      {new Date(lc.queue_simulation.due_at).toLocaleString(
+                        "en-IN",
+                        {
+                          timeZone: "Asia/Kolkata",
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        },
+                      )}{" "}
+                      IST
+                    </small>
+                    {checkers.length > 0 && (
+                      <label>
+                        Simulated assignment
+                        <select
+                          aria-label={`Assign ${lc.id}`}
+                          disabled={lc.attested || assigning === lc.id}
+                          value={lc.queue_simulation.assignment?.id || ""}
+                          onChange={(e) => assign(lc.id, e.target.value)}
+                        >
+                          <option value="">Unassigned</option>
+                          {checkers.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                  </div>
+                )}
               </div>
               <Link
                 className={
@@ -822,6 +888,7 @@ function PDFViewer({
 }
 
 export function Workbench({ user }: { user: User }) {
+  const navigate = useNavigate();
   const { lcId } = useParams(),
     [lc, setLc] = useState<any>(null),
     [error, setError] = useState(""),
@@ -963,12 +1030,41 @@ export function Workbench({ user }: { user: User }) {
           {lc.snapshot.synthetic_demo.preloaded_submission &&
             "Previously submitted customer case · "}
           Synthetic demo replay · presentation date{" "}
-          {lc.snapshot.synthetic_demo.as_of_date}. Local diagnostic pre-check;
-          human examination remains required.
+          {lc.snapshot.synthetic_demo.as_of_date}.{" "}
+          {lc.snapshot.ai_mode === "LIVE"
+            ? "AI-assisted pre-check"
+            : lc.snapshot.requested_analysis === "SYNTHETIC_AI"
+              ? "AI run incomplete · manual verification required"
+              : "Local diagnostic pre-check"}
+          ; human examination remains required.
         </Notice>
       )}
       <div className="workbench-layout">
         <div className="evidence-column">
+          {lc.snapshot.synthetic_demo && (
+            <SyntheticAnalysis
+              bundleId={lc.snapshot.synthetic_demo.bundle_id}
+              onComplete={(id) => navigate(`/workbench/${id}`)}
+            />
+          )}
+          {lc.snapshot.routing_reason && (
+            <Notice>{lc.snapshot.routing_reason}</Notice>
+          )}
+          <EvidenceReview
+            report={lc.evidence}
+            onCitation={(citation, expected) => {
+              focusFlag({
+                ...citation,
+                lc_clause: expected,
+                article: "Source field comparison",
+              });
+              requestAnimationFrame(() =>
+                document
+                  .querySelector(".comparator")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+              );
+            }}
+          />
           <Card className="comparator">
             <div className="card-head">
               <h2>
