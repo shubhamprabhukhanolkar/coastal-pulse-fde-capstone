@@ -4332,3 +4332,19 @@ td > small {
     display: none;
   }
 }
+.model-provenance {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.model-provenance svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.portal-answer-status .model-provenance {
+  font-size: inherit;
+}

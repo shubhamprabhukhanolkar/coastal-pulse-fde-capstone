@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { api, stream, User } from "./api";
-import { AudioBrief, ErrorBox } from "./components";
+import { AudioBrief, ErrorBox, ModelBadge } from "./components";
 import "./portal-assistant.css";
 
 export function RobotIcon({
@@ -199,6 +199,10 @@ export default function PortalAssistant({ user }: { user: User }) {
           context: "portal_assistant",
           lc_id: lcId || null,
           current_page: from,
+          history: messages
+            .filter((m) => m.text)
+            .slice(-4)
+            .map((m) => `${m.role}: ${m.text.slice(0, 1400)}`),
         },
         (e) => {
           if (requestId.current !== current) return;
@@ -441,9 +445,7 @@ export default function PortalAssistant({ user }: { user: User }) {
                         ? "Outside available knowledge"
                         : "Source-verified guidance"}
                       <span>·</span>
-                      {m.gateway.mode === "LIVE"
-                        ? "AI-assisted retrieval"
-                        : "Local knowledge"}
+                      <ModelBadge gateway={m.gateway} />
                     </span>
                   )}
                 </div>

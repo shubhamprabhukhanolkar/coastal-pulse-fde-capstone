@@ -54,6 +54,7 @@ import {
   Loading,
   Trace,
   Notice,
+  ModelBadge,
 } from "./components";
 
 function useData(path: string) {
@@ -435,6 +436,7 @@ export function Prompts({ user }: { user: User }) {
                 <Badge tone="amber">
                   v{candidate.candidate.version} · CANDIDATE
                 </Badge>
+                <ModelBadge gateway={candidate.gateway} />
               </div>
               <div className="prompt-diff">
                 <div>
@@ -539,6 +541,9 @@ export function Prompts({ user }: { user: User }) {
                         ? "Active local version"
                         : "Saved candidate / rollback"}
                     </small>
+                    {v.benchmark?.generation?.mode === "LIVE" && (
+                      <ModelBadge gateway={v.benchmark.generation} />
+                    )}
                   </div>
                   {v.active ? (
                     <Badge tone="teal">ACTIVE</Badge>
@@ -985,11 +990,13 @@ function Ciso() {
       <ErrorBox error={error} />
       <Notice>
         India residency is simulated on this local machine. Direct Gemini or
-        Groq API use does not establish India-only processing. External AI is{" "}
+        Groq API use does not establish India-only processing.
+        Document/workbench AI is{" "}
         {data.external_ai_enabled
           ? "enabled by local configuration"
           : "disabled"}
-        .
+        . Portal assistant live generation is{" "}
+        {data.portal_assistant_live ? "enabled" : "disabled"}.
       </Notice>
       <div className="kpi-grid">
         <Kpi

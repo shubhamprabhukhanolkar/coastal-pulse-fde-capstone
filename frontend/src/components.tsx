@@ -9,6 +9,7 @@ import {
   LoaderCircle,
   AlertCircle,
   Activity,
+  Bot,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { stream } from "./api";
@@ -38,6 +39,34 @@ export function Badge({
   tone?: string;
 }) {
   return <span className={"badge " + tone}>{children}</span>;
+}
+export function ModelBadge({
+  gateway,
+}: {
+  gateway?: {
+    mode?: string;
+    provider?: string;
+    model?: string;
+    fallback?: boolean;
+    reason?: string;
+  };
+}) {
+  const live = gateway?.mode === "LIVE" && gateway.model;
+  return (
+    <span
+      className="model-provenance"
+      title={
+        live
+          ? `Provider: ${gateway.provider}${gateway.fallback ? " (fallback)" : ""}`
+          : gateway?.reason || "No LLM generated this text"
+      }
+    >
+      <Bot size={13} />
+      {live
+        ? `${gateway.provider === "groq" ? "Groq" : "Gemini"} · ${gateway.model}${gateway.fallback ? " · fallback" : ""}`
+        : "Local knowledge · no LLM"}
+    </span>
+  );
 }
 export function Notice({ children }: { children: ReactNode }) {
   return (

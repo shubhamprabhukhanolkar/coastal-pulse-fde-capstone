@@ -90,7 +90,7 @@ Roles: ALL
 Category: System logic
 Keywords: gemini groq fallback outage provider model api retry timeout 429 500 keys diagnostic
 Q: How does provider failover work?
-A: All model requests originate in the backend gateway. Gemini is primary and Groq GPT-OSS 120B is fallback when the primary key is missing, an outage is forced, requests time out or fail with retryable errors, or response schemas exhaust retries. Responses are schema-validated and inspected before use. With external AI disabled or keys absent, diagnostic behavior remains local. The UI never contains provider keys, and Vertex AI is disabled.
+A: All model requests originate in the backend gateway. Gemini is primary and Groq GPT-OSS 120B is fallback when the primary key is missing, an outage is forced, requests time out or fail with retryable errors, or response schemas exhaust retries. Responses are schema-validated and inspected before use. PORTAL_ASSISTANT_LIVE enables the assistant's interpretation, generation and critic calls separately from ALLOW_EXTERNAL_AI for other workflows. Disabled or unavailable providers produce a labeled local knowledge fallback. The answer's model label identifies the actual generating provider and model; fallback text is not labeled as LLM-generated. The UI never contains provider keys, and Vertex AI is disabled.
 
 ## critic | Understand the mandatory critic
 Roles: ALL
@@ -104,7 +104,7 @@ Roles: ALL
 Category: System logic
 Keywords: assistant knowledge retrieval rag grounded files sources faq unsupported hallucination
 Q: How is this assistant grounded?
-A: The backend retrieves role-eligible Q&A records only from portal_guide_kb.md and business_process_kb.md. An available LLM can select relevant retrieved records; the backend renders their reviewed answers and route actions, validates source citations and rejects unknown record identifiers. Diagnostic mode uses the same records locally. Logged-in role and selected presentation state are verified on the server. An answer outside these files is withheld.
+A: The RAG assistant first interprets the question and recent conversation, then retrieves role-eligible records from portal_guide_kb.md and business_process_kb.md. It adapts the generation prompt to the question, logged-in role and server-verified presentation state without changing saved prompt versions. The LLM composes a concise answer with exact supporting quotes. The critic checks quote occurrence and whether the evidence supports each claim; rejected or unavailable generation falls back to labeled local knowledge. Unsupported topics receive a knowledge-gap response. Navigation actions come from reviewed records, not invented model URLs. Each generated answer displays its actual provider and model.
 
 ## review_controls | Understand human review and QA
 Roles: ALL

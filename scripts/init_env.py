@@ -19,6 +19,7 @@ if not target.exists():
         'LOCAL_STORAGE_DIR': './local_storage',
         'USD_TO_INR_RATE': '92.99', 'CFO_TARGET_CAP_INR_PER_LC': '85.00',
         'INFRA_SIDE_COST_INR': '12.00', 'ALLOW_EXTERNAL_AI': 'false',
+        'PORTAL_ASSISTANT_LIVE': 'false',
     }
     target.write_text(''.join(f'{k}={v}\n' for k, v in defaults.items()), encoding='utf-8')
     print('Created private .env. External AI is disabled by default.')

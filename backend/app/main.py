@@ -11,6 +11,7 @@ from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
 from fastapi.responses import StreamingResponse, FileResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from typing import Annotated
 from sqlalchemy import select, text, update
 from .config import settings
 from .db import Session, session, engine
@@ -50,7 +51,7 @@ app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173','http:
 @app.get('/api/v1/health')
 async def health(db=Depends(session)):
     version = await db.scalar(text('SHOW server_version'))
-    return {'status':'ok','database':'PostgreSQL '+version,'mode':'local','residency':'INDIA_SIMULATION','external_ai_enabled':settings().allow_external_ai}
+    return {'status':'ok','database':'PostgreSQL '+version,'mode':'local','residency':'INDIA_SIMULATION','external_ai_enabled':settings().allow_external_ai,'portal_assistant_live':settings().portal_assistant_live}
 
 class LoginRequest(BaseModel):
     persona: str
@@ -249,6 +250,7 @@ class ChatBody(BaseModel):
     context: str = 'queue'
     force_fallback: bool = False
     current_page: str = Field(default='/assistant', max_length=150)
+    history: list[Annotated[str, Field(max_length=1500)]] = Field(default_factory=list, max_length=4)
 
 @app.get('/api/v1/assistant/context')
 async def assistant_context(lc_id: str | None=None, current_page: str='/assistant', user=Depends(current_user),db=Depends(session)):
@@ -260,7 +262,7 @@ async def chat(body: ChatBody, user=Depends(current_user), db=Depends(session)):
     if scan_text(body.message): raise HTTPException(400, 'Instruction override blocked by gateway')
     if body.context in ('portal_assistant','help'):
         from .services.portal_assistant import answer
-        checked,lc=await answer(db,user,body.message,body.lc_id,body.current_page,body.force_fallback)
+        checked,lc=await answer(db,user,body.message,body.lc_id,body.current_page,body.force_fallback,body.history)
         if lc:
             record=await archive(db,lc,'PORTAL_ASSISTANT_RESPONSE',{'response':checked,'knowledge_files':['portal_guide_kb.md','business_process_kb.md']})
         await db.commit()
@@ -359,7 +361,7 @@ async def ciso(user=Depends(current_user),db=Depends(session)):
     require_role(user,'CISO')
     docs=await centre_rows(db,Document,user)
     saves=await centre_rows(db,Interception,user)
-    return {'residency':'INDIA_LOCAL_SIMULATION','external_ai_enabled':settings().allow_external_ai,
+    return {'residency':'INDIA_LOCAL_SIMULATION','external_ai_enabled':settings().allow_external_ai,'portal_assistant_live':settings().portal_assistant_live,
         'max_payload_bytes':MAX_BYTES,'documents':[{'name':d.name,'bytes':d.size_bytes,'sha256':d.sha256} for d in docs],
         'security_events':[serialize(s) for s in saves if s.raw.get('type')=='INTAKE_BLOCK'],
         'centre_scope':user.centre_id,'write_tools':0,'legacy_2023_autocheck_muted':True}

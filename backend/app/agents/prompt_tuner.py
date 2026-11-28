@@ -28,4 +28,5 @@ class PromptTunerAgent:
             schema=TunerSuggestion)
         proposed = validate_tier2(response['content']) if response else content
         candidate, diff = await registry.candidate(db, instruction, proposed)
+        candidate.benchmark={**candidate.benchmark,'generation':meta}
         return candidate, diff, meta, len(corrections)

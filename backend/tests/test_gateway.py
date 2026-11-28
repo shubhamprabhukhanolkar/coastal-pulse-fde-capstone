@@ -87,3 +87,14 @@ async def test_forced_fallback_without_groq_key_stays_local(cfg,monkeypatch):
     with patch('app.services.llm_router.genai.Client') as primary,patch('app.services.llm_router.groq.AsyncGroq') as fallback:
         result,meta=await LLMGatewayRouter().call(NS(),lc=None,centre_id=1,action='test',system='',prompt='',schema=ChatResult,force_fallback=True)
     assert result is None and meta['mode']=='DIAGNOSTIC' and not primary.called and not fallback.called
+
+async def test_portal_only_live_setting_does_not_enable_other_actions(cfg,monkeypatch):
+    monkeypatch.setattr(cfg,'allow_external_ai',False)
+    monkeypatch.setattr(cfg,'portal_assistant_live',True)
+    response=NS(text='{"text":"A grounded answer","citations":[]}',usage_metadata=NS(prompt_token_count=30,candidates_token_count=10,thoughts_token_count=0,cached_content_token_count=0))
+    g,_=gemini_client(result=response);router=LLMGatewayRouter();router.ledger.record=AsyncMock()
+    with patch('app.services.llm_router.genai.Client',return_value=g) as provider:
+        result,meta=await router.call(NS(),lc=None,centre_id=1,action='cross_document_precheck',system='',prompt='',schema=ChatResult)
+        assert result is None and not provider.called
+        result,meta=await router.call(NS(),lc=None,centre_id=1,action='portal_assistant',system='',prompt='',schema=ChatResult)
+    assert result['text']=='A grounded answer' and meta['mode']=='LIVE'

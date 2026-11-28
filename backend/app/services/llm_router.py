@@ -41,7 +41,8 @@ class LLMGatewayRouter:
     async def call(self, db, *, lc, centre_id, action, system, prompt, schema, force_fallback=False):
         cfg = settings()
         if cfg.google_genai_use_vertexai: raise RuntimeError('Vertex AI is prohibited for this local slice')
-        if not cfg.allow_external_ai or not (cfg.gemini_api_key or cfg.groq_api_key):
+        live_allowed = cfg.allow_external_ai or (cfg.portal_assistant_live and action in {'portal_query','portal_assistant','portal_critic'})
+        if not live_allowed or not (cfg.gemini_api_key or cfg.groq_api_key):
             return None, {'mode': 'DIAGNOSTIC', 'provider': 'LOCAL', 'reason': 'External AI disabled or no API keys; no remote request made'}
         # A row lock serializes per-LC spend across every action. Conservative upper-bound reservation includes retries.
         if lc:

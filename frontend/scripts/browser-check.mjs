@@ -205,6 +205,19 @@ try {
     "Prompt candidate and diff generated",
     (await page.locator(".prompt-diff>div").count()) === 2,
   );
+  check(
+    "Prompt revision shows model provenance",
+    await page
+      .locator(".model-provenance")
+      .first()
+      .innerText()
+      .then(
+        (t) =>
+          t.includes("no LLM") ||
+          t.includes("gemini-") ||
+          t.includes("gpt-oss"),
+      ),
+  );
   await switchRole(/Finance/);
   await page
     .getByRole("heading", { name: "Value you can trace. Costs you can see." })
@@ -382,6 +395,19 @@ try {
   await page.getByRole("button", { name: "Guide my next step" }).click();
   await page.locator(".portal-answer-status").first().waitFor();
   check(
+    "Chat answer identifies generating model or local fallback honestly",
+    await page
+      .locator(".portal-answer-status .model-provenance")
+      .first()
+      .innerText()
+      .then(
+        (t) =>
+          t.includes("no LLM") ||
+          t.includes("gemini-") ||
+          t.includes("gpt-oss"),
+      ),
+  );
+  check(
     "Active chat hides topics and all suggestions",
     (await page
       .locator(".portal-suggestion-tools,.portal-faq-grid")
@@ -419,10 +445,10 @@ try {
   check(
     "Presentation-aware sanctions guidance",
     await page
-      .locator(".portal-answer")
+      .locator(".portal-sources")
       .last()
       .innerText()
-      .then((t) => t.includes("no sanctions clearance action")),
+      .then((t) => t.includes("Handle a sanctions hold")),
   );
   await page
     .getByRole("textbox", { name: "Ask AI Portal Assistant" })
