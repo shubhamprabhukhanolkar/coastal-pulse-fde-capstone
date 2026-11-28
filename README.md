@@ -1,5 +1,7 @@
 # Coastal Pulse
 
+For the detailed architecture, implementation history, operating instructions and engineering handoff, read [Project Implementation.md](Project%20Implementation.md).
+
 Local assistive LC Top-5 pre-check and intraday triage workbench for Coastal Commerce Bank. Human CDCS checkers retain all legal decisions. No Trade Platform writes or SWIFT integrations.
 
 The local application runs React 18 + TypeScript + Vite at **http://localhost:5173** and FastAPI at **http://localhost:8000** against **PostgreSQL 16**. API documentation: **http://localhost:8000/docs**.
