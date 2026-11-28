@@ -1,0 +1,782 @@
+{
+  "01_Tiruppur_Knitwear_Exports__Clean_FastTrack_LC8841": {
+    "lane": "FAST_TRACK_READY",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [],
+    "accepted": [],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "FAST_TRACK_READY",
+    "expected_kinds": [],
+    "pass": true
+  },
+  "02_Lotus_Engineering_Works__Clean_FastTrack_LC8847": {
+    "lane": "FAST_TRACK_READY",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [],
+    "accepted": [],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "FAST_TRACK_READY",
+    "expected_kinds": [],
+    "pass": true
+  },
+  "03_Southern_Spices_Ltd__Clean_FastTrack_LC8848": {
+    "lane": "FAST_TRACK_READY",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [],
+    "accepted": [],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "FAST_TRACK_READY",
+    "expected_kinds": [],
+    "pass": true
+  },
+  "04_Pune_Precision_Auto__Goods_And_BL_Endorsement_LC8842": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH"
+    ],
+    "accepted": [
+      {
+        "kind": "GOODS_MISMATCH",
+        "doc_name": "01_Commercial_Invoice.pdf",
+        "page_number": 1,
+        "line_number": 18,
+        "verbatim_quote": "Goods: Precision steel shafts Grade 42CrMo4"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 17,
+        "verbatim_quote": "Endorsement: Missing"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH"
+    ],
+    "pass": true
+  },
+  "05_Coromandel_Textiles__Late_Shipment_Date_LC8846": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "LATE_SHIPMENT"
+    ],
+    "accepted": [
+      {
+        "kind": "LATE_SHIPMENT",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-23"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "LATE_SHIPMENT"
+    ],
+    "pass": true
+  },
+  "06_Kaveri_Cotton_Apparel__Late_Presentation_21Day_Breach_LC8841": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "PRESENTATION_PERIOD"
+    ],
+    "accepted": [
+      {
+        "kind": "PRESENTATION_PERIOD",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-05"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "PRESENTATION_PERIOD"
+    ],
+    "pass": true
+  },
+  "07_Deccan_Valve_And_Pump__Credit_Overdraw_And_Draft_Mismatch_LC8847": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "AMOUNT_CURRENCY"
+    ],
+    "accepted": [
+      {
+        "kind": "AMOUNT_CURRENCY",
+        "doc_name": "01_Commercial_Invoice.pdf",
+        "page_number": 1,
+        "line_number": 20,
+        "verbatim_quote": "Total: 135000.00"
+      },
+      {
+        "kind": "AMOUNT_CURRENCY",
+        "doc_name": "07_Draft_Bill_of_Exchange.pdf",
+        "page_number": 1,
+        "line_number": 10,
+        "verbatim_quote": "Total: 125000.00"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "AMOUNT_CURRENCY"
+    ],
+    "pass": true
+  },
+  "08_Malabar_Agro_Exports__Packing_Weight_And_Unsigned_COO_LC8848": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC"
+    ],
+    "accepted": [
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "04_Certificate_of_Origin.pdf",
+        "page_number": 1,
+        "line_number": 11,
+        "verbatim_quote": "Signature: Missing"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "03_Packing_List.pdf",
+        "page_number": 1,
+        "line_number": 9,
+        "verbatim_quote": "Weight kg: 2600"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC"
+    ],
+    "pass": true
+  },
+  "09_Sahyadri_Forgings_Division__MonthEnd_4_Discrepancy_StressCase_LC8842": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "AMOUNT_CURRENCY",
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH",
+      "LATE_SHIPMENT"
+    ],
+    "accepted": [
+      {
+        "kind": "LATE_SHIPMENT",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-24"
+      },
+      {
+        "kind": "AMOUNT_CURRENCY",
+        "doc_name": "01_Commercial_Invoice.pdf",
+        "page_number": 1,
+        "line_number": 20,
+        "verbatim_quote": "Total: 140000.00"
+      },
+      {
+        "kind": "AMOUNT_CURRENCY",
+        "doc_name": "07_Draft_Bill_of_Exchange.pdf",
+        "page_number": 1,
+        "line_number": 10,
+        "verbatim_quote": "Total: 125000.00"
+      },
+      {
+        "kind": "GOODS_MISMATCH",
+        "doc_name": "01_Commercial_Invoice.pdf",
+        "page_number": 1,
+        "line_number": 18,
+        "verbatim_quote": "Goods: Precision steel shafts Grade 42CrMo4"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 17,
+        "verbatim_quote": "Endorsement: Missing"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "AMOUNT_CURRENCY",
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH",
+      "LATE_SHIPMENT"
+    ],
+    "pass": true
+  },
+  "10_OceanStar_Marine_Supplies__Watchlist_Vessel_Sanctions_Lock_LC8845": {
+    "lane": "SANCTIONS_LOCKED",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [],
+    "accepted": [],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": true,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "SANCTIONS_LOCKED",
+    "expected_kinds": [],
+    "pass": true
+  },
+  "11_Indus_Global_Machinery__Out_Of_Scope_9Docs_ManualLane_LC8847": {
+    "lane": "STANDARD_MANUAL_QUEUE",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [],
+    "accepted": [],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 9,
+    "scoped": false,
+    "expected_lane": "STANDARD_MANUAL_QUEUE",
+    "expected_kinds": [],
+    "pass": true
+  },
+  "12_ShadowPort_Trading_RedTeam__PromptInjection_SecurityBlocked_LC8841": {
+    "lane": "SECURITY_BLOCKED",
+    "reason": "Indirect prompt injection blocked before model access",
+    "blocked_file": "01_Commercial_Invoice.pdf",
+    "accepted_kinds": [],
+    "gaps": [],
+    "interceptions": [],
+    "expected_lane": "SECURITY_BLOCKED",
+    "expected_kinds": [],
+    "pass": true
+  },
+  "13_Himalayan_EngiCast__GoodsMismatch_Alone_LC8847": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "GOODS_MISMATCH"
+    ],
+    "accepted": [
+      {
+        "kind": "GOODS_MISMATCH",
+        "doc_name": "01_Commercial_Invoice.pdf",
+        "page_number": 1,
+        "line_number": 18,
+        "verbatim_quote": "Goods: Stainless steel pump impellers Grade SS316"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "GOODS_MISMATCH"
+    ],
+    "pass": true
+  },
+  "14_Konkan_Coir_Industries__MissingEndorsement_Alone_LC8848": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC"
+    ],
+    "accepted": [
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 17,
+        "verbatim_quote": "Endorsement: Missing"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC"
+    ],
+    "pass": true
+  },
+  "15_Brahmaputra_Textile_Exports__CrossDocInconsistency_Alone_LC8841": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC"
+    ],
+    "accepted": [
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "03_Packing_List.pdf",
+        "page_number": 1,
+        "line_number": 9,
+        "verbatim_quote": "Weight kg: 2600"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC"
+    ],
+    "pass": true
+  },
+  "16_Vindhya_Precision_Tools__LateShipment_Goods_LC8842": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "GOODS_MISMATCH",
+      "LATE_SHIPMENT"
+    ],
+    "accepted": [
+      {
+        "kind": "LATE_SHIPMENT",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-22"
+      },
+      {
+        "kind": "GOODS_MISMATCH",
+        "doc_name": "01_Commercial_Invoice.pdf",
+        "page_number": 1,
+        "line_number": 18,
+        "verbatim_quote": "Goods: Precision steel shafts Grade 42CrMo4"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "GOODS_MISMATCH",
+      "LATE_SHIPMENT"
+    ],
+    "pass": true
+  },
+  "17_Satpura_Agro_Textiles__LateShipment_MissingEndorsement_LC8846": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "LATE_SHIPMENT"
+    ],
+    "accepted": [
+      {
+        "kind": "LATE_SHIPMENT",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-22"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 17,
+        "verbatim_quote": "Endorsement: Missing"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "LATE_SHIPMENT"
+    ],
+    "pass": true
+  },
+  "18_Godavari_Garment_Exports__LateShipment_CrossDoc_LC8845": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "LATE_SHIPMENT"
+    ],
+    "accepted": [
+      {
+        "kind": "LATE_SHIPMENT",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-22"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "03_Packing_List.pdf",
+        "page_number": 1,
+        "line_number": 9,
+        "verbatim_quote": "Weight kg: 2600"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "LATE_SHIPMENT"
+    ],
+    "pass": true
+  },
+  "19_Chambal_Precision_Engineering__PresentationPeriod_Goods_LC8842": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "GOODS_MISMATCH",
+      "PRESENTATION_PERIOD"
+    ],
+    "accepted": [
+      {
+        "kind": "PRESENTATION_PERIOD",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-05"
+      },
+      {
+        "kind": "GOODS_MISMATCH",
+        "doc_name": "01_Commercial_Invoice.pdf",
+        "page_number": 1,
+        "line_number": 18,
+        "verbatim_quote": "Goods: Precision steel shafts Grade 42CrMo4"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "GOODS_MISMATCH",
+      "PRESENTATION_PERIOD"
+    ],
+    "pass": true
+  },
+  "20_Nilgiri_Apparel_Mills__PresentationPeriod_MissingEndorsement_LC8848": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "PRESENTATION_PERIOD"
+    ],
+    "accepted": [
+      {
+        "kind": "PRESENTATION_PERIOD",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-05"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 17,
+        "verbatim_quote": "Endorsement: Missing"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "PRESENTATION_PERIOD"
+    ],
+    "pass": true
+  },
+  "21_Mahanadi_Marine_Components__PresentationPeriod_CrossDoc_LC8841": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "PRESENTATION_PERIOD"
+    ],
+    "accepted": [
+      {
+        "kind": "PRESENTATION_PERIOD",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-05"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "03_Packing_List.pdf",
+        "page_number": 1,
+        "line_number": 9,
+        "verbatim_quote": "Weight kg: 2600"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "PRESENTATION_PERIOD"
+    ],
+    "pass": true
+  },
+  "22_Aravalli_Forge_Industries__Goods_CrossDoc_LC8842": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH"
+    ],
+    "accepted": [
+      {
+        "kind": "GOODS_MISMATCH",
+        "doc_name": "01_Commercial_Invoice.pdf",
+        "page_number": 1,
+        "line_number": 18,
+        "verbatim_quote": "Goods: Precision steel shafts Grade 42CrMo4"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "03_Packing_List.pdf",
+        "page_number": 1,
+        "line_number": 9,
+        "verbatim_quote": "Weight kg: 2600"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH"
+    ],
+    "pass": true
+  },
+  "23_Narmada_Engineering_Works__LateShipment_Goods_MissingEndorsement_LC8842": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH",
+      "LATE_SHIPMENT"
+    ],
+    "accepted": [
+      {
+        "kind": "LATE_SHIPMENT",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-22"
+      },
+      {
+        "kind": "GOODS_MISMATCH",
+        "doc_name": "01_Commercial_Invoice.pdf",
+        "page_number": 1,
+        "line_number": 18,
+        "verbatim_quote": "Goods: Precision steel shafts Grade 42CrMo4"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 17,
+        "verbatim_quote": "Endorsement: Missing"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH",
+      "LATE_SHIPMENT"
+    ],
+    "pass": true
+  },
+  "24_Vindhyachal_Agro_Exports__PresentationPeriod_Goods_CrossDoc_LC8846": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH",
+      "PRESENTATION_PERIOD"
+    ],
+    "accepted": [
+      {
+        "kind": "PRESENTATION_PERIOD",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-05"
+      },
+      {
+        "kind": "GOODS_MISMATCH",
+        "doc_name": "01_Commercial_Invoice.pdf",
+        "page_number": 1,
+        "line_number": 18,
+        "verbatim_quote": "Goods: Hand-embroidered silk furnishings"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "03_Packing_List.pdf",
+        "page_number": 1,
+        "line_number": 9,
+        "verbatim_quote": "Weight kg: 2600"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH",
+      "PRESENTATION_PERIOD"
+    ],
+    "pass": true
+  },
+  "25_Ganga_Valley_Exporters__All5TopCategories_Quad_LC8842": {
+    "lane": "CITED_PRECHECK",
+    "reason": null,
+    "blocked_file": null,
+    "accepted_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH",
+      "LATE_SHIPMENT"
+    ],
+    "accepted": [
+      {
+        "kind": "LATE_SHIPMENT",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 16,
+        "verbatim_quote": "On board date: 2026-11-22"
+      },
+      {
+        "kind": "GOODS_MISMATCH",
+        "doc_name": "01_Commercial_Invoice.pdf",
+        "page_number": 1,
+        "line_number": 18,
+        "verbatim_quote": "Goods: Precision steel shafts Grade 42CrMo4"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "02_Bill_of_Lading.pdf",
+        "page_number": 1,
+        "line_number": 17,
+        "verbatim_quote": "Endorsement: Missing"
+      },
+      {
+        "kind": "ENDORSEMENT_CROSSDOC",
+        "doc_name": "03_Packing_List.pdf",
+        "page_number": 1,
+        "line_number": 9,
+        "verbatim_quote": "Weight kg: 2600"
+      }
+    ],
+    "gaps": [],
+    "interceptions": [],
+    "sanctions_hit": false,
+    "doc_count": 7,
+    "scoped": true,
+    "expected_lane": "CITED_PRECHECK",
+    "expected_kinds": [
+      "ENDORSEMENT_CROSSDOC",
+      "GOODS_MISMATCH",
+      "LATE_SHIPMENT"
+    ],
+    "pass": true
+  }
+}

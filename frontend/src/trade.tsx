@@ -59,7 +59,9 @@ export function Queue() {
     [lane, setLane] = useState("ALL"),
     [query, setQuery] = useState(""),
     [upload, setUpload] = useState(false),
-    [sort, setSort] = useState("expiry");
+    [sort, setSort] = useState("expiry"),
+    [page, setPage] = useState(1);
+  const worklist = useRef<HTMLDivElement>(null);
   const refresh = useCallback(
     () =>
       api("/presentations")
@@ -85,10 +87,41 @@ export function Queue() {
         ? a.snapshot.expiry_date.localeCompare(b.snapshot.expiry_date)
         : b.created_at.localeCompare(a.created_at),
     );
+  const pageSize = 8;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * pageSize;
+  const visibleCases = filtered.slice(pageStart, pageStart + pageSize);
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, i) => i + 1,
+  ).filter(
+    (p) =>
+      totalPages <= 7 ||
+      p <= 2 ||
+      p >= totalPages - 1 ||
+      Math.abs(p - currentPage) <= 1,
+  );
+  useEffect(() => {
+    setPage((p) => Math.min(p, totalPages));
+  }, [totalPages]);
+  function selectLane(value: string) {
+    setLane(value);
+    setPage(1);
+  }
+  function openSummary(value: string) {
+    selectLane(value);
+    setQuery("");
+    worklist.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function changePage(value: number) {
+    setPage(value);
+    worklist.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   return (
     <>
-      <div className="page-heading">
-        <div>
+      <div className="page-heading queue-heading">
+        <div className="queue-heading-copy">
           <div className="eyebrow">
             TRADE OPERATIONS <span>/</span> INTRADAY TRIAGE
           </div>
@@ -101,58 +134,42 @@ export function Queue() {
             </span>
           </h1>
           <p>
-            Surface the evidence. Move clean digital bundles forward. Keep
-            people in control.
+            Review customer submissions with extracted documents, cited findings
+            and triage results ready for examination.
           </p>
         </div>
-        <button className="primary" onClick={() => setUpload(true)}>
-          <Plus size={17} />
-          Upload digital bundle
-        </button>
-      </div>
-      <div className="pilot-banner">
-        <span>
-          <Zap size={16} />
-          <strong>The 2 PM hold is waived.</strong> Digital portal bundles move
-          into triage throughout the day.
-        </span>
-        <Badge tone="blue">COO-authorized pilot</Badge>
+        <div className="kpi-grid queue-kpis">
+          <Kpi
+            title="Fast-Track Ready"
+            value={count("FAST_TRACK_READY")}
+            sub="Human review required"
+            tone="teal"
+            icon={<Zap size={22} />}
+            onClick={() => openSummary("FAST_TRACK_READY")}
+            active={lane === "FAST_TRACK_READY"}
+          />
+          <Kpi
+            title="Cited Pre-Check"
+            value={count("CITED_PRECHECK")}
+            sub="Review cited findings"
+            tone="amber"
+            icon={<Quote size={22} />}
+            onClick={() => openSummary("CITED_PRECHECK")}
+            active={lane === "CITED_PRECHECK"}
+          />
+          <Kpi
+            title="Sanctions Hold"
+            value={count("SANCTIONS_LOCKED")}
+            sub="Financial Crime review"
+            tone="rose"
+            icon={<ShieldAlert size={22} />}
+            onClick={() => openSummary("SANCTIONS_LOCKED")}
+            active={lane === "SANCTIONS_LOCKED"}
+          />
+        </div>
       </div>
       <ErrorBox error={error} />
-      <div className="kpi-grid">
-        <Kpi
-          title="Fast-Track Ready"
-          value={count("FAST_TRACK_READY")}
-          sub="0 Top-5 flags · human review required"
-          tone="teal"
-          icon={<Zap size={22} />}
-        />
-        <Kpi
-          title="Cited Pre-Check"
-          value={count("CITED_PRECHECK")}
-          sub="Source quotes ready for your review"
-          tone="amber"
-          icon={<Quote size={22} />}
-        />
-        <Kpi
-          title="Sanctions Hold"
-          value={count("SANCTIONS_LOCKED")}
-          sub="Locked for Financial Crime review"
-          tone="rose"
-          icon={<ShieldAlert size={22} />}
-        />
-        <Kpi
-          title="Target Turnaround"
-          value={
-            <>
-              1<span className="unit"> day</span>
-            </>
-          }
-          sub="Pilot goal · 4 working days baseline"
-          icon={<Clock3 size={22} />}
-        />
-      </div>
-      <div className="section-heading">
+      <div className="section-heading worklist-heading" ref={worklist}>
         <div>
           <h2>
             Your intraday worklist{" "}
@@ -160,14 +177,26 @@ export function Queue() {
           </h2>
           <p>Centre-scoped presentations · legacy auto-check muted</p>
         </div>
-        <div className="search">
-          <Search size={16} />
-          <input
-            placeholder="Search exporter or LC…"
-            aria-label="Search presentations"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+        <div className="worklist-actions">
+          <button
+            className="customer-simulator-button"
+            onClick={() => setUpload(true)}
+          >
+            <Plus size={13} />
+            Simulate customer submission
+          </button>
+          <div className="search">
+            <Search size={16} />
+            <input
+              placeholder="Search exporter or LC…"
+              aria-label="Search presentations"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+            />
+          </div>
         </div>
       </div>
       <div className="queue-toolbar">
@@ -178,11 +207,12 @@ export function Queue() {
             ["CITED_PRECHECK", "Cited review"],
             ["SANCTIONS_LOCKED", "Sanctions hold"],
             ["STANDARD_MANUAL_QUEUE", "Manual"],
+            ["SECURITY_BLOCKED", "Blocked"],
           ].map(([v, l]) => (
             <button
               key={v}
               className={lane === v ? "active" : ""}
-              onClick={() => setLane(v)}
+              onClick={() => selectLane(v)}
             >
               {l}
               <span>{v === "ALL" ? lcs.length : count(v)}</span>
@@ -192,7 +222,10 @@ export function Queue() {
         <select
           aria-label="Sort presentations"
           value={sort}
-          onChange={(e) => setSort(e.target.value)}
+          onChange={(e) => {
+            setSort(e.target.value);
+            setPage(1);
+          }}
         >
           <option value="expiry">Expiring first</option>
           <option value="newest">Newest first</option>
@@ -202,7 +235,7 @@ export function Queue() {
         <Loading />
       ) : (
         <div className="lc-list">
-          {filtered.map((lc, i) => (
+          {visibleCases.map((lc, i) => (
             <motion.article
               key={lc.id}
               className="lc-row"
@@ -232,6 +265,13 @@ export function Queue() {
                   <span className="small-dot" />
                 </Link>
                 <h3>{lc.exporter}</h3>
+                {lc.snapshot.synthetic_demo && (
+                  <Badge tone="blue">
+                    {lc.snapshot.synthetic_demo.preloaded_submission
+                      ? "Previously submitted · synthetic demo"
+                      : "Synthetic demo"}
+                  </Badge>
+                )}
                 <div className="lc-meta">
                   <span>
                     <Building2 size={13} />
@@ -242,6 +282,20 @@ export function Queue() {
                     Chennai → Singapore
                   </span>
                 </div>
+                <small className="muted">
+                  Received{" "}
+                  {new Intl.DateTimeFormat("en-IN", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: "Asia/Kolkata",
+                  }).format(
+                    new Date(
+                      lc.snapshot.synthetic_demo?.submitted_at ||
+                        lc.created_at.replace(" ", "T"),
+                    ),
+                  )}{" "}
+                  IST
+                </small>
               </div>
               <div className="lc-details">
                 <div className="lc-amount">
@@ -258,8 +312,22 @@ export function Queue() {
                 </div>
                 <Lane lane={lc.triage_lane} />
                 <small className="muted">
+                  {lc.triage_lane === "SECURITY_BLOCKED"
+                    ? "Extraction blocked at intake"
+                    : `${lc.document_count ?? 0} PDFs extracted · ${lc.trace?.some((s: any) => s.agent === "TriageRouter" && s.status === "DONE") ? "Pre-check complete" : "Pre-check pending or interrupted"}`}
+                </small>
+                <small className="muted">
                   {lc.flag_count ? `${lc.flag_count} cited findings · ` : ""}
                   Expiry {lc.snapshot.expiry_date} · {lc.snapshot.ai_mode}
+                </small>
+                <small className="muted">
+                  {lc.attested
+                    ? "Human review complete"
+                    : lc.triage_lane === "SANCTIONS_LOCKED"
+                      ? "Financial Crime review required"
+                      : lc.triage_lane === "SECURITY_BLOCKED"
+                        ? "Security review required"
+                        : "Awaiting analyst review"}
                 </small>
               </div>
               <Link
@@ -289,6 +357,56 @@ export function Queue() {
           )}
         </div>
       )}
+      {!loading && filtered.length > 0 && (
+        <nav className="queue-pagination" aria-label="Case pagination">
+          <p role="status" aria-live="polite">
+            Showing{" "}
+            <strong>
+              {pageStart + 1}–{Math.min(pageStart + pageSize, filtered.length)}
+            </strong>{" "}
+            of {filtered.length} cases
+          </p>
+          <div className="pagination-controls">
+            <button
+              type="button"
+              aria-label="Previous page"
+              disabled={currentPage === 1}
+              onClick={() => changePage(currentPage - 1)}
+            >
+              <ChevronLeft size={16} />
+              <span className="pagination-label">Previous</span>
+            </button>
+            <div className="pagination-pages">
+              {pageNumbers.map((number, index) => (
+                <span className="pagination-item" key={number}>
+                  {index > 0 && number - pageNumbers[index - 1] > 1 && (
+                    <span className="pagination-ellipsis" aria-hidden="true">
+                      …
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={`Page ${number}`}
+                    aria-current={number === currentPage ? "page" : undefined}
+                    onClick={() => changePage(number)}
+                  >
+                    {number}
+                  </button>
+                </span>
+              ))}
+            </div>
+            <button
+              type="button"
+              aria-label="Next page"
+              disabled={currentPage === totalPages}
+              onClick={() => changePage(currentPage + 1)}
+            >
+              <span className="pagination-label">Next</span>
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </nav>
+      )}
       <div className="queue-footnote">
         <ShieldAlert size={15} />
         Fast-Track is a queue priority. All presentations require qualified
@@ -308,7 +426,42 @@ export function Queue() {
   );
 }
 
+type DemoBundle = {
+  id: string;
+  number: string;
+  organization: string;
+  scenario: string;
+  source_lc_id: string;
+  files: string[];
+  file_count: number;
+};
+
 function UploadModal({ lcs, onClose }: { lcs: any[]; onClose: () => void }) {
+  const [mode, setMode] = useState<"upload" | "demo">("upload"),
+    [catalog, setCatalog] = useState<{
+      as_of_date: string;
+      bundles: DemoBundle[];
+    } | null>(null),
+    [bundleId, setBundleId] = useState(""),
+    [demoError, setDemoError] = useState("");
+  const selectedBundle = catalog?.bundles.find((b) => b.id === bundleId);
+  useEffect(() => {
+    if (mode !== "demo") return;
+    let cancelled = false;
+    setDemoError("");
+    api("/demo-bundles")
+      .then((data) => {
+        if (cancelled) return;
+        setCatalog(data);
+        setBundleId((id) => id || data.bundles[0]?.id || "");
+      })
+      .catch((e) => {
+        if (!cancelled) setDemoError(e.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mode]);
   const [files, setFiles] = useState<File[]>([]),
     [source, setSource] = useState(
       lcs.find((l) => l.id === "LC-2026-8841")?.id || lcs[0]?.id || "",
@@ -332,13 +485,17 @@ function UploadModal({ lcs, onClose }: { lcs: any[]; onClose: () => void }) {
     form.append("source_lc_id", source);
     form.append("force_fallback", String(force));
     try {
-      await stream("/presentations/upload", form, (e) => {
-        if (e.event === "complete") {
-          setResult(e);
-          window.dispatchEvent(new Event("coastal-event"));
-        } else if (e.event === "error") setError(e.message);
-        else setSteps((s) => [...s, e]);
-      });
+      await stream(
+        mode === "demo" ? "/demo-bundles/import" : "/presentations/upload",
+        mode === "demo" ? { bundle_id: bundleId } : form,
+        (e) => {
+          if (e.event === "complete") {
+            setResult(e);
+            window.dispatchEvent(new Event("coastal-event"));
+          } else if (e.event === "error") setError(e.message);
+          else setSteps((s) => [...s, e]);
+        },
+      );
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -351,12 +508,12 @@ function UploadModal({ lcs, onClose }: { lcs: any[]; onClose: () => void }) {
         className="modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Upload digital LC bundle"
+        aria-label="Customer submission simulator"
       >
         <div className="card-head">
           <div>
-            <span className="eyebrow">DIGITAL PORTAL INTAKE</span>
-            <h2>Bring the evidence together.</h2>
+            <span className="eyebrow">CUSTOMER PORTAL SIMULATOR</span>
+            <h2>Simulate a customer submission.</h2>
           </div>
           <button
             className="icon-button"
@@ -368,75 +525,154 @@ function UploadModal({ lcs, onClose }: { lcs: any[]; onClose: () => void }) {
           </button>
         </div>
         <p>
+          Customers submit documents through the trade portal. This demo control
+          simulates a new submission to the analyst queue.
+        </p>
+        <p>
           Text-layer PDFs only · 20 MB combined cap · up to 7 standard documents
           for the pilot lane.
         </p>
-        <label>
-          LC terms from the read-only Trade Platform
-          <select
-            value={source}
-            onChange={(e) => setSource(e.target.value)}
-            disabled={busy}
+        <div className="tabs" aria-label="Bundle source">
+          <button
+            className={mode === "upload" ? "active" : ""}
+            disabled={busy || !!result}
+            onClick={() => {
+              setMode("upload");
+              setError("");
+            }}
           >
-            {lcs.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.id} · {l.exporter}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div
-          className="drop-zone"
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") input.current?.click();
-          }}
-          onClick={() => !busy && input.current?.click()}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            if (!busy) select(e.dataTransfer.files);
-          }}
-        >
-          <Upload size={30} />
-          <strong>Drop your PDF bundle here</strong>
-          <span>or click to browse multiple documents</span>
-          <input
-            ref={input}
-            type="file"
-            accept=".pdf,.tif,.tiff"
-            multiple
-            hidden
-            onChange={(e) => select(e.target.files)}
-          />
+            Upload PDFs
+          </button>
+          <button
+            className={mode === "demo" ? "active" : ""}
+            disabled={busy || !!result}
+            onClick={() => {
+              setMode("demo");
+              setError("");
+            }}
+          >
+            Synthetic demo library
+          </button>
         </div>
-        <div className="file-list">
-          {files.map((f, i) => (
-            <div key={i}>
-              <FileText size={16} />
-              {f.name}
-              <small>{(f.size / 1024).toFixed(0)} KB</small>
-              <button
-                className="icon-button"
-                aria-label={"Remove " + f.name}
-                disabled={busy}
-                onClick={() => setFiles((fs) => fs.filter((_, j) => j !== i))}
+        {mode === "demo" ? (
+          <>
+            <ErrorBox error={demoError} />
+            {!catalog && !demoError && <Loading />}
+            {catalog && (
+              <>
+                <label>
+                  Synthetic organization and scenario
+                  <select
+                    aria-label="Synthetic demo bundle"
+                    value={bundleId}
+                    disabled={busy || !!result}
+                    onChange={(e) => setBundleId(e.target.value)}
+                  >
+                    {catalog.bundles.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.number}. {b.organization} — {b.scenario}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {!catalog.bundles.length && (
+                  <Notice>
+                    No synthetic bundles are available in your centre.
+                  </Notice>
+                )}
+                {selectedBundle && (
+                  <>
+                    <Notice>
+                      Synthetic demo · {selectedBundle.file_count} PDFs ·
+                      presentation date {catalog.as_of_date}. Local diagnostic
+                      pre-check; no external AI calls. LC terms use{" "}
+                      {selectedBundle.source_lc_id}.
+                    </Notice>
+                    <div className="file-list">
+                      {selectedBundle.files.map((name) => (
+                        <div key={name}>
+                          <FileText size={16} />
+                          {name}
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <label>
+              LC terms from the read-only Trade Platform
+              <select
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+                disabled={busy || !!result}
               >
-                <X size={14} />
-              </button>
+                {lcs.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.id} · {l.exporter}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div
+              className="drop-zone"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") input.current?.click();
+              }}
+              onClick={() => !busy && input.current?.click()}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (!busy) select(e.dataTransfer.files);
+              }}
+            >
+              <Upload size={30} />
+              <strong>Drop your PDF bundle here</strong>
+              <span>or click to browse multiple documents</span>
+              <input
+                ref={input}
+                type="file"
+                accept=".pdf,.tif,.tiff"
+                multiple
+                hidden
+                onChange={(e) => select(e.target.files)}
+              />
             </div>
-          ))}
-        </div>
-        <label className="checkbox-row">
-          <input
-            type="checkbox"
-            checked={force}
-            onChange={(e) => setForce(e.target.checked)}
-            disabled={busy}
-          />
-          Simulate Gemini outage (force Groq fallback)
-        </label>
+            <div className="file-list">
+              {files.map((f, i) => (
+                <div key={i}>
+                  <FileText size={16} />
+                  {f.name}
+                  <small>{(f.size / 1024).toFixed(0)} KB</small>
+                  <button
+                    className="icon-button"
+                    aria-label={"Remove " + f.name}
+                    disabled={busy}
+                    onClick={() =>
+                      setFiles((fs) => fs.filter((_, j) => j !== i))
+                    }
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={force}
+                onChange={(e) => setForce(e.target.checked)}
+                disabled={busy}
+              />
+              Simulate Gemini outage (force Groq fallback)
+            </label>
+          </>
+        )}
         <ErrorBox error={error} />
         {steps.length > 0 && <Trace steps={steps} />}{" "}
         {result ? (
@@ -456,7 +692,12 @@ function UploadModal({ lcs, onClose }: { lcs: any[]; onClose: () => void }) {
         ) : (
           <button
             className="primary"
-            disabled={busy || !files.length || !source}
+            disabled={
+              busy ||
+              (mode === "demo"
+                ? !selectedBundle || !!demoError
+                : !files.length || !source)
+            }
             onClick={submit}
           >
             {busy ? (
@@ -707,7 +948,8 @@ export function Workbench({ user }: { user: User }) {
           <p>
             {lc.exporter} <span className="separator">|</span> {lc.currency}{" "}
             {Number(lc.amount).toLocaleString()}{" "}
-            <span className="separator">|</span>7-document examination
+            <span className="separator">|</span>
+            {lc.documents.length}-document examination
           </p>
         </div>
         <Badge tone="blue">
@@ -716,6 +958,15 @@ export function Workbench({ user }: { user: User }) {
         </Badge>
       </div>
       <ErrorBox error={error} />
+      {lc.snapshot.synthetic_demo && (
+        <Notice>
+          {lc.snapshot.synthetic_demo.preloaded_submission &&
+            "Previously submitted customer case · "}
+          Synthetic demo replay · presentation date{" "}
+          {lc.snapshot.synthetic_demo.as_of_date}. Local diagnostic pre-check;
+          human examination remains required.
+        </Notice>
+      )}
       <div className="workbench-layout">
         <div className="evidence-column">
           <Card className="comparator">

@@ -10,10 +10,15 @@ import {
   AlertCircle,
   Activity,
   Bot,
+  GripVertical,
+  PanelRight,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { stream } from "./api";
+import { Link } from "react-router-dom";
+import { api, stream } from "./api";
 import { stopVoice } from "./useAssistantVoice";
+import { useMovablePanel } from "./useMovablePanel";
+import { CopilotCompanion } from "./CopilotCompanion";
 
 export function Card({
   children,
@@ -102,27 +107,49 @@ export function Kpi({
   sub,
   tone = "accent",
   icon,
+  onClick,
+  active,
+  actionLabel,
 }: {
   title: string;
   value: ReactNode;
   sub: string;
   tone?: string;
   icon: ReactNode;
+  onClick?: () => void;
+  active?: boolean;
+  actionLabel?: string;
 }) {
   return (
-    <Card className={"kpi " + tone}>
+    <Card
+      className={
+        "kpi " +
+        tone +
+        (onClick ? " interactive" : "") +
+        (active ? " selected" : "")
+      }
+    >
       <div className="kpi-top">
         <span className="icon-box">{icon}</span>
         <span className="kpi-context">PILOT CENTRE 1</span>
       </div>
       <div className="kpi-value">
-        {value}
+        <span>{value}</span>
         <svg viewBox="0 0 100 38" aria-hidden="true">
           <path d="M1 33 L17 28 L31 30 L47 20 L62 23 L77 11 L99 3" />
         </svg>
       </div>
       <h3>{title}</h3>
       <p>{sub}</p>
+      {onClick && (
+        <button
+          type="button"
+          className="kpi-hit-area"
+          onClick={onClick}
+          aria-label={actionLabel || `View ${title} cases`}
+          aria-pressed={active}
+        />
+      )}
     </Card>
   );
 }
@@ -150,12 +177,48 @@ export function Copilot({
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [trace, setTrace] = useState("");
+  const isQueue = context === "queue";
+  const movable = useMovablePanel(isQueue && open);
+  const [caseContext, setCaseContext] = useState<any>(null);
+  const [selectedCase, setSelectedCase] = useState("");
+  const composer = useRef<HTMLInputElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!isQueue || !open) return;
+    let active = true;
+    api("/assistant/context?current_page=%2Fqueue")
+      .then((data) => {
+        if (active) setCaseContext(data);
+      })
+      .catch((e) => {
+        if (active) setError(e.message);
+      });
+    composer.current?.focus();
+    return () => {
+      active = false;
+    };
+  }, [isQueue, open]);
+  useEffect(() => {
+    if (!isQueue) return;
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen((value) => !value);
+      }
+      if (e.key === "Escape" && open) {
+        setOpen(false);
+        requestAnimationFrame(() => launcher.current?.focus());
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [isQueue, open]);
   const bottom = useRef<HTMLDivElement>(null);
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages]);
   async function send(value = message) {
-    if (!value.trim() || busy) return;
+    if (!value.trim() || busy || (isQueue && !caseContext)) return;
     setMessage("");
     setBusy(true);
     setError("");
@@ -169,9 +232,18 @@ export function Copilot({
         "/chat",
         {
           message: value,
-          lc_id: lcId,
+          lc_id: isQueue ? selectedCase || null : lcId,
           lens,
-          context,
+          context: isQueue ? "portal_assistant" : context,
+          ...(isQueue
+            ? {
+                current_page: "/queue",
+                history: messages
+                  .filter((m) => m.text)
+                  .slice(-4)
+                  .map((m) => `${m.role}: ${m.text.slice(0, 1400)}`),
+              }
+            : {}),
           force_fallback: forceFallback,
         },
         (e) => {
@@ -196,9 +268,21 @@ export function Copilot({
   }
   if (!open)
     return (
-      <button className="copilot-dock" onClick={() => setOpen(true)}>
+      <button
+        ref={launcher}
+        className={"copilot-dock" + (isQueue ? " queue-copilot-launcher" : "")}
+        onClick={() => setOpen(true)}
+        aria-label={isQueue ? "Open Queue Copilot" : undefined}
+        title={
+          isQueue
+            ? "Open Queue Copilot · Shortcut: Ctrl + K (⌘ + K on Mac)"
+            : undefined
+        }
+        aria-keyshortcuts={isQueue ? "Control+k Meta+k" : undefined}
+        aria-expanded={false}
+      >
         <span className="icon-box">
-          <Sparkles size={21} />
+          {isQueue ? <CopilotCompanion size={38} /> : <Sparkles size={21} />}
         </span>
         <span>
           Ask your {context === "queue" ? "Queue" : context.toUpperCase()}{" "}
@@ -208,18 +292,68 @@ export function Copilot({
             · grounded guidance, human decisions
           </span>
         </span>
-        <span className="key">⌘ K</span>
       </button>
     );
   return (
-    <section className={embedded ? "copilot embedded" : "copilot floating"}>
+    <section
+      ref={isQueue ? movable.panel : undefined}
+      style={
+        isQueue && movable.position
+          ? {
+              left: movable.position.x,
+              top: movable.position.y,
+              right: "auto",
+              bottom: "auto",
+              width: movable.position.width,
+              height: movable.position.height,
+              borderRadius: 18,
+            }
+          : undefined
+      }
+      className={
+        (embedded ? "copilot embedded" : "copilot floating") +
+        (isQueue ? " queue-copilot-panel" : "")
+      }
+      role={isQueue ? "dialog" : undefined}
+      aria-label={isQueue ? "Queue Copilot" : undefined}
+    >
       <div className="card-head">
         <h3>
-          <Sparkles size={18} />
-          {context === "workbench"
-            ? "LC Copilot"
-            : context.toUpperCase() + " Copilot"}
+          {isQueue ? (
+            <button
+              type="button"
+              className="copilot-drag-handle"
+              aria-label="Move Queue Copilot"
+              title="Drag to move; arrow keys move the panel"
+              {...movable.handle}
+            >
+              <GripVertical size={18} />
+              <CopilotCompanion size={27} thinking={busy} />
+              Queue Copilot
+            </button>
+          ) : (
+            <>
+              <Sparkles size={18} />
+              {isQueue
+                ? "Queue Copilot"
+                : context === "workbench"
+                  ? "LC Copilot"
+                  : context.toUpperCase() + " Copilot"}
+            </>
+          )}
         </h3>
+        {isQueue && (
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Dock copilot to right"
+            title="Dock to right"
+            onClick={movable.reset}
+            disabled={!movable.position}
+          >
+            <PanelRight size={17} />
+          </button>
+        )}
         {!embedded && (
           <button
             className="icon-button"
@@ -230,39 +364,101 @@ export function Copilot({
           </button>
         )}
       </div>
-      <select
-        aria-label="Response lens"
-        value={lens}
-        onChange={(e) => setLens(e.target.value)}
-      >
-        {lensOptions.map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-      </select>
+      {isQueue && (
+        <>
+          <p className="queue-copilot-subtitle">
+            Your queue, with a clearer next step.
+          </p>
+          <label className="copilot-case-label">
+            Presentation context
+            <select
+              aria-label="Copilot presentation context"
+              value={selectedCase}
+              disabled={busy}
+              onChange={(e) => {
+                setSelectedCase(e.target.value);
+                setMessages([]);
+                setTrace("");
+                setError("");
+              }}
+            >
+              <option value="">General queue guidance</option>
+              {caseContext?.presentations.map((p: any) => (
+                <option key={p.id} value={p.id}>
+                  {p.id} · {p.exporter}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      )}
+      {!isQueue && (
+        <select
+          aria-label="Response lens"
+          value={lens}
+          onChange={(e) => setLens(e.target.value)}
+        >
+          {lensOptions.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </select>
+      )}
       <div className="chat-messages">
         {!messages.length && (
           <div className="chat-welcome">
             <div className="orb">
-              <Sparkles size={28} />
+              {isQueue ? (
+                <CopilotCompanion size={64} />
+              ) : (
+                <Sparkles size={28} />
+              )}
             </div>
-            <h3>Evidence at your fingertips.</h3>
-            <p>Ask about citations, UCP rules or the next review step.</p>
-            <button
-              className="suggestion"
-              onClick={() =>
-                send(
-                  lcId
-                    ? "Explain the evidence requiring my review."
-                    : "Explain the key controls and next steps for this screen.",
-                )
-              }
-            >
-              {lcId
-                ? "Walk me through this presentation"
-                : "Give me a quick briefing"}
-            </button>
+            <h3>
+              {isQueue
+                ? "What needs your attention?"
+                : "Evidence at your fingertips."}
+            </h3>
+            <p>
+              {isQueue
+                ? "Find your next step, understand a hold, or choose a case for workflow guidance."
+                : "Ask about citations, UCP rules or the next review step."}
+            </p>
+            {isQueue ? (
+              <div className="queue-copilot-prompts">
+                {[
+                  "How should I prioritize the queue?",
+                  "What requires Financial Crime review?",
+                  "What is my next review step?",
+                ].map((question) => (
+                  <button
+                    key={question}
+                    className="suggestion"
+                    disabled={!caseContext || busy}
+                    onClick={() => send(question)}
+                  >
+                    {question}
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <button
+                className="suggestion"
+                onClick={() =>
+                  send(
+                    lcId
+                      ? "Explain the evidence requiring my review."
+                      : "Explain the key controls and next steps for this screen.",
+                  )
+                }
+              >
+                {lcId
+                  ? "Walk me through this presentation"
+                  : "Give me a quick briefing"}
+              </button>
+            )}
           </div>
         )}
         {messages.map((m, i) => (
@@ -273,15 +469,22 @@ export function Copilot({
               <blockquote key={j}>
                 “{c.verbatim_quote}”
                 <cite>
-                  {c.doc_name} · p{c.page_number}
+                  {c.doc_name}
+                  {!isQueue && ` · p${c.page_number}`}
                 </cite>
               </blockquote>
             ))}
-            {m.gateway && (
-              <Badge tone="blue">
-                {m.gateway.mode} · {m.gateway.provider}
-              </Badge>
-            )}
+            {m.gateway && <ModelBadge gateway={m.gateway} />}
+            {isQueue &&
+              m.actions?.map((action: any) => (
+                <Link
+                  className="copilot-action"
+                  key={action.path}
+                  to={action.path}
+                >
+                  {action.label} ↗
+                </Link>
+              ))}
           </div>
         ))}
         <div ref={bottom} />
@@ -303,12 +506,16 @@ export function Copilot({
         }}
       >
         <input
+          ref={composer}
           aria-label="Copilot message"
           placeholder="Ask a source-grounded question…"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
-        <button aria-label="Send message" disabled={busy || !message.trim()}>
+        <button
+          aria-label="Send message"
+          disabled={busy || !message.trim() || (isQueue && !caseContext)}
+        >
           {busy ? (
             <LoaderCircle className="spin" size={18} />
           ) : (
@@ -317,8 +524,21 @@ export function Copilot({
         </button>
       </form>
       <small className="muted">
-        Assistive guidance · every response passes the critic
+        {isQueue
+          ? "Answers cite reviewed guidance. Final decisions stay with you."
+          : "Assistive guidance · every response passes the critic"}
       </small>
+      {isQueue && (
+        <button
+          type="button"
+          className="copilot-resize-handle"
+          aria-label="Resize Queue Copilot"
+          title="Drag to resize; arrow keys adjust width and height"
+          {...movable.resizeHandle}
+        >
+          <span aria-hidden="true">⤢</span>
+        </button>
+      )}
     </section>
   );
 }

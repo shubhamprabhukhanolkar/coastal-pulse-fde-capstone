@@ -29,9 +29,13 @@ class ExtractorCrossDocAgent:
             elif iv[0] != pv[0]: flags.append(make_flag(packing, key, 'ENDORSEMENT_CROSSDOC', f'Packing list and invoice {key.lower()} differ', 'UCP 600 Art. 14(d)', f'Invoice {key}: {iv[0]}', 'LOCAL_STRUCTURED_DIAGNOSTIC'))
         return flags, gaps
 
-    async def run(self, db, lc, docs, force_fallback=False):
+    async def run(self, db, lc, docs, force_fallback=False, diagnostic_only=False):
         registry = PromptRegistry()
         version = await registry.active(db)
+        if diagnostic_only:
+            flags, gaps = self.diagnostic(lc.snapshot, docs)
+            return flags, gaps, {'mode': 'DIAGNOSTIC', 'provider': 'LOCAL',
+                'reason': 'Synthetic demo replay; no remote request made'}, version.version
         context = '\n'.join(p['sandbox'] for d in docs for p in d.pages)
         result, meta = await LLMGatewayRouter().call(db, lc=lc, centre_id=lc.centre_id, action='cross_document_precheck',
             system=TIER1 + '\n' + version.content, prompt='Trusted LC Read API snapshot: ' + json.dumps(lc.snapshot) + '\n' + context,

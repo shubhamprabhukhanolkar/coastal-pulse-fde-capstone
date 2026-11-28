@@ -43,7 +43,7 @@ Roles: CHECKER
 Category: Document review
 Keywords: upload drag drop pdf bundle intake add documents
 Q: How do I upload an LC PDF bundle?
-A: In Triage Queue select Upload digital bundle. Choose the source LC whose trusted terms should be used, then drop or browse the PDF files. Select Run assistive pre-check and follow the live pipeline trace. Open the resulting presentation when processing completes. Each upload creates a separate presentation. The combined bundle cap is 20 MB; the pilot lane needs the seven standard text-layer documents in one currency.
+A: Triage Queue already contains synthetic customer submissions with extraction, findings and triage results ready for analyst review. Open a case with Open workbench. Customers submit documents through the trade portal; Simulate customer submission is a demo control for creating a new incoming case. In that simulator choose the source LC whose trusted terms should be used, then drop or browse the PDF files, or choose a scenario in Synthetic demo library. Select Run assistive pre-check and follow the live pipeline trace. Open the resulting presentation when processing completes. Each simulated submission creates a separate presentation. The combined bundle cap is 20 MB; the pilot lane needs the seven standard text-layer documents in one currency.
 Next: /queue | Upload from Triage Queue
 
 ## evidence | Inspect a cited source

@@ -30,6 +30,7 @@ COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev
 
 COPY backend/ ./
+COPY synthetic_lc_bundles/ /app/synthetic_lc_bundles/
 COPY --from=frontend-builder /build/frontend/dist /app/static
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh && mkdir -p /app/data/local_storage /var/lib/postgresql/16/coastal && chown -R postgres:postgres /var/lib/postgresql/16/coastal

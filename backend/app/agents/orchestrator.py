@@ -9,7 +9,7 @@ from .sanctions import SanctionsPreScreenService
 from .critic import CritiqueAgent
 
 class OrchestratorSupervisor:
-    async def run(self, db, lc, emit=None, force_fallback=False):
+    async def run(self, db, lc, emit=None, force_fallback=False, diagnostic_only=False):
         trace = []
         async def step(agent, message, status='DONE'):
             item = {'agent': agent, 'message': message, 'status': status}
@@ -24,7 +24,7 @@ class OrchestratorSupervisor:
         flags, gaps = deterministic
         await step('SanctionsPreScreenService', 'Potential hit: Fast-Track locked; Financial Crime review required' if screening['potential_hit'] else 'Local sanctions pre-screen returned no potential hit')
         await step('DeterministicUCP600Engine', f'Date, period, expiry, amount and currency rules: {len(flags)} cited flags')
-        extracted, semantic_gaps, meta, prompt_version = await ExtractorCrossDocAgent().run(db, lc, docs, force_fallback)
+        extracted, semantic_gaps, meta, prompt_version = await ExtractorCrossDocAgent().run(db, lc, docs, force_fallback, diagnostic_only=diagnostic_only)
         gaps += semantic_gaps
         await step('ExtractorCrossDocAgent', f"{meta['mode']} · {meta.get('model', meta['provider'])} · {len(extracted)} candidate flags")
         snapshot = dict(lc.snapshot)

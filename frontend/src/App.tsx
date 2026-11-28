@@ -291,12 +291,6 @@ function Shell() {
           })}
         </nav>
         <div className="sidebar-bottom">
-          <div className="gateway">
-            <span className="status-dot" />
-            <strong>Local India gateway</strong>
-            <small>Residency simulation · text only</small>
-            <Badge>2023 legacy rules: muted</Badge>
-          </div>
           <button className="logout" onClick={logout}>
             <LogOut size={16} />
             Switch persona
@@ -307,7 +301,6 @@ function Shell() {
         <header className="topbar">
           <div className="centre-chip">
             <span className="status-dot blue" />
-            <strong>Pilot Centre 1</strong>
             <span className="centre-detail">Chennai · Digital portal</span>
             <ChevronDown size={14} />
           </div>

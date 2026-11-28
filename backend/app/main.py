@@ -14,7 +14,7 @@ from fastapi.responses import StreamingResponse, FileResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import Annotated
-from sqlalchemy import select, text, update
+from sqlalchemy import select, text, update, func
 from .config import settings
 from .db import Session, session, engine
 from .models import *
@@ -23,9 +23,10 @@ from .services.audit import serialize, archive, mirror, sign, canonical
 from .services.prompt_registry import PromptRegistry, TIER1
 from .services.cost_ledger import roi
 from .services.llm_router import LLMGatewayRouter, ChatResult
-from .agents.intake import IntakeSandboxGate, IntakeRejected, identify_doc, MAX_BYTES, scan_text
+from .agents.intake import IntakeSandboxGate, IntakeRejected, MAX_BYTES, scan_text
 from .agents.critic import CritiqueAgent
-from .agents.orchestrator import OrchestratorSupervisor
+from .services import demo_bundles
+from .services.presentation_intake import process_documents
 
 TASKS = set()
 
@@ -77,7 +78,10 @@ async def centre_rows(db, model, user):
 async def presentations(user=Depends(current_user), db=Depends(session)):
     lcs = await centre_rows(db, Presentation, user)
     flags = await centre_rows(db, Finding, user)
-    return [{**serialize(lc), 'flag_count':sum(f.lc_id==lc.id for f in flags), 'pending_flags':sum(f.lc_id==lc.id and f.status=='PENDING' for f in flags)} for lc in sorted(lcs, key=lambda p:p.created_at, reverse=True)]
+    document_counts = dict((await db.execute(select(Document.lc_id, func.count(Document.id)).where(
+        Document.lc_id.in_([lc.id for lc in lcs])).group_by(Document.lc_id))).all())
+    return [{**serialize(lc), 'document_count': document_counts.get(lc.id, 0),
+        'flag_count':sum(f.lc_id==lc.id for f in flags), 'pending_flags':sum(f.lc_id==lc.id and f.status=='PENDING' for f in flags)} for lc in sorted(lcs, key=lambda p:p.created_at, reverse=True)]
 
 @app.get('/api/v1/presentations/{lc_id}')
 async def presentation(lc_id: str, user=Depends(current_user), db=Depends(session)):
@@ -115,10 +119,37 @@ async def upload(files: list[UploadFile]=File(...), source_lc_id: str=Form(...),
         safe = re.sub(r'[^A-Za-z0-9_. -]', '_', (f.filename or 'document.pdf').replace('\\','/').split('/')[-1])[:100]
         staged.append((safe, content))
     snapshot = dict(source.snapshot)
+    snapshot.pop('synthetic_demo', None)
     snapshot['read_api_source_lc_id'] = source.id
     snapshot['presentation_date'] = datetime.now(__import__('zoneinfo').ZoneInfo('Asia/Kolkata')).date().isoformat()
+    return await start_intake(db, user, source, snapshot, staged, force_fallback)
+
+
+@app.get('/api/v1/demo-bundles')
+async def list_demo_bundles(user=Depends(current_user), db=Depends(session)):
+    require_role(user, 'CHECKER')
+    data = await asyncio.to_thread(demo_bundles.catalog)
+    sources = set((await db.scalars(select(Presentation.id).where(Presentation.centre_id == user.centre_id))).all())
+    return {**data, 'bundles': [b for b in data['bundles'] if b['source_lc_id'] in sources]}
+
+
+class DemoBundleRequest(BaseModel):
+    bundle_id: str = Field(min_length=1, max_length=200)
+
+
+@app.post('/api/v1/demo-bundles/import')
+async def import_demo_bundle(body: DemoBundleRequest, user=Depends(current_user), db=Depends(session)):
+    require_role(user, 'CHECKER')
+    bundle, as_of, staged = await asyncio.to_thread(demo_bundles.load_bundle, body.bundle_id)
+    source = await get_lc(db, bundle['source_lc_id'], user)
+    snapshot = demo_bundles.build_snapshot(bundle, as_of, source)
+    return await start_intake(db, user, source, snapshot, staged, diagnostic_only=True)
+
+
+async def start_intake(db, user, source, snapshot, staged, force_fallback=False, diagnostic_only=False):
+    """Shared PDF gate, orchestration, stream and audit path for upload and demo intake."""
     lc_id = 'LC-2026-' + uuid4().hex[:8].upper()
-    lc = Presentation(id=lc_id, exporter=source.exporter, centre_id=user.centre_id, amount=source.amount, currency=source.currency, snapshot=snapshot)
+    lc = Presentation(id=lc_id, exporter=snapshot['exporter'], centre_id=user.centre_id, amount=source.amount, currency=source.currency, snapshot=snapshot)
     db.add(lc)
     await db.commit()
     queue = asyncio.Queue()
@@ -127,32 +158,10 @@ async def upload(files: list[UploadFile]=File(...), source_lc_id: str=Form(...),
             lc = await work.get(Presentation, lc_id)
             record = None
             try:
-                folder = settings().storage/'pdfs'/lc_id
-                folder.mkdir(parents=True, exist_ok=True)
-                names = set()
-                for index, (name, data) in enumerate(staged):
-                    if name in names: name = f'{index+1}_{name}'
-                    names.add(name)
-                    extracted = await asyncio.to_thread(IntakeSandboxGate().extract, data, name)
-                    kind = identify_doc(extracted['pages'])
-                    path = folder / name
-                    path.write_bytes(data)
-                    work.add(Document(lc_id=lc_id, name=name, doc_type=kind, path=str(path), **extracted))
-                    await queue.put({'agent':'IntakeSandboxGate','message':f'Indexed {name}', 'status':'DONE'})
-                await work.flush()
-                record = await OrchestratorSupervisor().run(work, lc, queue.put, force_fallback)
+                record, reason = await process_documents(work, lc, staged, queue.put, force_fallback, diagnostic_only)
                 await work.commit()
                 mirror(record)
-                await queue.put({'event':'complete','lc_id':lc_id,'lane':lc.triage_lane})
-            except IntakeRejected as exc:
-                lc.triage_lane = exc.lane
-                lc.trace = [{'agent':'IntakeSandboxGate','message':exc.reason,'status':'BLOCKED'}]
-                work.add(Interception(lc_id=lc_id, reason=exc.reason, raw={'type':'INTAKE_BLOCK','no_model_call':True}))
-                await work.flush()
-                record = await archive(work, lc, 'INTAKE_REJECTED', {'reason':exc.reason})
-                await work.commit()
-                mirror(record)
-                await queue.put({'event':'complete','lc_id':lc_id,'lane':lc.triage_lane,'reason':exc.reason})
+                await queue.put({'event':'complete','lc_id':lc_id,'lane':lc.triage_lane, **({'reason': reason} if reason else {})})
             except Exception as exc:
                 await work.rollback()
                 lc = await work.get(Presentation, lc_id)

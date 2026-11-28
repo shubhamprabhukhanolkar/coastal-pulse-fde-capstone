@@ -1,6 +1,6 @@
 import asyncio
 import hashlib
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from decimal import Decimal
 from sqlalchemy import select
@@ -60,6 +60,32 @@ async def refresh_manifests(db):
             payload = {'user_id': user.id, 'centre_id': user.centre_id, 'manifest_date': today}
             db.add(Entitlement(**payload, signature=sign(payload)))
 
+
+async def seed_customer_submissions(db):
+    """Preload synthetic submissions with completed pre-checks, preserving human review."""
+    from .services import demo_bundles
+    from .services.presentation_intake import process_documents
+    archives = []
+    catalog = demo_bundles.catalog()
+    for item in catalog['bundles']:
+        lc_id = f"LC-DEMO-{catalog['as_of_date'].replace('-', '')}-{item['number']}"
+        if await db.get(Presentation, lc_id):
+            continue
+        source = await db.get(Presentation, item['source_lc_id'])
+        if source is None:
+            continue
+        bundle, as_of, staged = await asyncio.to_thread(demo_bundles.load_bundle, item['id'])
+        submitted_at = datetime.fromisoformat(as_of).replace(hour=8, tzinfo=ZoneInfo('Asia/Kolkata')) + timedelta(minutes=5 * int(item['number']))
+        snapshot = demo_bundles.build_snapshot(bundle, as_of, source)
+        snapshot['synthetic_demo'].update({'preloaded_submission': True, 'submitted_at': submitted_at.isoformat()})
+        lc = Presentation(id=lc_id, exporter=bundle['organization'], centre_id=source.centre_id,
+            amount=source.amount, currency=source.currency, snapshot=snapshot, created_at=submitted_at)
+        db.add(lc)
+        await db.flush()
+        record, _ = await process_documents(db, lc, staged, diagnostic_only=True)
+        archives.append(record)
+    return archives
+
 async def seed():
     from .agents.orchestrator import OrchestratorSupervisor
     async with Session() as db:
@@ -104,6 +130,7 @@ async def seed():
                 _, reason = CritiqueAgent().inspect(raw, docs)
                 db.add(Interception(lc_id=lc_id, reason=reason, raw=raw))
             archives.append(await OrchestratorSupervisor().run(db, lc))
+        archives.extend(await seed_customer_submissions(db))
         await db.commit()
         for record in archives: mirror(record)
     print('Local seed complete: synthetic text PDFs, personas, model prices, manifests and append-only audit.')
