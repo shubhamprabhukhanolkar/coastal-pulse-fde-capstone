@@ -1064,3 +1064,123 @@
     padding: 7px 8px;
   }
 }
+/* Let the welcome screen fit its content rather than stretching an empty chat log. */
+.portal-conversation:has(.portal-welcome) {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+.portal-thread:has(.portal-welcome) {
+  flex: 0 0 auto;
+  padding: 24px 24px 10px;
+}
+.portal-welcome {
+  padding: 8px 12px 12px;
+}
+.portal-avatar.hero {
+  width: 72px;
+  height: 72px;
+  border-radius: 23px;
+  margin: 0 auto 17px;
+}
+.portal-avatar.hero svg {
+  width: 48px;
+  height: 48px;
+}
+.robot-halo {
+  inset: -8px;
+  border-radius: 31px;
+}
+.portal-welcome h2 {
+  font-size: 24px;
+  line-height: 1.35;
+  margin: 0 0 6px;
+}
+.portal-welcome > p {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.portal-start-cards {
+  margin: 17px auto 0;
+  gap: 9px;
+}
+.portal-start-cards button {
+  padding: 9px 13px;
+  gap: 8px;
+}
+.portal-start-cards strong {
+  font-size: 13px;
+}
+.portal-start-cards svg {
+  width: 16px;
+  height: 16px;
+}
+.portal-faq-grid {
+  gap: 9px;
+}
+.portal-faq-grid > button {
+  font-size: 13px;
+  min-height: 54px;
+  padding: 10px 13px;
+  line-height: 1.55;
+}
+.portal-faq-grid > button > svg {
+  width: 15px;
+  height: 15px;
+}
+.portal-topic-select,
+.portal-topic-select select,
+.portal-suggestion-switch {
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .portal-thread:has(.portal-welcome) {
+    padding: 19px 12px 8px;
+  }
+  .portal-welcome {
+    padding: 6px 0 8px;
+  }
+  .portal-avatar.hero {
+    width: 58px;
+    height: 58px;
+    border-radius: 19px;
+    margin-bottom: 14px;
+  }
+  .portal-avatar.hero svg {
+    width: 39px;
+    height: 39px;
+  }
+  .robot-halo {
+    inset: -6px;
+    border-radius: 25px;
+  }
+  .portal-welcome h2 {
+    font-size: 21px;
+  }
+  .portal-welcome > p {
+    font-size: 14px;
+  }
+  .portal-start-cards {
+    margin-top: 14px;
+    gap: 7px;
+  }
+  .portal-start-cards button {
+    padding: 8px 10px;
+  }
+  .portal-start-cards strong {
+    font-size: 12px;
+  }
+  .portal-faq-grid {
+    gap: 6px;
+  }
+  .portal-faq-grid > button {
+    font-size: 12px;
+    min-height: 54px;
+    padding: 8px;
+  }
+  .portal-topic-select,
+  .portal-topic-select select,
+  .portal-suggestion-switch {
+    font-size: 10px;
+  }
+}

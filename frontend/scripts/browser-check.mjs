@@ -265,6 +265,21 @@ try {
       );
     }),
   );
+  check(
+    "Welcome and suggestions stay close without a stretched empty log",
+    await page.evaluate(() => {
+      const start = document
+        .querySelector(".portal-start-cards")
+        .getBoundingClientRect();
+      const tools = document
+        .querySelector(".portal-suggestion-tools")
+        .getBoundingClientRect();
+      const robot = document
+        .querySelector(".portal-avatar.hero")
+        .getBoundingClientRect();
+      return tools.top - start.bottom < 60 && robot.width >= 70;
+    }),
+  );
   await page.screenshot({
     path: path.join(out, "portal-assistant-dark.png"),
     fullPage: true,
