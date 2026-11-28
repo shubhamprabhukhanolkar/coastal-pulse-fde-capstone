@@ -1,3 +1,36 @@
+.portal-voice-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  font-size: 11px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+}
+.portal-voice-button:hover,
+.portal-voice-button[aria-pressed="true"],
+.portal-mic-button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--glow);
+}
+.portal-voice-hint,
+.portal-voice-notice {
+  margin: 6px 3px 0;
+  font-size: 10px;
+  color: var(--muted);
+}
+.portal-voice-notice {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.portal-input textarea {
+  min-width: 0;
+}
+.portal-answer-status {
+  flex-wrap: wrap;
+}
 .portal-assistant-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;

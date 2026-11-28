@@ -9,6 +9,13 @@ Q: Where should I start in Coastal Pulse?
 A: Use the sidebar to open your workspace. Trade Operations starts in Triage Queue. CFO, CISO and CRO use their corresponding executive dashboard. AI Portal Assistant explains the portal and business process; it does not make legal decisions or execute banking actions.
 Next: /queue | Open Triage Queue
 
+## assistant_voice | Read answers aloud and dictate questions
+Roles: ALL
+Category: Getting started
+Keywords: voice speech microphone audio dictation transcribe read aloud listen accessibility
+Q: Can I listen to an answer or dictate a question?
+A: In AI Portal Assistant, select Read aloud beside a completed answer; select Stop to end playback. The microphone beside Send starts browser voice dictation and requests microphone permission. Stop dictation to edit the draft, then select Send yourself; dictation never sends automatically. Existing draft text is preserved before the transcript. Browser recognition support varies and may require internet or send audio to the browser vendor. If unavailable or denied, type normally. Read aloud uses browser speech synthesis, preferring a local voice when available. Neither feature adds a paid AI speech API. Starting dictation stops playback; returning Home, leaving the assistant or hiding the tab stops voice activity. Audio brief remains a separate overview in the chat header; the global sound toggle controls interface effects.
+
 ## identity | Switch accounts and roles
 Roles: ALL
 Category: Getting started

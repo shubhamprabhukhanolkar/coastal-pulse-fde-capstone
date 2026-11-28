@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { stream } from "./api";
+import { stopVoice } from "./useAssistantVoice";
 
 export function Card({
   children,
@@ -327,6 +328,14 @@ export function AudioBrief({ route }: { route: string }) {
     [speed, setSpeed] = useState(1);
   const utterance = useRef<SpeechSynthesisUtterance | null>(null);
   useEffect(() => {
+    const stop = () => {
+      utterance.current = null;
+      setPlaying(false);
+    };
+    window.addEventListener("coastal-voice-stop", stop);
+    return () => window.removeEventListener("coastal-voice-stop", stop);
+  }, []);
+  useEffect(() => {
     window.speechSynthesis?.cancel();
     setPlaying(false);
     return () => {
@@ -340,11 +349,12 @@ export function AudioBrief({ route }: { route: string }) {
       setPlaying(false);
       return;
     }
-    if (speechSynthesis.paused) {
+    if (speechSynthesis.paused && utterance.current) {
       speechSynthesis.resume();
       setPlaying(true);
       return;
     }
+    stopVoice();
     const section = route.includes("assistant")
       ? "AI Portal Assistant"
       : route.includes("exec")
@@ -356,8 +366,13 @@ export function AudioBrief({ route }: { route: string }) {
       `Welcome to Coastal Pulse. You are viewing ${section}. Digital portal presentations bypass the two P M hold. Inspect every source citation, review potential discrepancies and complete three minutes of active document examination. Sanctions hits stay locked for Financial Crime. A qualified checker retains every final legal decision.`,
     );
     u.rate = speed;
-    u.onend = () => setPlaying(false);
-    u.onerror = () => setPlaying(false);
+    u.onend = () => {
+      if (utterance.current === u) {
+        utterance.current = null;
+        setPlaying(false);
+      }
+    };
+    u.onerror = u.onend;
     utterance.current = u;
     speechSynthesis.speak(u);
     setPlaying(true);
@@ -381,7 +396,7 @@ export function AudioBrief({ route }: { route: string }) {
         onClick={() => {
           const v = speed === 1 ? 1.25 : 1;
           setSpeed(v);
-          speechSynthesis.cancel();
+          stopVoice();
           setPlaying(false);
         }}
       >

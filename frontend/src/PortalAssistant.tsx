@@ -11,11 +11,15 @@ import {
   Check,
   MessageCircleQuestion,
   House,
+  Mic,
+  Square,
+  Volume2,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { api, stream, User } from "./api";
 import { AudioBrief, ErrorBox, ModelBadge } from "./components";
 import "./portal-assistant.css";
+import { stopVoice, useAssistantVoice } from "./useAssistantVoice";
 
 export function RobotIcon({
   size = 22,
@@ -128,7 +132,9 @@ export default function PortalAssistant({ user }: { user: User }) {
     input = useRef<HTMLTextAreaElement>(null),
     requestId = useRef(0);
   const reducedMotion = useReducedMotion();
+  const voice = useAssistantVoice(setMessage);
   function returnHome() {
+    stopVoice();
     setMessages([]);
     setMessage("");
     setError("");
@@ -181,6 +187,7 @@ export default function PortalAssistant({ user }: { user: User }) {
   }, []);
   async function send(text = message) {
     if (!text.trim() || busy || !context) return;
+    stopVoice();
     const current = ++requestId.current;
     setMessage("");
     setBusy(true);
@@ -446,6 +453,27 @@ export default function PortalAssistant({ user }: { user: User }) {
                         : "Source-verified guidance"}
                       <span>·</span>
                       <ModelBadge gateway={m.gateway} />
+                      {voice.canRead && (
+                        <button
+                          type="button"
+                          className="portal-voice-button"
+                          data-sound-control
+                          aria-label={
+                            voice.reading === i
+                              ? "Stop reading answer"
+                              : "Read answer aloud"
+                          }
+                          aria-pressed={voice.reading === i}
+                          onClick={() => voice.read(i, m.text)}
+                        >
+                          {voice.reading === i ? (
+                            <Square size={14} />
+                          ) : (
+                            <Volume2 size={14} />
+                          )}
+                          {voice.reading === i ? "Stop" : "Read aloud"}
+                        </button>
+                      )}
                     </span>
                   )}
                 </div>
@@ -507,6 +535,11 @@ export default function PortalAssistant({ user }: { user: User }) {
               </motion.div>
             )}
             <ErrorBox error={error} />
+            {voice.notice && (
+              <p className="portal-voice-notice" role="status">
+                {voice.notice}
+              </p>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -520,6 +553,7 @@ export default function PortalAssistant({ user }: { user: User }) {
                 rows={2}
                 maxLength={3000}
                 value={message}
+                readOnly={voice.listening}
                 placeholder="Ask how to use the portal, or how the process works…"
                 onChange={(e) => setMessage(e.target.value)}
                 onKeyDown={(e) => {
@@ -533,6 +567,24 @@ export default function PortalAssistant({ user }: { user: User }) {
                   }
                 }}
               />
+              <button
+                type="button"
+                className="portal-home-button portal-mic-button"
+                data-sound-control
+                aria-label={
+                  voice.listening ? "Stop dictation" : "Start voice dictation"
+                }
+                aria-pressed={voice.listening}
+                disabled={busy || !voice.canDictate}
+                title={
+                  voice.canDictate
+                    ? "Dictate a draft. Your browser may process audio online."
+                    : "Voice dictation is not supported by this browser. Type your question instead."
+                }
+                onClick={() => voice.dictate(message)}
+              >
+                {voice.listening ? <Square size={18} /> : <Mic size={18} />}
+              </button>
               {messages.length > 0 && (
                 <button
                   type="button"
@@ -553,6 +605,13 @@ export default function PortalAssistant({ user }: { user: User }) {
                 <Send size={18} />
               </button>
             </form>
+            <p className="portal-voice-hint" role="status">
+              {voice.listening
+                ? "Listening… Stop to edit your draft before sending."
+                : voice.canDictate
+                  ? "Mic: dictate a draft · Your browser may process audio online."
+                  : "Voice dictation unavailable in this browser · Type your question."}
+            </p>
             <div className="portal-composer-footer">
               <span>
                 <ShieldCheck size={12} />
