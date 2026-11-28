@@ -9,7 +9,6 @@ import {
   Sparkles,
   CornerDownLeft,
   Check,
-  CircleHelp,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { api, stream, User } from "./api";
@@ -114,7 +113,6 @@ export default function PortalAssistant({ user }: { user: User }) {
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const [trace, setTrace] = useState(""),
-    [showKnowledge, setShowKnowledge] = useState(false),
     [refreshId, setRefreshId] = useState(0);
   const thread = useRef<HTMLDivElement>(null),
     input = useRef<HTMLTextAreaElement>(null),
@@ -233,23 +231,8 @@ export default function PortalAssistant({ user }: { user: User }) {
         : p.category === category,
     )
     .slice(0, 6);
-  const roleName =
-    user.role === "CHECKER"
-      ? "Trade Operations · Senior CDCS"
-      : user.role + " workspace";
   return (
     <div className="portal-assistant-page">
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">YOUR WORKSPACE / YOUR NEXT STEP</div>
-          <h1>AI Portal Assistant</h1>
-          <p>Clear answers. Guided next steps. Knowledge you can trace.</p>
-        </div>
-        <Badge tone="teal">
-          <ShieldCheck size={14} />
-          Grounded in portal knowledge
-        </Badge>
-      </div>
       <div className="portal-assistant-grid">
         <section
           className="portal-conversation"
@@ -260,13 +243,32 @@ export default function PortalAssistant({ user }: { user: User }) {
               <RobotIcon size={30} thinking={busy} />
             </span>
             <div>
-              <h2>Coastal Assistant</h2>
+              <h1>AI Portal Assistant</h1>
               <p>
                 {busy
                   ? "Finding your next step…"
                   : "Here to help you find your flow"}
               </p>
             </div>
+            <label className="portal-header-context">
+              Presentation context
+              <select
+                aria-label="Assistant presentation context"
+                value={lcId}
+                disabled={busy}
+                onChange={(e) => {
+                  setContext(null);
+                  setLcId(e.target.value);
+                }}
+              >
+                <option value="">General portal guidance</option>
+                {context?.presentations.map((p: any) => (
+                  <option key={p.id} value={p.id}>
+                    {p.id} · {p.exporter}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button
               className="icon-button"
               title="Start a new conversation"
@@ -282,6 +284,19 @@ export default function PortalAssistant({ user }: { user: User }) {
               <Plus size={20} />
             </button>
           </header>
+
+          {context?.presentation && (
+            <div className="portal-state">
+              <strong>
+                {context.presentation.triage_lane.replaceAll("_", " ")}
+              </strong>
+              <span>
+                {context.presentation.pending_findings} pending findings ·{" "}
+                {context.presentation.active_review_seconds}s active review
+              </span>
+            </div>
+          )}
+
           <div
             className="portal-thread"
             ref={thread}
@@ -504,102 +519,6 @@ export default function PortalAssistant({ user }: { user: User }) {
             </div>
           </div>
         </section>
-        <aside className="portal-context-panel">
-          <section className="card portal-role-card">
-            <div className="eyebrow">YOUR CONNECTED WORKSPACE</div>
-            <div className="portal-profile">
-              <span className="avatar">
-                {user.name
-                  .split(" ")
-                  .map((s) => s[0])
-                  .join("")}
-              </span>
-              <div>
-                <strong>{user.name}</strong>
-                <p>{roleName}</p>
-              </div>
-            </div>
-            <Badge tone="blue">Centre {user.centre_id} · verified access</Badge>
-            <label>
-              Presentation context
-              <select
-                aria-label="Assistant presentation context"
-                value={lcId}
-                disabled={busy}
-                onChange={(e) => {
-                  setContext(null);
-                  setLcId(e.target.value);
-                }}
-              >
-                <option value="">General portal guidance</option>
-                {context?.presentations.map((p: any) => (
-                  <option key={p.id} value={p.id}>
-                    {p.id} · {p.exporter}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {context?.presentation && (
-              <div className="portal-state">
-                <strong>
-                  {context.presentation.triage_lane.replaceAll("_", " ")}
-                </strong>
-                <span>
-                  {context.presentation.pending_findings} pending findings ·{" "}
-                  {context.presentation.active_review_seconds}s active review
-                </span>
-              </div>
-            )}
-          </section>
-          <section className="card portal-next-step">
-            <span className="portal-step-icon">
-              <Sparkles size={19} />
-            </span>
-            <div className="eyebrow">YOUR RECOMMENDED NEXT STEP</div>
-            <h3>{context?.next_step.title || "Checking your workflow…"}</h3>
-            <p>
-              {context?.next_step.answer ||
-                "Role and presentation context are verified by the server."}
-            </p>
-            <button
-              className="secondary full"
-              disabled={!context || busy}
-              onClick={() => send("What should I do next?")}
-            >
-              Walk me through it
-            </button>
-            <small>{context?.next_step.source}</small>
-          </section>
-          <section className="portal-knowledge">
-            <button
-              aria-expanded={showKnowledge}
-              onClick={() => setShowKnowledge(!showKnowledge)}
-            >
-              <BookOpen size={17} />
-              <strong>Two sources. One clear answer.</strong>
-              <ChevronDown size={16} />
-            </button>
-            <p>
-              Reviewed portal guidance and business process knowledge. Every
-              answer shows its sources.
-            </p>
-            {showKnowledge && (
-              <div>
-                <span>portal_guide_kb.md</span>
-                <small>Navigation, roles & exact next actions</small>
-                <span>business_process_kb.md</span>
-                <small>Rules, architecture & troubleshooting</small>
-              </div>
-            )}
-            <div className="portal-boundary">
-              <CircleHelp size={16} />
-              <p>
-                For questions beyond these sources, I’ll tell you what’s
-                missing. Final legal decisions stay with qualified people.
-              </p>
-            </div>
-          </section>
-        </aside>
       </div>
     </div>
   );

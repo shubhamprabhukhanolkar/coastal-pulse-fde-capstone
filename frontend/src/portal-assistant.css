@@ -27,12 +27,41 @@
 .portal-chat-header h2 {
   font-size: 17px;
 }
+.portal-chat-header h1 {
+  font-size: 20px;
+  line-height: 1.4;
+}
 .portal-chat-header p {
   font-size: 12px;
   margin-top: 3px;
 }
 .portal-chat-header > button {
+  margin-left: 0;
+  flex-shrink: 0;
+}
+.portal-header-context {
   margin-left: auto;
+  width: 225px;
+  max-width: 44%;
+  flex-shrink: 0;
+  font-size: 11px;
+  gap: 5px;
+}
+.portal-header-context select {
+  width: 100%;
+  font-size: 12px;
+}
+.portal-conversation > .portal-state {
+  margin: 0;
+  padding: 9px 24px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.portal-conversation > .portal-state span {
+  margin-top: 0;
 }
 .portal-avatar {
   display: grid;
@@ -667,6 +696,23 @@
   }
 }
 @media (max-width: 760px) {
+  .portal-chat-header {
+    flex-wrap: wrap;
+  }
+  .portal-chat-header > button {
+    margin-left: auto;
+  }
+  .portal-header-context {
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+    margin: 3px 0 0;
+  }
+  .portal-conversation > .portal-state {
+    padding: 9px 12px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
   .portal-assistant-page > .page-heading h1 {
     font-size: 25px;
   }
@@ -846,5 +892,26 @@
   .portal-prompt-chips button:hover:not(:disabled),
   .portal-start-cards button:hover {
     transform: none;
+  }
+}
+/* The assistant occupies the full workspace; controls live inside the chat. */
+.portal-assistant-grid {
+  display: block;
+}
+.app-main main:has(.portal-assistant-page) {
+  padding-bottom: 24px;
+}
+.portal-conversation {
+  height: calc(100dvh - 144px);
+  min-height: 550px;
+  max-height: none;
+}
+@media (max-width: 760px) {
+  .portal-conversation {
+    height: calc(100dvh - 115px);
+    min-height: 490px;
+  }
+  .portal-chat-header h1 {
+    font-size: 16px;
   }
 }

@@ -174,10 +174,37 @@ try {
   await page.getByRole("link", { name: "AI Portal Assistant" }).click();
   await page.getByRole("heading", { name: "AI Portal Assistant" }).waitFor();
   await page
-    .getByRole("button", { name: "Walk me through it" })
+    .getByRole("button", { name: "Guide my next step" })
     .waitFor({ state: "visible" });
   await page.waitForFunction(
-    () => !document.querySelector(".portal-next-step button")?.disabled,
+    () => !document.querySelector(".portal-start-cards button")?.disabled,
+  );
+  check(
+    "Recommendation panel removed",
+    (await page.locator(".portal-next-step").count()) === 0,
+  );
+  check(
+    "Assistant side panels removed",
+    (await page.locator(".portal-context-panel").count()) === 0,
+  );
+  check(
+    "Chat fills the workspace",
+    await page.evaluate(() => {
+      const chat = document
+        .querySelector(".portal-conversation")
+        .getBoundingClientRect();
+      const workspace = document
+        .querySelector(".portal-assistant-page")
+        .getBoundingClientRect();
+      return Math.abs(chat.width - workspace.width) < 2;
+    }),
+  );
+  check(
+    "Presentation context is in the chat header",
+    (await page
+      .locator(".portal-chat-header")
+      .getByRole("combobox", { name: "Assistant presentation context" })
+      .count()) === 1,
   );
   check(
     "Custom robot assistant replaces help",
@@ -197,7 +224,7 @@ try {
   await page
     .getByRole("button", { name: "Toggle light and dark theme" })
     .click();
-  await page.getByRole("button", { name: "Walk me through it" }).click();
+  await page.getByRole("button", { name: "Guide my next step" }).click();
   await page.locator(".portal-answer-status").first().waitFor();
   check(
     "Role-aware CRO next step",
@@ -213,10 +240,11 @@ try {
   await page
     .getByRole("combobox", { name: "Assistant presentation context" })
     .selectOption("LC-2026-8845");
+  await page.getByText("SANCTIONS LOCKED", { exact: true }).waitFor();
   await page
-    .getByRole("heading", { name: "Handle a sanctions hold" })
-    .waitFor();
-  await page.getByRole("button", { name: "Walk me through it" }).click();
+    .getByRole("textbox", { name: "Ask AI Portal Assistant" })
+    .fill("What should I do next?");
+  await page.getByRole("button", { name: "Send question" }).click();
   await page.waitForFunction(
     () => document.querySelectorAll(".portal-answer-status").length === 2,
   );
