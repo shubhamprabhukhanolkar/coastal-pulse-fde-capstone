@@ -29,7 +29,7 @@ The login screen is an explicitly labeled **local persona simulator**, represent
 | `/workbench/:lcId` | Seven document tabs, real PDF canvas, exact quote highlights and indexed lines, grounded streaming chat/lenses, confirm/dismiss, active-review clock and CDCS attestation/copy |
 | `/agents` | Supervised topology, stored execution traces, critique saves, synthetic SLO results and fallback toggle |
 | `/prompts` | Locked Tier 1, editable/versioned Tier 2, local tuner, side-by-side diff, synthetic regression and CRO-only activation/rollback |
-| `/assistant` | AI Portal Assistant: animated robot, categorized FAQ chips, role/presentation-aware next steps, source-cited knowledge chat; `/help` redirects here |
+| `/assistant` | AI Portal Assistant: compact greeting, topic dropdown, per-user Suggestions switch and 2×2 FAQ card grid, role/presentation-aware guidance, source citations; `/help` redirects here |
 | `/exec/cfo` | Provider token/cost ledger, exact ROI, sensitivity switch, payback chart and separated risk/retention proxies |
 | `/exec/ciso` | Residency simulation, payload distribution, actual adversarial-PDF exercise, ABAC and fallback test control |
 | `/exec/cro` | Review metrics, blind-QA counters and case reconstruction with signed JSON/PDF downloads |

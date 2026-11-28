@@ -9,10 +9,11 @@ import {
   Sparkles,
   CornerDownLeft,
   Check,
+  MessageCircleQuestion,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { api, stream, User } from "./api";
-import { ErrorBox, Badge } from "./components";
+import { ErrorBox } from "./components";
 import "./portal-assistant.css";
 
 export function RobotIcon({
@@ -108,6 +109,14 @@ export default function PortalAssistant({ user }: { user: User }) {
   const [lcId, setLcId] = useState(initialLC),
     [context, setContext] = useState<any>(null),
     [category, setCategory] = useState("Recommended");
+  const preferenceKey = `coastal_faq_${user.id}`;
+  const [suggestionsEnabled, setSuggestionsEnabled] = useState(() => {
+    try {
+      return localStorage.getItem(preferenceKey) !== "false";
+    } catch {
+      return true;
+    }
+  });
   const [message, setMessage] = useState(""),
     [messages, setMessages] = useState<Message[]>([]),
     [busy, setBusy] = useState(false),
@@ -118,6 +127,13 @@ export default function PortalAssistant({ user }: { user: User }) {
     input = useRef<HTMLTextAreaElement>(null),
     requestId = useRef(0);
   const reducedMotion = useReducedMotion();
+  useEffect(() => {
+    try {
+      localStorage.setItem(preferenceKey, String(suggestionsEnabled));
+    } catch {
+      /* Storage can be unavailable in private browsing. */
+    }
+  }, [preferenceKey, suggestionsEnabled]);
   useEffect(() => {
     let active = true;
     setError("");
@@ -230,7 +246,7 @@ export default function PortalAssistant({ user }: { user: User }) {
         ? recommended.has(p.id)
         : p.category === category,
     )
-    .slice(0, 6);
+    .slice(0, 4);
   return (
     <div className="portal-assistant-page">
       <div className="portal-assistant-grid">
@@ -311,17 +327,8 @@ export default function PortalAssistant({ user }: { user: User }) {
                   <div className="robot-halo" />
                   <RobotIcon size={76} />
                 </div>
-                <Badge tone="accent">A LITTLE GUIDANCE GOES A LONG WAY</Badge>
-                <h2>
-                  Hello, {user.name.split(" ")[0]}.<br />
-                  What can I help you navigate?
-                </h2>
-                <p>
-                  From your first presentation to the finer points of the
-                  process,
-                  <br className="portal-desktop-break" /> let’s make the next
-                  step clear.
-                </p>
+                <h2>Hello, {user.name.split(" ")[0]}.</h2>
+                <p>What can I help you navigate?</p>
                 <div className="portal-start-cards">
                   <button
                     onClick={() => send("What should I do next?")}
@@ -329,7 +336,6 @@ export default function PortalAssistant({ user }: { user: User }) {
                   >
                     <Sparkles size={18} />
                     <strong>Guide my next step</strong>
-                    <span>Based on your role & workflow</span>
                   </button>
                   <button
                     onClick={() =>
@@ -339,7 +345,6 @@ export default function PortalAssistant({ user }: { user: User }) {
                   >
                     <BookOpen size={18} />
                     <strong>Understand the process</strong>
-                    <span>From intake to human review</span>
                   </button>
                 </div>
               </div>
@@ -439,33 +444,57 @@ export default function PortalAssistant({ user }: { user: User }) {
             ))}
           </div>
           <div className="portal-composer">
-            <div
-              className="portal-chip-categories"
-              role="tablist"
-              aria-label="Question categories"
-            >
-              {categories.map((c) => (
-                <button
-                  key={c}
-                  role="tab"
-                  aria-selected={category === c}
-                  onClick={() => setCategory(c)}
+            <div className="portal-suggestion-tools">
+              <label className="portal-topic-select">
+                <span>Topic</span>
+                <select
+                  aria-label="Question topic"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
                 >
-                  {c}
-                </button>
-              ))}
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                role="switch"
+                aria-label="Show suggested questions"
+                aria-checked={suggestionsEnabled}
+                aria-controls="portal-faq-grid"
+                className="portal-suggestion-switch"
+                onClick={() => setSuggestionsEnabled((v) => !v)}
+              >
+                <span className="faq-switch-track">
+                  <span />
+                </span>
+                <span>Suggestions</span>
+              </button>
             </div>
-            <div className="portal-prompt-chips">
-              {prompts.map((p: any) => (
-                <button
-                  disabled={busy}
-                  key={p.id}
-                  onClick={() => send(p.question)}
-                >
-                  {p.question}
-                </button>
-              ))}
-            </div>
+            {suggestionsEnabled && (
+              <motion.div
+                id="portal-faq-grid"
+                className="portal-faq-grid"
+                role="region"
+                aria-label="Suggested questions"
+                initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                {prompts.map((p: any) => (
+                  <button
+                    disabled={busy || !context}
+                    key={p.id}
+                    onClick={() => send(p.question)}
+                  >
+                    <MessageCircleQuestion size={16} />
+                    <span>{p.question}</span>
+                  </button>
+                ))}
+              </motion.div>
+            )}
             <ErrorBox error={error} />
             <form
               onSubmit={(e) => {

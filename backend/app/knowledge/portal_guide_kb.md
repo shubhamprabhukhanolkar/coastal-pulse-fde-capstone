@@ -160,5 +160,5 @@ Roles: ALL
 Category: Getting started
 Keywords: assistant chat faq knowledge source help question support
 Q: What does AI Portal Assistant know?
-A: Ask a question or choose a categorized prompt chip above the input. Select a presentation for workflow-specific next steps. Answers come only from portal_guide_kb.md and business_process_kb.md, with source references. Your role and presentation state come from the backend. Unsupported questions receive a knowledge-gap response. The assistant cannot perform uploads, reviews, clearances or legal decisions for you.
+A: Ask a question, or use the Topic dropdown above the input and choose an FAQ card from the two-by-two suggestion grid. The Suggestions switch shows or hides the grid and remembers your preference locally for your account; selecting a question keeps your preference. Select a presentation in the chat header for workflow-specific next steps. Answers come only from portal_guide_kb.md and business_process_kb.md, with source references. Your role and presentation state come from the backend. Unsupported questions receive a knowledge-gap response. The assistant cannot perform uploads, reviews, clearances or legal decisions for you.
 Next: /assistant | Open AI Portal Assistant

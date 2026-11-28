@@ -181,48 +181,6 @@
   border-top: 1px solid var(--border);
   background: color-mix(in srgb, var(--card-solid) 80%, var(--bg));
 }
-.portal-chip-categories {
-  display: flex;
-  gap: 5px;
-  overflow: auto;
-  padding-bottom: 10px;
-}
-.portal-chip-categories button {
-  font-size: 11px;
-  color: var(--muted);
-  padding: 5px 8px;
-  border-radius: 7px;
-  white-space: nowrap;
-}
-.portal-chip-categories [aria-selected="true"] {
-  background: var(--glow);
-  color: var(--accent);
-}
-.portal-prompt-chips {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-  max-height: 94px;
-  overflow: auto;
-  padding: 2px 0 11px;
-}
-.portal-prompt-chips button {
-  font-size: 12px;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 50px;
-  padding: 7px 11px;
-  text-align: left;
-  line-height: 1.4;
-  background: var(--input);
-}
-.portal-prompt-chips button:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--glow);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 15px var(--glow);
-}
 .portal-input {
   display: flex;
   align-items: flex-end;
@@ -268,41 +226,6 @@
   align-items: center;
   gap: 5px;
 }
-.portal-context-panel .card {
-  padding: 22px;
-  border-radius: 17px;
-}
-.portal-profile {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin: 20px 0 16px;
-}
-.portal-profile .avatar {
-  width: 41px;
-  height: 41px;
-  font-size: 13px;
-}
-.portal-profile strong {
-  font-size: 14px;
-  font-weight: 500;
-}
-.portal-profile p {
-  font-size: 11px;
-  margin-top: 4px;
-}
-.portal-role-card > .badge {
-  font-size: 10px;
-}
-.portal-role-card label {
-  margin-top: 22px;
-  font-size: 12px;
-}
-.portal-role-card select {
-  width: 100%;
-  font-size: 11px;
-  margin-top: 2px;
-}
 .portal-state {
   margin-top: 16px;
   padding: 12px;
@@ -322,109 +245,6 @@
   margin-top: 6px;
   color: var(--muted);
   font-size: 10px;
-}
-.portal-next-step {
-  background:
-    radial-gradient(ellipse at 0 0, var(--glow), transparent 80%),
-    linear-gradient(155deg, var(--card), var(--card-bottom));
-}
-.portal-step-icon {
-  display: inline-flex;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  background: var(--glow);
-  margin-bottom: 17px;
-}
-.portal-next-step .eyebrow {
-  font-size: 9px;
-  line-height: 1.7;
-  letter-spacing: 0.08em;
-}
-.portal-next-step h3 {
-  font-size: 18px;
-  line-height: 1.4;
-}
-.portal-next-step > p {
-  font-size: 13px;
-  margin: 12px 0 20px;
-  line-height: 1.8;
-}
-.portal-next-step button {
-  font-size: 12px;
-}
-.portal-next-step > small {
-  display: block;
-  text-align: center;
-  margin-top: 10px;
-  color: var(--faint);
-  font-size: 9px;
-}
-.portal-knowledge {
-  padding: 8px 6px;
-}
-.portal-knowledge > button {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  text-align: left;
-  padding: 0;
-  color: var(--muted);
-}
-.portal-knowledge > button > svg:first-child {
-  color: var(--accent);
-}
-.portal-knowledge strong {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.5;
-}
-.portal-knowledge > button > svg:last-child {
-  margin-left: auto;
-}
-.portal-knowledge > p {
-  font-size: 12px;
-  margin: 13px 0;
-  line-height: 1.8;
-}
-.portal-knowledge > div:not(.portal-boundary) {
-  padding: 13px;
-  border: 1px solid var(--border);
-  background: var(--input);
-  border-radius: 10px;
-}
-.portal-knowledge > div > span {
-  display: block;
-  font-size: 11px;
-  overflow-wrap: anywhere;
-  color: var(--accent);
-}
-.portal-knowledge > div > small {
-  display: block;
-  font-size: 10px;
-  margin: 5px 0 12px;
-  color: var(--muted);
-}
-.portal-boundary {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  padding-top: 18px;
-  margin-top: 17px;
-  border-top: 1px solid var(--border);
-}
-.portal-boundary svg {
-  color: var(--faint);
-  margin-top: 4px;
-}
-.portal-boundary p {
-  font-size: 11px;
-  line-height: 1.8;
 }
 .portal-message {
   display: flex;
@@ -637,9 +457,6 @@
     grid-template-columns: minmax(0, 1fr) 255px;
     gap: 17px;
   }
-  .portal-context-panel .card {
-    padding: 18px;
-  }
   .portal-thread {
     padding: 20px;
   }
@@ -675,18 +492,6 @@
   .portal-conversation {
     height: 780px;
     min-height: 650px;
-  }
-  .portal-context-panel {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-    align-items: start;
-  }
-  .portal-context-panel .card {
-    margin: 0;
-  }
-  .portal-knowledge {
-    grid-column: 1/-1;
   }
   .portal-welcome h2 {
     font-size: 29px;
@@ -795,18 +600,6 @@
   .portal-composer {
     padding: 13px 11px 12px;
   }
-  .portal-chip-categories button {
-    font-size: 10px;
-    padding: 4px 6px;
-  }
-  .portal-prompt-chips {
-    max-height: 85px;
-    gap: 6px;
-  }
-  .portal-prompt-chips button {
-    font-size: 11px;
-    padding: 6px 9px;
-  }
   .portal-input {
     padding: 7px;
     gap: 4px;
@@ -866,21 +659,8 @@
     font-size: 11px;
     white-space: normal;
   }
-  .portal-context-panel {
-    grid-template-columns: 1fr;
-    gap: 17px;
-  }
-  .portal-knowledge {
-    grid-column: auto;
-  }
-  .portal-context-panel .card {
-    padding: 20px;
-  }
   .robot-processing small {
     font-size: 11px;
-  }
-  .portal-role-card select {
-    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -888,10 +668,6 @@
   .portal-avatar.hero,
   .robot-processing > span {
     animation: none !important;
-  }
-  .portal-prompt-chips button:hover:not(:disabled),
-  .portal-start-cards button:hover {
-    transform: none;
   }
 }
 /* The assistant occupies the full workspace; controls live inside the chat. */
@@ -913,5 +689,298 @@
   }
   .portal-chat-header h1 {
     font-size: 16px;
+  }
+}
+/* Compact conversation layout with on-demand FAQ cards. */
+.portal-chat-header {
+  padding: 15px 22px;
+}
+.portal-chat-header h1 {
+  font-size: 17px;
+}
+.portal-chat-header p {
+  font-size: 11px;
+}
+.portal-avatar.small {
+  width: 37px;
+  height: 37px;
+  border-radius: 12px;
+}
+.portal-avatar.small svg {
+  width: 25px;
+  height: 25px;
+}
+.portal-header-context {
+  width: 195px;
+  font-size: 10px;
+  gap: 3px;
+}
+.portal-header-context select {
+  padding-top: 7px;
+  padding-bottom: 7px;
+  font-size: 11px;
+}
+.portal-thread:has(.portal-welcome) {
+  display: grid;
+  place-items: center;
+}
+.portal-welcome {
+  padding: 20px 12px;
+  width: 100%;
+}
+.portal-avatar.hero {
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  margin: 0 auto 20px;
+  box-shadow: 0 8px 35px var(--glow);
+}
+.portal-avatar.hero svg {
+  width: 41px;
+  height: 41px;
+}
+.robot-halo {
+  inset: -8px;
+  border-radius: 27px;
+}
+.portal-welcome h2 {
+  font-size: 23px;
+  font-weight: 550;
+  margin: 0 0 7px;
+}
+.portal-welcome > p {
+  font-size: 14px;
+  margin: 0;
+}
+.portal-start-cards {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 22px auto 0;
+  max-width: none;
+}
+.portal-start-cards button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: transparent;
+}
+.portal-start-cards svg {
+  position: static;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.portal-start-cards strong {
+  font-size: 12px;
+  font-weight: 400;
+}
+.portal-composer {
+  position: relative;
+  padding: 12px 22px 13px;
+  background: transparent;
+  border-top-color: transparent;
+}
+.portal-suggestion-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  position: relative;
+}
+.portal-topic-select {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--faint);
+}
+.portal-topic-select select {
+  width: 160px;
+  padding: 6px 28px 6px 9px;
+  font-size: 11px;
+  border-color: transparent;
+  background-color: var(--input);
+  border-radius: 7px;
+}
+.portal-input textarea {
+  min-height: 45px;
+  font-size: 14px;
+}
+.portal-input {
+  padding: 8px;
+}
+.portal-composer-footer {
+  padding-top: 8px;
+}
+@media (max-width: 760px) {
+  .portal-chat-header {
+    padding: 12px;
+  }
+  .portal-chat-header h1 {
+    font-size: 15px;
+  }
+  .portal-header-context {
+    width: 100%;
+    font-size: 10px;
+  }
+  .portal-header-context select {
+    font-size: 11px;
+  }
+  .portal-welcome {
+    padding: 18px 0;
+  }
+  .portal-welcome h2 {
+    font-size: 21px;
+  }
+  .portal-welcome > p {
+    font-size: 13px;
+  }
+  .portal-avatar.hero {
+    width: 53px;
+    height: 53px;
+    border-radius: 17px;
+    margin-bottom: 17px;
+  }
+  .portal-avatar.hero svg {
+    width: 36px;
+  }
+  .portal-start-cards {
+    gap: 7px;
+    margin-top: 18px;
+  }
+  .portal-start-cards button {
+    padding: 8px 10px;
+  }
+  .portal-start-cards strong {
+    font-size: 11px;
+  }
+  .portal-composer {
+    padding: 10px 11px 12px;
+  }
+  .portal-suggestion-tools {
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .portal-topic-select {
+    gap: 3px;
+  }
+  .portal-topic-select > span {
+    display: none;
+  }
+  .portal-topic-select select {
+    width: 125px;
+    font-size: 10px;
+  }
+  .portal-input textarea {
+    font-size: 13px;
+    min-height: 42px;
+  }
+}
+/* FAQ visibility is a persistent user preference; the cards form a floating 2-by-2 grid. */
+.portal-suggestion-tools {
+  justify-content: space-between;
+}
+.portal-suggestion-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px 6px 8px;
+  font-size: 11px;
+  color: var(--muted);
+  border-radius: 8px;
+}
+.portal-suggestion-switch:hover {
+  color: var(--text);
+}
+.faq-switch-track {
+  display: block;
+  width: 30px;
+  height: 17px;
+  border-radius: 15px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  padding: 2px;
+  transition: background 0.2s;
+}
+.faq-switch-track > span {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.2s;
+}
+.portal-suggestion-switch[aria-checked="true"] .faq-switch-track {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.portal-suggestion-switch[aria-checked="true"] .faq-switch-track > span {
+  background: #fff;
+  transform: translateX(13px);
+}
+.portal-faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 2px 0 12px;
+}
+.portal-faq-grid > button {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--card-solid) 85%, var(--bg));
+  box-shadow: 0 4px 13px rgba(0, 0, 0, 0.08);
+  padding: 12px 14px;
+  min-height: 57px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+}
+.portal-faq-grid > button > svg {
+  color: var(--accent);
+  margin-top: 2px;
+}
+.portal-faq-grid > button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: 0 8px 20px var(--glow);
+}
+@media (min-width: 1600px) {
+  .portal-faq-grid {
+    gap: 11px;
+  }
+}
+@media (max-width: 760px) {
+  .portal-faq-grid {
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .portal-faq-grid > button {
+    padding: 9px;
+    gap: 6px;
+    font-size: 11px;
+    min-height: 66px;
+    border-radius: 9px;
+  }
+  .portal-faq-grid > button > svg {
+    display: none;
+  }
+  .portal-suggestion-switch {
+    font-size: 10px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-faq-grid > button:hover:not(:disabled) {
+    transform: none;
   }
 }

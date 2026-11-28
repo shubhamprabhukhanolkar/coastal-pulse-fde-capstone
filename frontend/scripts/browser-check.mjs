@@ -210,6 +210,52 @@ try {
     "Custom robot assistant replaces help",
     (await page.locator(".portal-robot").count()) >= 3,
   );
+  const suggestionToggle = page.getByRole("switch", {
+    name: "Show suggested questions",
+  });
+  check(
+    "FAQ grid enabled by default",
+    (await suggestionToggle.getAttribute("aria-checked")) === "true" &&
+      (await page.locator(".portal-faq-grid button").count()) === 4,
+  );
+  await suggestionToggle.click();
+  check(
+    "Suggestion switch hides the grid",
+    (await page
+      .getByRole("region", { name: "Suggested questions" })
+      .count()) === 0,
+  );
+  await page
+    .getByRole("combobox", { name: "Question topic" })
+    .selectOption("Navigation");
+  check(
+    "Changing topic respects the off preference",
+    (await suggestionToggle.getAttribute("aria-checked")) === "false",
+  );
+  await page.reload();
+  await page.getByRole("heading", { name: "AI Portal Assistant" }).waitFor();
+  await page.waitForFunction(
+    () => !document.querySelector(".portal-start-cards button")?.disabled,
+  );
+  check(
+    "Suggestion preference persists after reload",
+    (await suggestionToggle.getAttribute("aria-checked")) === "false",
+  );
+  await suggestionToggle.click();
+  check(
+    "FAQ cards use a two-column grid",
+    await page.evaluate(() => {
+      const cards = [
+        ...document.querySelectorAll(".portal-faq-grid button"),
+      ].map((e) => e.getBoundingClientRect());
+      return (
+        cards.length === 4 &&
+        Math.abs(cards[0].top - cards[1].top) < 2 &&
+        cards[1].left > cards[0].left &&
+        cards[2].top > cards[0].top
+      );
+    }),
+  );
   await page.screenshot({
     path: path.join(out, "portal-assistant-dark.png"),
     fullPage: true,
@@ -270,6 +316,26 @@ try {
       .last()
       .innerText()
       .then((t) => t.includes("not covered in the portal knowledge base")),
+  );
+  await page
+    .getByRole("combobox", { name: "Question topic" })
+    .selectOption("Business rules");
+  const faq = page.locator(".portal-faq-grid button").first();
+  const question = await faq.innerText();
+  await faq.click();
+  await page.waitForFunction(
+    () => document.querySelectorAll(".portal-answer-status").length === 4,
+  );
+  check(
+    "FAQ card sends its question and keeps the enabled grid",
+    (await page
+      .locator(".portal-message.user")
+      .last()
+      .innerText()
+      .then((t) => t.includes(question))) &&
+      (await page
+        .getByRole("region", { name: "Suggested questions" })
+        .count()) === 1,
   );
   await page.setViewportSize({ width: 390, height: 844 });
   check(
