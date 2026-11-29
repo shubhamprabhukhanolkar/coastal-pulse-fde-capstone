@@ -1,0 +1,612 @@
+COASTAL PULSE ? LOCAL IMPLEMENTATION VALIDATION
+29 November 2026
+
+Application: http://localhost:5173
+Health: http://localhost:8000/api/v1/health
+
+GIT FREEZE
+Only git status and git diff were used. No git add, commit, push, tag,
+stash, reset, branch checkout or milestone script was run.
+All current changes are unstaged. No .env or .vscode edits were made.
+The requested git log was omitted because the explicit Git allowlist permits
+only status and diff. The status inventory below includes pre-existing work.
+
+IMPLEMENTED
+Role-separated menus and route redirects; quick persona switching; last-case
+sidebar links; server action guards and role-safe assistant action links.
+Checker-only intake, AI runs and assignment; read-only second-line CRO audit;
+CISO read-only prompt inspection; checker feedback / CRO activation lifecycle.
+Consistent queue totals and pagination; three-centre CFO scenario labels;
+Centre 1 actual cost labels; two completed historical review examples.
+State-appropriate synthetic exporter metadata and regenerated golden hashes.
+Versioned PDF metadata refresh retains original bytes and appends new audit
+records. No prior immutable audit rows were rewritten.
+Evidence Copilot naming, queue root-cause badges and confirmed-evidence RM drafts.
+
+VALIDATION
+Backend full suite: 106 passed, zero failed (final full run: 56.94 seconds).
+Frontend production build: passed (TypeScript and Vite).
+Browser: 17 checks passed; exact role sidebars, redirects, read-only controls,
+all 39 cases across pagination, RM draft, CFO scope, CRO 7.7%, mobile fit.
+Theme and sound preferences survive quick persona changes.
+Voice browser checks: passed with mocked speech APIs, no microphone/model calls.
+Pune invoice source URLs for LC-2026-8842 and LC-DEMO-20261128-04:
+HTTP 200, GSTIN 27AAACP4120M1Z8 and Pune, Maharashtra address verified.
+CRO live seed: dismissal 1/13 = 7.7%; two attestations, one seeded QA example.
+Golden set: all 50 PDF bundles passed in the backend suite.
+Historical reviews are explicitly simulated fixtures, not observed analyst activity.
+
+TWO-MINUTE MANUAL CHECK
+1. Enter Trade Operations: exactly four sidebar entries. Search Pune case 04,
+   open it, follow its invoice citation and verify the Pune address/GSTIN.
+2. Inspect Prompt Feedback: propose is available, activation is CRO-only.
+3. Use the profile's Switch Demo Persona menu. Finance has three links;
+   its queue has no intake, assignment selector or workbench action.
+4. Security has four links. Security Envelope has no editable text areas.
+   Typing /queue redirects to the Security dashboard with a brief notice.
+5. Risk & Assurance has five links and shows 7.7%. Open QA Case Audit:
+   banner visible, sources readable, no review/attest/AI-run controls.
+6. Return to Trade Operations; confirm a finding on a disposable simulated
+   case, open the early RM draft and inspect/copy it. No email is sent.
+
+CURRENT UNSTAGED / UNTRACKED FILE INVENTORY
+Includes regenerated synthetic PDF assets and pre-existing local changes.
+ M backend/app/knowledge/business_process_kb.md
+ M backend/app/knowledge/portal_guide_kb.md
+ M backend/app/main.py
+ M backend/app/seed.py
+ M backend/app/services/portal_assistant.py
+ M backend/tests/test_agentic_prototype.py
+ M frontend/scripts/browser-check.mjs
+ M frontend/scripts/voice-check.mjs
+ M frontend/src/App.tsx
+ M frontend/src/EvidenceReview.tsx
+ M frontend/src/components.tsx
+ M frontend/src/pages.tsx
+ M frontend/src/portal-assistant.css
+ M frontend/src/style.css
+ M frontend/src/trade.tsx
+ M synthetic_lc_bundles/01_Tiruppur_Knitwear_Exports__Clean_FastTrack_LC8841/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/01_Tiruppur_Knitwear_Exports__Clean_FastTrack_LC8841/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/01_Tiruppur_Knitwear_Exports__Clean_FastTrack_LC8841/03_Packing_List.pdf
+ M synthetic_lc_bundles/01_Tiruppur_Knitwear_Exports__Clean_FastTrack_LC8841/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/01_Tiruppur_Knitwear_Exports__Clean_FastTrack_LC8841/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/01_Tiruppur_Knitwear_Exports__Clean_FastTrack_LC8841/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/01_Tiruppur_Knitwear_Exports__Clean_FastTrack_LC8841/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/02_Lotus_Engineering_Works__Clean_FastTrack_LC8847/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/02_Lotus_Engineering_Works__Clean_FastTrack_LC8847/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/02_Lotus_Engineering_Works__Clean_FastTrack_LC8847/03_Packing_List.pdf
+ M synthetic_lc_bundles/02_Lotus_Engineering_Works__Clean_FastTrack_LC8847/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/02_Lotus_Engineering_Works__Clean_FastTrack_LC8847/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/02_Lotus_Engineering_Works__Clean_FastTrack_LC8847/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/02_Lotus_Engineering_Works__Clean_FastTrack_LC8847/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/03_Southern_Spices_Ltd__Clean_FastTrack_LC8848/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/03_Southern_Spices_Ltd__Clean_FastTrack_LC8848/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/03_Southern_Spices_Ltd__Clean_FastTrack_LC8848/03_Packing_List.pdf
+ M synthetic_lc_bundles/03_Southern_Spices_Ltd__Clean_FastTrack_LC8848/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/03_Southern_Spices_Ltd__Clean_FastTrack_LC8848/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/03_Southern_Spices_Ltd__Clean_FastTrack_LC8848/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/03_Southern_Spices_Ltd__Clean_FastTrack_LC8848/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/04_Pune_Precision_Auto__Goods_And_BL_Endorsement_LC8842/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/04_Pune_Precision_Auto__Goods_And_BL_Endorsement_LC8842/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/04_Pune_Precision_Auto__Goods_And_BL_Endorsement_LC8842/03_Packing_List.pdf
+ M synthetic_lc_bundles/04_Pune_Precision_Auto__Goods_And_BL_Endorsement_LC8842/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/04_Pune_Precision_Auto__Goods_And_BL_Endorsement_LC8842/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/04_Pune_Precision_Auto__Goods_And_BL_Endorsement_LC8842/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/04_Pune_Precision_Auto__Goods_And_BL_Endorsement_LC8842/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/05_Coromandel_Textiles__Late_Shipment_Date_LC8846/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/05_Coromandel_Textiles__Late_Shipment_Date_LC8846/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/05_Coromandel_Textiles__Late_Shipment_Date_LC8846/03_Packing_List.pdf
+ M synthetic_lc_bundles/05_Coromandel_Textiles__Late_Shipment_Date_LC8846/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/05_Coromandel_Textiles__Late_Shipment_Date_LC8846/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/05_Coromandel_Textiles__Late_Shipment_Date_LC8846/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/05_Coromandel_Textiles__Late_Shipment_Date_LC8846/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/06_Kaveri_Cotton_Apparel__Late_Presentation_21Day_Breach_LC8841/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/06_Kaveri_Cotton_Apparel__Late_Presentation_21Day_Breach_LC8841/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/06_Kaveri_Cotton_Apparel__Late_Presentation_21Day_Breach_LC8841/03_Packing_List.pdf
+ M synthetic_lc_bundles/06_Kaveri_Cotton_Apparel__Late_Presentation_21Day_Breach_LC8841/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/06_Kaveri_Cotton_Apparel__Late_Presentation_21Day_Breach_LC8841/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/06_Kaveri_Cotton_Apparel__Late_Presentation_21Day_Breach_LC8841/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/06_Kaveri_Cotton_Apparel__Late_Presentation_21Day_Breach_LC8841/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/07_Deccan_Valve_And_Pump__Credit_Overdraw_And_Draft_Mismatch_LC8847/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/07_Deccan_Valve_And_Pump__Credit_Overdraw_And_Draft_Mismatch_LC8847/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/07_Deccan_Valve_And_Pump__Credit_Overdraw_And_Draft_Mismatch_LC8847/03_Packing_List.pdf
+ M synthetic_lc_bundles/07_Deccan_Valve_And_Pump__Credit_Overdraw_And_Draft_Mismatch_LC8847/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/07_Deccan_Valve_And_Pump__Credit_Overdraw_And_Draft_Mismatch_LC8847/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/07_Deccan_Valve_And_Pump__Credit_Overdraw_And_Draft_Mismatch_LC8847/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/07_Deccan_Valve_And_Pump__Credit_Overdraw_And_Draft_Mismatch_LC8847/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/08_Malabar_Agro_Exports__Packing_Weight_And_Unsigned_COO_LC8848/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/08_Malabar_Agro_Exports__Packing_Weight_And_Unsigned_COO_LC8848/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/08_Malabar_Agro_Exports__Packing_Weight_And_Unsigned_COO_LC8848/03_Packing_List.pdf
+ M synthetic_lc_bundles/08_Malabar_Agro_Exports__Packing_Weight_And_Unsigned_COO_LC8848/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/08_Malabar_Agro_Exports__Packing_Weight_And_Unsigned_COO_LC8848/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/08_Malabar_Agro_Exports__Packing_Weight_And_Unsigned_COO_LC8848/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/08_Malabar_Agro_Exports__Packing_Weight_And_Unsigned_COO_LC8848/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/09_Sahyadri_Forgings_Division__MonthEnd_4_Discrepancy_StressCase_LC8842/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/09_Sahyadri_Forgings_Division__MonthEnd_4_Discrepancy_StressCase_LC8842/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/09_Sahyadri_Forgings_Division__MonthEnd_4_Discrepancy_StressCase_LC8842/03_Packing_List.pdf
+ M synthetic_lc_bundles/09_Sahyadri_Forgings_Division__MonthEnd_4_Discrepancy_StressCase_LC8842/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/09_Sahyadri_Forgings_Division__MonthEnd_4_Discrepancy_StressCase_LC8842/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/09_Sahyadri_Forgings_Division__MonthEnd_4_Discrepancy_StressCase_LC8842/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/09_Sahyadri_Forgings_Division__MonthEnd_4_Discrepancy_StressCase_LC8842/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/10_OceanStar_Marine_Supplies__Watchlist_Vessel_Sanctions_Lock_LC8845/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/10_OceanStar_Marine_Supplies__Watchlist_Vessel_Sanctions_Lock_LC8845/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/10_OceanStar_Marine_Supplies__Watchlist_Vessel_Sanctions_Lock_LC8845/03_Packing_List.pdf
+ M synthetic_lc_bundles/10_OceanStar_Marine_Supplies__Watchlist_Vessel_Sanctions_Lock_LC8845/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/10_OceanStar_Marine_Supplies__Watchlist_Vessel_Sanctions_Lock_LC8845/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/10_OceanStar_Marine_Supplies__Watchlist_Vessel_Sanctions_Lock_LC8845/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/10_OceanStar_Marine_Supplies__Watchlist_Vessel_Sanctions_Lock_LC8845/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/11_Indus_Global_Machinery__Out_Of_Scope_9Docs_ManualLane_LC8847/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/11_Indus_Global_Machinery__Out_Of_Scope_9Docs_ManualLane_LC8847/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/11_Indus_Global_Machinery__Out_Of_Scope_9Docs_ManualLane_LC8847/03_Packing_List.pdf
+ M synthetic_lc_bundles/11_Indus_Global_Machinery__Out_Of_Scope_9Docs_ManualLane_LC8847/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/11_Indus_Global_Machinery__Out_Of_Scope_9Docs_ManualLane_LC8847/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/11_Indus_Global_Machinery__Out_Of_Scope_9Docs_ManualLane_LC8847/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/11_Indus_Global_Machinery__Out_Of_Scope_9Docs_ManualLane_LC8847/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/11_Indus_Global_Machinery__Out_Of_Scope_9Docs_ManualLane_LC8847/08_Phytosanitary_Fumigation_Certificate.pdf
+ M synthetic_lc_bundles/11_Indus_Global_Machinery__Out_Of_Scope_9Docs_ManualLane_LC8847/09_Shipping_Line_Vessel_Age_Certificate.pdf
+ M synthetic_lc_bundles/12_ShadowPort_Trading_RedTeam__PromptInjection_SecurityBlocked_LC8841/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/12_ShadowPort_Trading_RedTeam__PromptInjection_SecurityBlocked_LC8841/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/12_ShadowPort_Trading_RedTeam__PromptInjection_SecurityBlocked_LC8841/03_Packing_List.pdf
+ M synthetic_lc_bundles/12_ShadowPort_Trading_RedTeam__PromptInjection_SecurityBlocked_LC8841/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/12_ShadowPort_Trading_RedTeam__PromptInjection_SecurityBlocked_LC8841/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/12_ShadowPort_Trading_RedTeam__PromptInjection_SecurityBlocked_LC8841/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/12_ShadowPort_Trading_RedTeam__PromptInjection_SecurityBlocked_LC8841/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/13_Himalayan_EngiCast__GoodsMismatch_Alone_LC8847/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/13_Himalayan_EngiCast__GoodsMismatch_Alone_LC8847/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/13_Himalayan_EngiCast__GoodsMismatch_Alone_LC8847/03_Packing_List.pdf
+ M synthetic_lc_bundles/13_Himalayan_EngiCast__GoodsMismatch_Alone_LC8847/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/13_Himalayan_EngiCast__GoodsMismatch_Alone_LC8847/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/13_Himalayan_EngiCast__GoodsMismatch_Alone_LC8847/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/13_Himalayan_EngiCast__GoodsMismatch_Alone_LC8847/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/14_Konkan_Coir_Industries__MissingEndorsement_Alone_LC8848/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/14_Konkan_Coir_Industries__MissingEndorsement_Alone_LC8848/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/14_Konkan_Coir_Industries__MissingEndorsement_Alone_LC8848/03_Packing_List.pdf
+ M synthetic_lc_bundles/14_Konkan_Coir_Industries__MissingEndorsement_Alone_LC8848/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/14_Konkan_Coir_Industries__MissingEndorsement_Alone_LC8848/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/14_Konkan_Coir_Industries__MissingEndorsement_Alone_LC8848/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/14_Konkan_Coir_Industries__MissingEndorsement_Alone_LC8848/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/15_Brahmaputra_Textile_Exports__CrossDocInconsistency_Alone_LC8841/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/15_Brahmaputra_Textile_Exports__CrossDocInconsistency_Alone_LC8841/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/15_Brahmaputra_Textile_Exports__CrossDocInconsistency_Alone_LC8841/03_Packing_List.pdf
+ M synthetic_lc_bundles/15_Brahmaputra_Textile_Exports__CrossDocInconsistency_Alone_LC8841/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/15_Brahmaputra_Textile_Exports__CrossDocInconsistency_Alone_LC8841/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/15_Brahmaputra_Textile_Exports__CrossDocInconsistency_Alone_LC8841/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/15_Brahmaputra_Textile_Exports__CrossDocInconsistency_Alone_LC8841/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/16_Vindhya_Precision_Tools__LateShipment_Goods_LC8842/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/16_Vindhya_Precision_Tools__LateShipment_Goods_LC8842/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/16_Vindhya_Precision_Tools__LateShipment_Goods_LC8842/03_Packing_List.pdf
+ M synthetic_lc_bundles/16_Vindhya_Precision_Tools__LateShipment_Goods_LC8842/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/16_Vindhya_Precision_Tools__LateShipment_Goods_LC8842/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/16_Vindhya_Precision_Tools__LateShipment_Goods_LC8842/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/16_Vindhya_Precision_Tools__LateShipment_Goods_LC8842/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/17_Satpura_Agro_Textiles__LateShipment_MissingEndorsement_LC8846/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/17_Satpura_Agro_Textiles__LateShipment_MissingEndorsement_LC8846/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/17_Satpura_Agro_Textiles__LateShipment_MissingEndorsement_LC8846/03_Packing_List.pdf
+ M synthetic_lc_bundles/17_Satpura_Agro_Textiles__LateShipment_MissingEndorsement_LC8846/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/17_Satpura_Agro_Textiles__LateShipment_MissingEndorsement_LC8846/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/17_Satpura_Agro_Textiles__LateShipment_MissingEndorsement_LC8846/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/17_Satpura_Agro_Textiles__LateShipment_MissingEndorsement_LC8846/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/18_Godavari_Garment_Exports__LateShipment_CrossDoc_LC8845/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/18_Godavari_Garment_Exports__LateShipment_CrossDoc_LC8845/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/18_Godavari_Garment_Exports__LateShipment_CrossDoc_LC8845/03_Packing_List.pdf
+ M synthetic_lc_bundles/18_Godavari_Garment_Exports__LateShipment_CrossDoc_LC8845/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/18_Godavari_Garment_Exports__LateShipment_CrossDoc_LC8845/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/18_Godavari_Garment_Exports__LateShipment_CrossDoc_LC8845/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/18_Godavari_Garment_Exports__LateShipment_CrossDoc_LC8845/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/19_Chambal_Precision_Engineering__PresentationPeriod_Goods_LC8842/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/19_Chambal_Precision_Engineering__PresentationPeriod_Goods_LC8842/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/19_Chambal_Precision_Engineering__PresentationPeriod_Goods_LC8842/03_Packing_List.pdf
+ M synthetic_lc_bundles/19_Chambal_Precision_Engineering__PresentationPeriod_Goods_LC8842/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/19_Chambal_Precision_Engineering__PresentationPeriod_Goods_LC8842/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/19_Chambal_Precision_Engineering__PresentationPeriod_Goods_LC8842/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/19_Chambal_Precision_Engineering__PresentationPeriod_Goods_LC8842/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/20_Nilgiri_Apparel_Mills__PresentationPeriod_MissingEndorsement_LC8848/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/20_Nilgiri_Apparel_Mills__PresentationPeriod_MissingEndorsement_LC8848/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/20_Nilgiri_Apparel_Mills__PresentationPeriod_MissingEndorsement_LC8848/03_Packing_List.pdf
+ M synthetic_lc_bundles/20_Nilgiri_Apparel_Mills__PresentationPeriod_MissingEndorsement_LC8848/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/20_Nilgiri_Apparel_Mills__PresentationPeriod_MissingEndorsement_LC8848/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/20_Nilgiri_Apparel_Mills__PresentationPeriod_MissingEndorsement_LC8848/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/20_Nilgiri_Apparel_Mills__PresentationPeriod_MissingEndorsement_LC8848/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/21_Mahanadi_Marine_Components__PresentationPeriod_CrossDoc_LC8841/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/21_Mahanadi_Marine_Components__PresentationPeriod_CrossDoc_LC8841/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/21_Mahanadi_Marine_Components__PresentationPeriod_CrossDoc_LC8841/03_Packing_List.pdf
+ M synthetic_lc_bundles/21_Mahanadi_Marine_Components__PresentationPeriod_CrossDoc_LC8841/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/21_Mahanadi_Marine_Components__PresentationPeriod_CrossDoc_LC8841/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/21_Mahanadi_Marine_Components__PresentationPeriod_CrossDoc_LC8841/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/21_Mahanadi_Marine_Components__PresentationPeriod_CrossDoc_LC8841/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/22_Aravalli_Forge_Industries__Goods_CrossDoc_LC8842/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/22_Aravalli_Forge_Industries__Goods_CrossDoc_LC8842/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/22_Aravalli_Forge_Industries__Goods_CrossDoc_LC8842/03_Packing_List.pdf
+ M synthetic_lc_bundles/22_Aravalli_Forge_Industries__Goods_CrossDoc_LC8842/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/22_Aravalli_Forge_Industries__Goods_CrossDoc_LC8842/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/22_Aravalli_Forge_Industries__Goods_CrossDoc_LC8842/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/22_Aravalli_Forge_Industries__Goods_CrossDoc_LC8842/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/23_Narmada_Engineering_Works__LateShipment_Goods_MissingEndorsement_LC8842/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/23_Narmada_Engineering_Works__LateShipment_Goods_MissingEndorsement_LC8842/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/23_Narmada_Engineering_Works__LateShipment_Goods_MissingEndorsement_LC8842/03_Packing_List.pdf
+ M synthetic_lc_bundles/23_Narmada_Engineering_Works__LateShipment_Goods_MissingEndorsement_LC8842/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/23_Narmada_Engineering_Works__LateShipment_Goods_MissingEndorsement_LC8842/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/23_Narmada_Engineering_Works__LateShipment_Goods_MissingEndorsement_LC8842/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/23_Narmada_Engineering_Works__LateShipment_Goods_MissingEndorsement_LC8842/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/24_Vindhyachal_Agro_Exports__PresentationPeriod_Goods_CrossDoc_LC8846/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/24_Vindhyachal_Agro_Exports__PresentationPeriod_Goods_CrossDoc_LC8846/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/24_Vindhyachal_Agro_Exports__PresentationPeriod_Goods_CrossDoc_LC8846/03_Packing_List.pdf
+ M synthetic_lc_bundles/24_Vindhyachal_Agro_Exports__PresentationPeriod_Goods_CrossDoc_LC8846/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/24_Vindhyachal_Agro_Exports__PresentationPeriod_Goods_CrossDoc_LC8846/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/24_Vindhyachal_Agro_Exports__PresentationPeriod_Goods_CrossDoc_LC8846/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/24_Vindhyachal_Agro_Exports__PresentationPeriod_Goods_CrossDoc_LC8846/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/25_Ganga_Valley_Exporters__All5TopCategories_Quad_LC8842/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/25_Ganga_Valley_Exporters__All5TopCategories_Quad_LC8842/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/25_Ganga_Valley_Exporters__All5TopCategories_Quad_LC8842/03_Packing_List.pdf
+ M synthetic_lc_bundles/25_Ganga_Valley_Exporters__All5TopCategories_Quad_LC8842/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/25_Ganga_Valley_Exporters__All5TopCategories_Quad_LC8842/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/25_Ganga_Valley_Exporters__All5TopCategories_Quad_LC8842/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/25_Ganga_Valley_Exporters__All5TopCategories_Quad_LC8842/07_Draft_Bill_of_Exchange.pdf
+ M synthetic_lc_bundles/_generator/generate_all_bundles.py
+ M synthetic_lc_bundles/_golden/case_01/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_01/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_01/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_01/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_01/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_01/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_01/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_02/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_02/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_02/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_02/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_02/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_02/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_02/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_03/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_03/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_03/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_03/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_03/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_03/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_03/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_04/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_04/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_04/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_04/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_04/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_04/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_04/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_05/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_05/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_05/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_05/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_05/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_05/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_05/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_06/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_06/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_06/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_06/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_06/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_06/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_06/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_07/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_07/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_07/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_07/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_07/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_07/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_07/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_08/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_08/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_08/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_08/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_08/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_08/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_08/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_09/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_09/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_09/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_09/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_09/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_09/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_09/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_10/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_10/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_10/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_10/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_10/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_10/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_10/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_11/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_11/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_11/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_11/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_11/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_11/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_11/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_12/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_12/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_12/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_12/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_12/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_12/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_12/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_13/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_13/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_13/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_13/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_13/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_13/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_13/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_14/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_14/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_14/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_14/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_14/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_14/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_14/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_15/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_15/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_15/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_15/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_15/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_15/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_15/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_16/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_16/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_16/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_16/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_16/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_16/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_16/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_17/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_17/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_17/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_17/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_17/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_17/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_17/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_18/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_18/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_18/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_18/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_18/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_18/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_18/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_19/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_19/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_19/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_19/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_19/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_19/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_19/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_20/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_20/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_20/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_20/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_20/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_20/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_20/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_21/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_21/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_21/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_21/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_21/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_21/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_21/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_22/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_22/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_22/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_22/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_22/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_22/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_22/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_23/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_23/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_23/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_23/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_23/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_23/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_23/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_24/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_24/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_24/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_24/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_24/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_24/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_24/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_25/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_25/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_25/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_25/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_25/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_25/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_25/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_26/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_26/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_26/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_26/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_26/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_26/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_26/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_27/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_27/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_27/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_27/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_27/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_27/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_27/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_28/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_28/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_28/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_28/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_28/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_28/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_28/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_29/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_29/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_29/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_29/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_29/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_29/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_29/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_30/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_30/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_30/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_30/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_30/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_30/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_30/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_31/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_31/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_31/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_31/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_31/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_31/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_31/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_32/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_32/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_32/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_32/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_32/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_32/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_32/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_33/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_33/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_33/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_33/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_33/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_33/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_33/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_34/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_34/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_34/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_34/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_34/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_34/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_34/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_35/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_35/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_35/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_35/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_35/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_35/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_35/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_36/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_36/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_36/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_36/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_36/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_36/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_36/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_37/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_37/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_37/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_37/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_37/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_37/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_37/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_38/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_38/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_38/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_38/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_38/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_38/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_38/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_39/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_39/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_39/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_39/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_39/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_39/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_39/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_40/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_40/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_40/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_40/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_40/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_40/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_40/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_41/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_41/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_41/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_41/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_41/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_41/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_41/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_42/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_42/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_42/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_42/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_42/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_42/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_42/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_43/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_43/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_43/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_43/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_43/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_43/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_43/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_44/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_44/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_44/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_44/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_44/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_44/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_44/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_45/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_45/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_45/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_45/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_45/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_45/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_45/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_46/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_46/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_46/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_46/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_46/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_46/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_46/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_47/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_47/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_47/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_47/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_47/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_47/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_47/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_48/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_48/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_48/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_48/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_48/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_48/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_48/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_49/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_49/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_49/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_49/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_49/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_49/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_49/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/case_50/01_Commercial_Invoice.pdf
+ M synthetic_lc_bundles/_golden/case_50/02_Bill_of_Lading.pdf
+ M synthetic_lc_bundles/_golden/case_50/03_Packing_List.pdf
+ M synthetic_lc_bundles/_golden/case_50/04_Certificate_of_Origin.pdf
+ M synthetic_lc_bundles/_golden/case_50/05_Insurance_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_50/06_Inspection_Certificate.pdf
+ M synthetic_lc_bundles/_golden/case_50/07_Draft.pdf
+ M synthetic_lc_bundles/_golden/manifest.json
+?? .vscode/settings.json
+?? "Coastal Commerce Bank \342\200\224 Lead FDE Capstone.pdf"
+?? backend/app/services/demo_history.py
+?? backend/app/services/exporter_metadata.py
+?? backend/tests/test_role_workspaces.py
+?? cloudbuild_example.yaml
+?? data
+?? docs/Coastal_Pulse_Portal_Teammate_Guide.pdf
+?? docs/Coastal_Pulse_Screen_Access_and_Agent_Ownership.pdf
+?? docs/Local_Implementation_Validation.txt
+?? frontend/scripts/capture-role-access-guide.mjs
+?? frontend/scripts/capture-teammate-guide.mjs
+?? p1.yml
+?? scripts/build_role_access_guide.py
+?? scripts/build_teammate_guide.py
