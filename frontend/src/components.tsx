@@ -237,9 +237,13 @@ export function Copilot({
           lc_id: isQueue ? selectedCase || null : lcId,
           lens,
           context: isQueue ? "portal_assistant" : context,
-          ...(isQueue
+          ...(context !== "workbench"
             ? {
-                current_page: "/queue",
+                current_page: isQueue
+                  ? "/queue"
+                  : ["cfo", "ciso", "cro"].includes(context)
+                    ? "/exec/" + context
+                    : "/" + context,
                 history: messages
                   .filter((m) => m.text)
                   .slice(-4)
@@ -340,7 +344,7 @@ export function Copilot({
                 ? "Portal Assistant"
                 : context === "workbench"
                   ? "Evidence Copilot"
-                  : context.toUpperCase() + " Copilot"}
+                  : "Portal Assistant"}
             </>
           )}
         </h3>
@@ -477,12 +481,12 @@ export function Copilot({
                 “{c.verbatim_quote}”
                 <cite>
                   {c.doc_name}
-                  {!isQueue && ` · p${c.page_number}`}
+                  {context === "workbench" && ` · p${c.page_number}`}
                 </cite>
               </blockquote>
             ))}
             {m.gateway && <ModelBadge gateway={m.gateway} />}
-            {isQueue &&
+            {context !== "workbench" &&
               m.actions?.map((action: any) => (
                 <Link
                   className="copilot-action"

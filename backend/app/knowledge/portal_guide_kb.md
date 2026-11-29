@@ -1,13 +1,12 @@
 # Portal Navigation & Role-Based Workflows
-Version: 1.0.0. Scope: current local Coastal Pulse UI. These records are the authoritative portal guidance; Next fields are application routes, not automation tools.
+Version: 2.0.0. Reviewed: 29 November 2026. Scope: current local Coastal Pulse UI. These records are the authoritative portal guidance; Next fields are application routes, not automation tools.
 
 ## welcome | Find your next step
 Roles: ALL
 Category: Getting started
 Keywords: start welcome overview navigate where next portal
 Q: Where should I start in Coastal Pulse?
-A: Use the sidebar to open your workspace. Trade Operations starts in Triage Queue. CFO, CISO and CRO use their corresponding executive dashboard. Portal Assistant explains the portal and business process; it does not make legal decisions or execute banking actions.
-Next: /queue | Open Triage Queue
+A: Start in your signed-in workspace. Trade Operations lands in Triage Queue; Finance in Commercial & FinOps; Security in Security & Residency; Risk & Assurance in Model Risk & Audit. Each sidebar contains only that role’s permitted screens. Portal Assistant explains navigation and workflows but cannot execute business actions.
 
 ## assistant_voice | Read answers aloud and dictate questions
 Roles: ALL
@@ -21,21 +20,21 @@ Roles: ALL
 Category: Getting started
 Keywords: login account persona sso sign in switch role permissions
 Q: How do I switch my role or account?
-A: Select Switch persona at the bottom of the desktop sidebar, or select your avatar in the header on mobile. Choose Trade Operations, Finance, Security or Risk & Assurance, then Enter local workbench. This is a local persona simulator; enterprise SSO is not connected. Each account is scoped to its permitted centre.
+A: Open your profile chip in the top-right header and choose Switch Demo Persona. Select Trade Operations • Senior CDCS, Finance • CFO, Security • CISO, or Risk & Assurance • CRO to sign in directly to that workspace. Theme and interface-sound preferences are preserved. Return to Entry Screen (Sign Out) ends the session. The desktop sidebar Switch persona also returns to entry. This is a demo persona simulator, not enterprise SSO; switching is explicit and does not grant your current session another role’s permissions.
 
 ## permissions | Understand role permissions
 Roles: ALL
 Category: Getting started
 Keywords: permission forbidden access denied roles who can checker cfo ciso cro
 Q: Which actions can each role perform?
-A: Workspaces are role-separated: CHECKER has queue, Case Workbench, Prompt Feedback and Portal Assistant; CFO has Commercial & FinOps, read-only SLA & Volume Pulse and Portal Assistant; CISO has Security & Residency, Gateway & Sandbox Trace, read-only Security Envelope and Portal Assistant; CRO has Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit and Portal Assistant. Only CHECKER and CRO can inspect case PDFs; CRO is a read-only second-line auditor. Only a qualified Trade Operations checker can upload, confirm or dismiss findings and attest. Checkers and CRO can propose prompt revisions; only CRO can activate or restore them. CFO owns financial APIs, CISO owns security tests, and CRO owns audit reconstruction. Use the topbar Switch Demo Persona menu to enter another workspace. Unauthorized routes redirect to your own landing page.
+A: The sidebar is role-separated, with no locked cross-role dashboard links. CHECKER has Triage Queue, dynamic Case Workbench, Prompt Feedback and Portal Assistant. CFO has Commercial & FinOps, read-only SLA & Volume Pulse and Portal Assistant. CISO has Security & Residency, Gateway & Sandbox Trace, read-only Security Envelope and Portal Assistant. CRO has Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit and Portal Assistant. Only CHECKER submits bundles, assigns checkers, runs synthetic AI pre-checks and performs qualified review or attestation. CRO audits cases read-only and governs prompt activation. CFO cannot open workbenches, agents or prompts; CISO cannot open the queue or workbenches; CHECKER cannot open agents or executive dashboards. Unauthorized URLs redirect to the role’s landing page with a brief notice. API guards enforce sensitive actions separately.
 
 ## queue | Search and prioritize presentations
-Roles: ALL
+Roles: CHECKER
 Category: Navigation
 Keywords: queue search sort filter lane expiring worklist triage
 Q: How do I find a presentation?
-A: Open Triage Queue, search by exporter or LC identifier, choose a lane filter, and select Expiring first or Newest first. Open workbench on a presentation to inspect documents and citations. Queue counts come from your centre's database records. A one-day turnaround is a pilot target, not a measured result.
+A: Open Triage Queue. Search by exporter or LC identifier, choose a lane filter, and select Expiring first or Newest first. Three summary cards filter Fast-Track Ready, Cited Pre-Check and Sanctions Hold. All bundles counts every presentation in your centre, while search narrows the displayed results. Eight cases appear per page, with numbered pages and Previous/Next controls. Open workbench on a case to inspect PDFs and citations. The two status badges show the digital 2 PM hold waived and the noisy 2023 auto-check suppressed. One working day is a target, not measured turnaround.
 Next: /queue | Open Triage Queue
 
 ## upload | Upload a digital bundle
@@ -47,11 +46,11 @@ A: Triage Queue already contains synthetic customer submissions with extraction,
 Next: /queue | Upload from Triage Queue
 
 ## evidence | Inspect a cited source
-Roles: ALL
+Roles: CHECKER,CRO
 Category: Document review
 Keywords: pdf compare citation quote highlight source page line documents tabs
 Q: How do I verify a finding against the PDF?
-A: Open the presentation workbench. Select an observation or View source to jump to its document and page. Compare the LC clause against the verbatim evidence, inspect the highlighted PDF text, and expand Indexed source text for exact page and line references. Document tabs and page controls let you inspect the rest of the bundle. A matching quote proves where the text occurs; human examination determines its significance.
+A: Trade Operations opens Case Workbench from the queue; CRO opens a case from QA Case Audit in a second-line read-only view. Inspect the Extracted evidence comparison table against trusted LC terms. Select a source or Compare counterpart to choose the relevant PDF, page and highlighted quote. Document tabs are ordered with Commercial Invoice first, followed by Bill of Lading, Packing List, Certificate of Origin, Insurance Certificate, Inspection Certificate and Draft. Use page controls and Indexed source text to examine the complete bundle. Exact source occurrence is not an automatic legal verdict.
 Next: /queue | Select a presentation
 
 ## review | Confirm or dismiss an observation
@@ -66,7 +65,7 @@ Roles: CHECKER
 Category: Document review
 Keywords: timer floor time heartbeat 180 seconds three minutes idle disabled attest
 Q: Why is the attestation button disabled or the clock paused?
-A: At least 180 seconds of active source review is required. Keep the workbench visible and focused while examining evidence; foreground activity heartbeats receive bounded server-side time credit. An idle or hidden tab earns no credit. Review all pending flags and select the CDCS legal attestation checkbox. Sanctions, security, manual and pending lanes require separate authorized review and cannot use this completion flow.
+A: The visible clock advances every second during active, visible and focused source review. It pauses when the tab is hidden, unfocused or idle. The backend still verifies review credit through five-second heartbeats; the display can preview only the current verification window and never unlocks attestation by itself. At 03:00 it may briefly say Confirming review time with the server. At least 180 server-confirmed seconds, all findings reviewed, the CDCS checkbox and an eligible lane are required. Sanctions, security, manual and pending routes cannot use ordinary completion. A failed heartbeat stops the preview until synchronization resumes.
 
 ## attest | Attest and copy cited notes
 Roles: CHECKER
@@ -84,59 +83,59 @@ A: An attested review is sealed. Reopen the workbench to inspect the recorded ev
 Next: /queue | Return to Triage Queue
 
 ## sanctions | Handle a sanctions hold
-Roles: ALL
+Roles: CHECKER,CRO
 Category: Troubleshooting
 Keywords: sanctions locked vessel hit financial crime clear hold match
 Q: What should I do with a potential sanctions match?
-A: Inspect the Financial Crime hold card and screening reference in the workbench. Fast-Track remains locked. Refer the potential match to the bank's authorized Financial Crime analyst through its existing process. This portal has no sanctions clearance action; changing persona or dismissing discrepancy findings does not release a sanctions hold.
+A: Inspect the workbench’s Financial Crime hold and screening reference. CHECKER performs permitted source examination; CRO inspects the same evidence in read-only QA audit mode. Fast-Track remains locked. Refer a potential match to the authorized Financial Crime analyst through the bank’s existing process. This portal has no sanctions clearance action; switching persona or dismissing discrepancy findings does not release a sanctions hold.
 Next: /queue | Inspect held presentations
 
 ## manual | Handle a manual or security route
-Roles: ALL
+Roles: CHECKER,CRO
 Category: Troubleshooting
 Keywords: manual standard blocked security scanned tiff evidence gaps unknown incomplete
 Q: Why was a bundle sent to manual review or security quarantine?
-A: Inspect the workbench routing badge, supervised trace and Evidence gaps. Scans, unknown or duplicate document types, incomplete evidence, more than seven documents and currency conflicts require manual examination. Injection or hidden-text detections are security blocks. Follow the authorized manual or security process; do not try to bypass the hold with attestation.
+A: Inspect the case’s routing badge, saved trace and evidence gaps. Scans, unknown or duplicate document types, incomplete evidence, more than seven documents and currency conflicts require manual examination. Injection or hidden-text detections are security blocks. CHECKER follows the separate manual process; CRO records second-line assurance observations without reviewing or attesting on the checker’s behalf. The assistant cannot bypass a hold.
 Next: /queue | Inspect the presentation route
 
 ## processing | Follow an in-progress pre-check
-Roles: ALL
+Roles: CHECKER,CRO
 Category: Troubleshooting
 Keywords: pending processing waiting precheck running progress unfinished pipeline
 Q: What should I do while a pre-check is still running?
-A: PRECHECK_PENDING means the supervised pipeline has not completed. Wait for the upload's live trace to finish, or inspect Agent Orchestrator for recorded execution steps. Refresh Triage Queue to inspect the resulting route. Do not attempt attestation before processing completes. If processing remains unavailable, ask the local operator to inspect backend health and runtime logs; the assistant cannot restart or override the pipeline.
-Next: /agents | Inspect Agent Orchestrator
+A: PRECHECK_PENDING means the supervised pipeline has not completed. CHECKER follows the submission trace or saved workbench trace and refreshes Triage Queue. CRO can inspect case traces through Orchestrator & 50-PDF Eval or the read-only QA workbench. Do not attempt attestation before processing completes. If processing remains unavailable, ask the project operator to inspect backend health and runtime logs; the assistant cannot restart or override it.
+Next: /queue | Inspect case status
 
 ## agents | Inspect the supervised pipeline
 Roles: CISO,CRO
 Category: Navigation
 Keywords: agents orchestrator topology trace critique saves quality pipeline
 Q: Where can I inspect agent activity and critique saves?
-A: Open Agent Orchestrator. Inspect the supervised processing stages, select a presentation's execution trace, and select Inspect critique saves for intercepted noise or unsupported evidence. The synthetic scorecard is a local regression result; live-model precision, recall and shadow agreement remain unmeasured. The outage toggle affects the next copilot action, not an already completed trace.
+A: CISO opens Gateway & Sandbox Trace; CRO opens Orchestrator & 50-PDF Eval. Inspect the supervisor topology and eight processing nodes, saved per-case execution traces, critique saves and quality targets. Evaluate 50 PDF bundles checks the separate rendered golden set without model calls. Diagnostic scores are not live-model accuracy or shadow agreement. This is an inspection and diagnostic workspace, not permission to reconfigure agents, disable critics or bypass routing. Gateway resilience controls are demonstrations; changing a toggle does not rerun a completed presentation or alter global provider settings.
 Next: /agents | Open Agent Orchestrator
 
 ## prompts | Propose a prompt revision
-Roles: CHECKER,CRO
+Roles: CHECKER
 Category: Navigation
 Keywords: prompt studio tune revision feedback candidate benchmark tier diff
 Q: How do I improve the response guidance?
-A: Open Prompt Studio. Inspect code-locked Tier 1, edit Tier 2 guidance and enter checker feedback in Prompt Tuner. Select Propose revision & benchmark. Compare the proposed content and diff before considering activation. The tuner uses centre-scoped dismissed-finding feedback. Synthetic checks do not establish candidate live-model quality.
-Next: /prompts | Open Prompt Studio
+A: Open Prompt Feedback. Inspect locked Tier 1, response lenses and active Tier 2 guidance. Edit proposed Tier 2 text and enter a substantive checker correction in Prompt Tuner, then choose Propose revision & benchmark. Inspect the candidate diff and saved versions. CRO Approval Required to Activate replaces activation/restore controls for CHECKER. Proposing does not activate a prompt, modify Tier 1 or establish live-model quality.
+Next: /prompts | Open Prompt Feedback
 
 ## rollback | Activate or restore a prompt version
 Roles: CRO
 Category: Risk & audit
 Keywords: activate rollback restore version prompt history
 Q: How can CRO activate or roll back a prompt version?
-A: In Prompt Studio inspect the candidate diff and scorecard, then use Activate local prompt candidate. Version history offers Restore on saved versions. Only CRO can change the active version. Tier 1 remains code-locked and revisions remain available for rollback. Local activation does not establish independent live-model validation.
-Next: /prompts | Review prompt versions
+A: In Prompt Governance inspect a candidate’s content, diff, provenance and local scorecard. Use Activate local prompt candidate to select it; Version history offers Restore for a saved inactive version. Only CRO can activate or restore. Tier 1 remains code-locked. The structured scorecard does not measure candidate behavior on a live model, and activation is not production bank rollout approval.
+Next: /prompts | Open Prompt Governance
 
 ## finance | Explore ROI and actual AI costs
 Roles: CFO
 Category: Finance
 Keywords: cfo finance roi payback cost spending ledger tokens base half sensitivity
 Q: Where do I check financial value and AI spend?
-A: Open Commercial & FinOps. Switch Base 18 min and Half-right 9 min to inspect the payback curve and exact scenario arithmetic. Inspect live unit economics and the per-action ledger for provider, model, tokens, USD, INR and latency. Retention and refusal-exposure cards are separate proxies. Unknown usage requires billing reconciliation; it is not a free call.
+A: Open Commercial & FinOps. Base 18 min and Half-right 9 min are three-centre portal-scale scenarios using 1,444 LCs/month; all four scenario KPIs are labeled 3-CENTRE PORTAL SCALE. Unit economics and the per-action token ledger are actual Centre 1 prototype records labeled PILOT CENTRE 1 • LIVE, not bank-wide measured savings. Inspect provider/model, token categories, USD/INR and latency. Unknown failed usage remains unmetered pending reconciliation. CFO also has SLA & Volume Pulse for read-only queue telemetry, but no case workbench, agents, prompts, submission, assignment or review controls.
 Next: /exec/cfo | Open Commercial & FinOps
 
 ## security | Run an adversarial PDF exercise
@@ -152,7 +151,7 @@ Roles: CRO
 Category: Risk & audit
 Keywords: cro risk audit worm reconstruct download signed json packet pdf retention
 Q: How do I download an audit case?
-A: Open Model Risk & Audit, select a presentation in Case Reconstructor and select Reconstruct case. Inspect signature verification and the event timeline. Select Signed JSON or Audit PDF to download the packet. Centre scope and CRO authorization are enforced by the API. Keep the signing secret secure for archive verification.
+A: Open Model Risk & Audit. Inspect dismissal rate, the 180-second review control, attested-review and QA markers, and the signed archive. Select a Centre 1 case in Case Reconstructor, choose Reconstruct case, inspect signature verification and the event timeline, then download Signed JSON or Audit PDF. Only CRO can reconstruct these packets. For source inspection use QA Case Audit: its workbench is read-only and has no assignment, confirm/dismiss, review clock, attestation or synthetic AI-run controls.
 Next: /exec/cro | Open Model Risk & Audit
 
 ## experience | Change theme, audio or response style
@@ -160,12 +159,100 @@ Roles: ALL
 Category: Navigation
 Keywords: theme light dark audio voice briefing speed chimes lens concise teacher
 Q: How can I customize the experience?
-A: Use the header sun/moon toggle for light or dark mode. The global Sound on/off switch controls subtle interface effects for clicks, navigation, switches, completed actions and errors; its preference is saved locally. In Portal Assistant, the Audio brief player sits before Presentation context in the chat header and offers spoken playback with pause/resume and speed control. Briefing playback is an explicit separate action. Workbench copilots offer Senior CDCS concise, Junior ISBP teacher, RM early-warning draft and Executive brief lenses. A response style never changes permissions or legal authority.
+A: The header sun/moon control changes theme and the Sound on/off switch controls optional interface effects; both preferences survive persona switching. In Portal Assistant, Audio brief has pause/resume and speed control. Evidence Copilot in the workbench offers Senior CDCS concise, Junior ISBP teacher, RM early-warning and Executive brief response lenses. These are output styles, not extra login roles or permissions.
 
 ## assistant | Use Portal Assistant
 Roles: ALL
 Category: Getting started
 Keywords: assistant chat faq knowledge source help question support
 Q: What does Portal Assistant know?
-A: On the welcome screen, ask a question or use the Topic dropdown and choose an FAQ card. The Suggestions switch remembers your preference locally. Starting a chat hides these welcome controls. Use the Home button beside Send to return to the welcome screen; this clears the visible conversation. Select a presentation in the chat header for workflow-specific next steps. The RAG assistant interprets your question, retrieves the two knowledge files and adapts its prompt before generating a source-cited answer. The footer shows the actual provider/model, or Local knowledge when no LLM generated the final text. Unsupported questions receive a knowledge-gap response. The assistant cannot perform uploads, reviews, clearances or legal decisions for you.
+A: Every role has Portal Assistant. Ask a question or choose a role-eligible suggested question; the Suggestions preference is saved per user. Starting chat hides welcome suggestions, and Home clears the visible conversation. Presentation context adds verified lane, pending-findings, server-confirmed review seconds and attestation state, not unrestricted PDF search. The support pipeline retrieves these two reviewed knowledge files under the current role, generates cited guidance and checks it independently. Actions use allowed routes only. General help panels share this pipeline. Evidence Copilot is the separate document-grounded workbench chat. Neither can perform uploads, reviews, assignment, prompt activation, sanctions clearance or email for you.
+Next: /assistant | Open Portal Assistant
+
+## checker_workspace | Trade Operations workspace
+Roles: CHECKER
+Category: Getting started
+Keywords: my screens sidebar workspace navigation available access checker cdcs trade operations
+Q: Which screens can I use in Trade Operations?
+A: Your four sidebar entries are Triage Queue, Case Workbench, Prompt Feedback and Portal Assistant. Case Workbench remembers your active or last-viewed case per user and shows its short LC suffix. A fresh session prefers realistic Pune case LC-DEMO-20261128-04 when present. You can simulate customer intake, assign an unsealed case, run an enabled synthetic AI pre-check, review findings and attest as a qualified checker. You cannot open agents or executive dashboards, or activate/restore prompts.
+Next: /queue | Open Triage Queue
+
+## cfo_pulse | Read-only SLA and volume monitoring
+Roles: CFO
+Category: Navigation
+Keywords: my screens sidebar workspace cfo finance queue sla volume pulse assignment read only
+Q: Which screens can Finance use, and can I open a case?
+A: Your three entries are Commercial & FinOps, SLA & Volume Pulse and Portal Assistant. SLA & Volume Pulse shows centre-scoped lane counts, search, ordering, eight-case pagination, simulated business-hour age/deadline and current assignee. It has no Open workbench link, intake simulator or editable assignment selector. CFO cannot open source PDFs, review or attest, use agents/prompts or access another executive dashboard.
+Next: /queue | Open SLA & Volume Pulse
+
+## ciso_workspace | Security workspace
+Roles: CISO
+Category: Getting started
+Keywords: my screens sidebar workspace ciso security gateway sandbox trace access available
+Q: Which screens can Security use?
+A: Your four entries are Security & Residency, Gateway & Sandbox Trace, Security Envelope and Portal Assistant. You can run the security dashboard’s five-PDF adversarial exercise, inspect permitted saved pipeline traces/critique saves and run the 50-PDF-bundle diagnostic evaluation. Security Envelope is read-only. Queue, case workbench, CFO/CRO dashboards and operational review actions are unavailable.
+Next: /exec/ciso | Open Security & Residency
+
+## qa_audit | Second-line QA case inspection
+Roles: CRO
+Category: Document review
+Keywords: my screens sidebar workspace cro qa case audit read only risk source findings attest timer assignment
+Q: What can CRO do in QA Case Audit?
+A: Your five entries are Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit and Portal Assistant. QA Case Audit opens case workbenches under the 2nd-Line Risk & QA Audit View banner. Inspect original PDFs, citations, comparison values, sanctions/routing state, saved extraction provenance and traces; existing sealed notes are readable. There are no editable assignments, Confirm/Dismiss, synthetic AI-run, active-review timer or CDCS Attest controls. CRO is second-line assurance and cannot act as the operational checker.
+Next: /queue | Open QA Case Audit
+
+## security_envelope | Read-only prompt security inspection
+Roles: CISO
+Category: Security
+Keywords: security envelope prompts tier 1 2 code locked read only textarea versions lenses
+Q: Can CISO change prompts in Security Envelope?
+A: No. Security Envelope shows locked Tier 1, active Tier 2, response lenses and version history as read-only cards. There are no editable text areas, tuner feedback, proposal, activation or restore actions. CHECKER may propose business feedback; CRO controls activation. Security oversight does not grant first-line or model-approval powers.
+Next: /prompts | Open Security Envelope
+
+## prompt_governance | Govern a prompt revision
+Roles: CRO
+Category: Risk & audit
+Keywords: prompt governance tuner propose feedback candidate diff activate restore mrm versions
+Q: How does CRO govern a prompt revision?
+A: Open Prompt Governance to inspect Tier 1, edit proposed Tier 2 guidance, enter feedback and save a candidate with a diff and local benchmark. Review provenance and limits before choosing Activate local prompt candidate. Restore selects a saved version. Only CRO activates/restores; CHECKER only proposes, and CISO only inspects. No portal role edits Tier 1.
+Next: /prompts | Open Prompt Governance
+
+## assignment | Assign first-line work
+Roles: CHECKER
+Category: Document review
+Keywords: assign assignment checker roster unassigned workload meera arjun leela
+Q: How do I assign a case to a checker?
+A: In Triage Queue use Simulated assignment for an unsealed case to choose a fictional Centre 1 checker or Unassigned. Only CHECKER can change assignment. It records a simulated allocation with an audit event; it does not change your authenticated identity or transfer the review owner recorded by heartbeats. Attested cases cannot be reassigned.
+Next: /queue | Open Triage Queue
+
+## synthetic_ai | Run the synthetic agent pre-check
+Roles: CHECKER
+Category: Document review
+Keywords: synthetic ai run precheck analyze agent live extraction retry independent critic new presentation
+Q: How do I run the agentic AI pre-check?
+A: On an eligible synthetic case choose Run AI pre-check (synthetic) in Synthetic agent workflow. It loads only the original server-owned bundle and trusted LC fixture, creates a new presentation, and preserves the original case/review. Cited field extraction allows at most one correction; exact rules, independent sanctions screening, semantic comparison, an independent semantic critic and exact-source verification precede routing. Saved model badges and traces distinguish a completed live run from diagnostic or incomplete analysis. The scoped feature flag must be enabled; unsupported or incomplete analysis requires manual verification. CRO cannot run this action.
+Next: /queue | Select a synthetic case
+
+## rm_alert | Draft an early RM discrepancy alert
+Roles: CHECKER
+Category: Document review
+Keywords: rm relationship manager early warning alert day 1 cure notice draft confirmed discrepancy email copy
+Q: How can I draft an early RM discrepancy alert?
+A: After at least one finding is CONFIRMED, choose Draft Early RM Discrepancy Alert in Case Workbench. The modal prepares a Day-1 cure notice to the Relationship Manager containing only confirmed finding titles, LC clauses, exact document/page/line quotes and LC expiry. Inspect it and use Copy RM Alert Draft. Checker-Approved Copy Only • Zero Automated Exporter Email means no email or exporter message is sent. It is not a final refusal or payment decision.
+Next: /queue | Select the reviewed case
+
+## realistic_pdfs | Find the realistic source documents
+Roles: CHECKER,CRO
+Category: Document review
+Keywords: realistic attractive colored headings bland plain invoice pdf bundles preloaded old original git local live
+Q: Where are the realistic PDFs in the preloaded cases?
+A: The 25 LC-DEMO-20261128-01 through -25 scenario cases use the PDFs from synthetic_lc_bundles. Untouched older primary examples such as LC-2026-8842 are also connected to the matching realistic bundle; already reviewed or attested cases keep their archived evidence. Open the workbench and select Commercial Invoice, which opens first by default. The viewer renders the stored PDF unchanged, including colored headings. Different styling usually means a different source document or older deployment, not a restyling option. Follow document names and citations and check the same case/file when comparing local and live.
+Next: /queue | Find a realistic bundle
+
+## support_limits | Distinguish portal help from evidence chat
+Roles: ALL
+Category: Getting started
+Keywords: portal assistant evidence copilot difference support bot rag pdf corpus historical precedent
+Q: Does Portal Assistant read all case PDFs?
+A: Portal Assistant provides role-aware guidance from two curated knowledge files plus selected-case workflow state. It is not semantic search over every PDF or a historical UCP precedent RAG service. Evidence Copilot inside a permitted workbench uses that presentation’s indexed PDFs and trusted LC terms. A selected presentation or response lens does not widen your role permissions.
 Next: /assistant | Open Portal Assistant

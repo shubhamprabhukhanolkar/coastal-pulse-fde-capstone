@@ -97,7 +97,7 @@ async def test_rag_generates_paraphrase_with_history_and_critic(client,live_assi
     assert [c.kwargs['action'] for c in gateway.await_args_list]==['portal_query','portal_assistant','portal_critic']
     assert 'CFO' in gateway.await_args_list[1].kwargs['prompt']
     assert 'Explain the CFO dashboard' in gateway.await_args_list[0].kwargs['prompt']
-    assert final['prompt_version']=='portal-rag-v2'
+    assert final['prompt_version']=='portal-rag-v3'
 
 async def test_semantic_critic_blocks_invented_claim_even_with_valid_quote(client,live_assistant):
     h=await auth(client,'cfo');record=next(r for r in records() if r.id=='finance')
@@ -137,3 +137,80 @@ async def test_next_steps_follow_review_progress_and_attestation():
         _,state=await workflow(db,user,lc.id)
         assert state['next_record_id']=='processing'
         await db.rollback()
+
+
+@pytest.mark.parametrize('role,expected', [('checker','review_floor'),('cfo','cfo_pulse'),('ciso','agents'),('cro','qa_audit')])
+async def test_role_specific_next_steps_with_selected_case(client,role,expected):
+    h=await auth(client,role)
+    final=events(await client.post('/api/v1/chat',headers=h,json={
+        'message':'What should I do next?', 'context':'portal_assistant', 'lc_id':'LC-2026-8841',
+        'current_page':'/workbench/LC-2026-8841'}))[-1]
+    assert final['workflow']['next_record_id']==expected
+    assert final['sources'][0]['id']==expected
+    assert final['workflow']['workspace']['mode']
+    from app.services.portal_assistant import route_allowed
+    assert all(route_allowed(role.upper() if role!='checker' else 'CHECKER', a['path']) for a in final['actions'])
+    if role in ('cfo','ciso'): assert final['workflow']['current_page']=='/assistant'
+    assert final['knowledge']['revision']
+    assert {x['version'] for x in final['knowledge']['files']}=={'2.0.0'}
+
+@pytest.mark.parametrize('role,excluded',[
+    ('cfo',{'upload','queue','evidence','review','attest','prompts','agents','rm_alert','synthetic_ai','assignment'}),
+    ('ciso',{'upload','queue','evidence','review','attest','prompts','rm_alert','synthetic_ai','assignment'}),
+    ('cro',{'upload','review','review_floor','attest','sealed','prompts','rm_alert','synthetic_ai','assignment'}),
+    ('checker',{'agents','finance','audit','security','security_envelope','prompt_governance','rollback'})])
+async def test_faq_catalogue_omits_unavailable_operational_guides(client,role,excluded):
+    h=await auth(client,role)
+    result=(await client.get('/api/v1/assistant/context',headers=h)).json()
+    assert not excluded & {r['id'] for r in result['prompts']}
+
+@pytest.mark.parametrize('role,expected', [('cfo','cfo_pulse'),('ciso','agents'),('cro','qa_audit')])
+async def test_hold_does_not_turn_executive_into_checker(client,role,expected):
+    h=await auth(client,role)
+    final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Next step','context':'portal_assistant','lc_id':'LC-2026-8845'}))[-1]
+    assert final['workflow']['presentation']['triage_lane']=='SANCTIONS_LOCKED'
+    assert final['sources'][0]['id']==expected
+    assert final['gateway']['mode']=='DIAGNOSTIC'
+
+@pytest.mark.parametrize('bad_text',[
+    'Open /workbench/LC-2026-8842 to examine the source.',
+    'Visit /agents and change the pipeline.',
+    'Open https://example.com/case to complete this task.'
+])
+async def test_generated_navigation_cannot_bypass_role_actions(client,live_assistant,bad_text):
+    h=await auth(client,'cfo');record=next(r for r in records() if r.id=='finance')
+    meta={'mode':'LIVE','provider':'gemini','model':'test-model'}
+    replies=[({'source_ids':['finance'],'search_query':'finance costs'},meta),
+        ({'claims':[{'text':bad_text,'source_id':'finance','verbatim_quote':record.answer}]},meta)]
+    with patch('app.services.portal_assistant.LLMGatewayRouter.call',new_callable=AsyncMock,side_effect=replies) as gateway:
+        final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Explain finance costs','context':'portal_assistant'}))[-1]
+    assert final['gateway']['mode']=='DIAGNOSTIC' and bad_text not in final['text']
+    assert gateway.await_count==2
+    assert final['actions'][0]['path']=='/exec/cfo'
+
+@pytest.mark.parametrize('role,context,expected', [('checker','prompts','prompts'),('cfo','cfo','finance'),('ciso','ciso','security'),('cro','cro','audit')])
+async def test_general_help_panels_use_reviewed_rag_pipeline(client,role,context,expected):
+    h=await auth(client,role)
+    final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Explain the key controls for this screen.','context':context}))[-1]
+    assert final['prompt_version']=='portal-rag-v3'
+    assert final['sources'][0]['id']==expected
+    assert final['knowledge']['revision']
+
+
+def test_every_declared_knowledge_action_is_permitted_for_its_roles():
+    from app.services.portal_assistant import WORKSPACES, route_allowed, knowledge_manifest
+    for record in records():
+        if record.action:
+            for role in (WORKSPACES if 'ALL' in record.roles else record.roles):
+                assert route_allowed(role,record.action['path']), (record.id,role)
+    assert len(knowledge_manifest()['revision'])==16
+
+
+def test_every_eligible_record_can_produce_a_safe_local_answer():
+    from app.services.portal_assistant import WORKSPACES, eligible, assemble
+    for role in WORKSPACES:
+        for record in eligible(role):
+            result=assemble([{'text':record.title+'\n'+record.answer,'source_id':record.id,'verbatim_quote':record.answer}],
+                            [record],None,{'role':role},{'mode':'DIAGNOSTIC','provider':'LOCAL'},[])
+            assert result is not None, (role,record.id)
+            assert result['critic']=='VERIFIED'

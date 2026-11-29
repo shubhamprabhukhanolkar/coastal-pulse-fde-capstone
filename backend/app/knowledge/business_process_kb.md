@@ -1,5 +1,5 @@
 # End-to-End Business Process & System Logic
-Version: 1.0.0. Scope: assistive Top-5 export LC pre-check, local pilot. These Q&A records describe the implemented system and its limits.
+Version: 2.0.0. Reviewed: 29 November 2026. Scope: assistive Top-5 export LC pre-check, local pilot. These Q&A records describe the implemented system and its limits.
 
 ## purpose | Understand the business problem
 Roles: ALL
@@ -13,7 +13,7 @@ Roles: ALL
 Category: Business process
 Keywords: architecture backend system end to end flow stages pipeline processing
 Q: How does a presentation move through the system?
-A: The authenticated React UI sends a bundle to the FastAPI backend. Intake validates and indexes PDFs, deterministic rules check dates and amounts, sanctions pre-screening checks extracted entities, and cross-document extraction examines goods and consistency. The mandatory critic validates candidate citations before triage. A checker examines sources, reviews findings, completes the active floor and attests. Signed audit events preserve the trail; copied notes are entered manually in the Trade Platform.
+A: Previously submitted digital cases are preloaded with diagnostic checks so the analyst starts in a populated queue. Only CHECKER can simulate intake or explicitly run synthetic AI analysis. Intake validates/indexes PDFs. Cited field extraction prepares source-linked values; exact date/amount rules and independent local sanctions screening run before routing. AI runs additionally use semantic comparison and an independent semantic evidence critic, followed by exact-source validation. A qualified checker examines sources, resolves findings and completes server-confirmed review before attesting. CRO inspects the same evidence read-only. Signed audit events retain the trail, and any official bank decision or Trade Platform entry remains manual and outside this prototype.
 
 ## documents | Know the seven pilot documents
 Roles: ALL
@@ -48,13 +48,13 @@ Roles: ALL
 Category: Business rules
 Keywords: goods description mismatch field 45a grade 41cr4 42crmo4 invoice steel
 Q: Why is a goods-description difference important?
-A: The cross-document check compares Commercial Invoice goods against trusted LC field 45A under Art. 18(c). A material grade difference such as 41Cr4 versus 42CrMo4 is retained with an exact quote for a checker. Diagnostic mode uses strict labeled-field comparisons and does not claim open-ended semantic understanding. The checker determines whether the evidence is substantive.
+A: Invoice goods are compared with trusted LC field 45A under the scoped Art. 18(c) check. A material grade difference such as 41Cr4 versus 42CrMo4 needs an exact quote. Diagnostic mode uses local labeled fields and constrained wording/format equivalence; it does not claim general semantic understanding. An explicit synthetic AI run can assess meaning with the model, subject to independent semantic critique and exact-source validation. Missing or unsupported evidence becomes a gap. A qualified checker determines significance.
 
 ## endorsements | Check endorsement and cross-document consistency
 Roles: ALL
 Category: Business rules
 Keywords: endorsement carrier order signed signature certificate origin weight units packing inconsistency
-Q: What does the fifth discrepancy category cover?
+Q: What do endorsement and cross-document checks cover?
 A: The scoped Art. 14(d) / 20 checks examine required B/L carrier/order endorsement, COO signature and packing-list versus invoice weight or units. Explicit missing fields or inconsistent labeled values create observations; absent or unrecognized evidence creates manual-review gaps. Every retained observation needs an exact source quote. The check does not replace full human examination.
 
 ## lanes | Understand triage lanes
@@ -90,28 +90,28 @@ Roles: ALL
 Category: System logic
 Keywords: gemini groq fallback outage provider model api retry timeout 429 500 keys diagnostic
 Q: How does provider failover work?
-A: All model requests originate in the backend gateway. Gemini is primary and Groq GPT-OSS 120B is fallback when the primary key is missing, an outage is forced, requests time out or fail with retryable errors, or response schemas exhaust retries. Responses are schema-validated and inspected before use. PORTAL_ASSISTANT_LIVE enables the assistant's interpretation, generation and critic calls separately from ALLOW_EXTERNAL_AI for other workflows. Disabled or unavailable providers produce a labeled local knowledge fallback. The answer's model label identifies the actual generating provider and model; fallback text is not labeled as LLM-generated. The UI never contains provider keys, and Vertex AI is disabled.
+A: All model requests originate in the backend. Gemini is primary and Groq is fallback for a missing primary key, forced fallback, retryable failure or exhausted schema attempts, within budgets. PORTAL_ASSISTANT_LIVE scopes query interpretation, guidance generation and its independent critic; SYNTHETIC_PRECHECK_LIVE separately scopes explicit synthetic field/comparison/evidence-critic actions. Ordinary uploads are not enabled by that synthetic flag. ALLOW_EXTERNAL_AI is the broader workflow switch. Disabled/unavailable providers produce honest diagnostic or local knowledge responses; model badges show the provider that actually generated text. Provider keys stay server-side. Public Gemini/Groq APIs do not prove India-only processing; Vertex AI is disabled.
 
 ## critic | Understand the mandatory critic
 Roles: ALL
 Category: System logic
 Keywords: critic grounding citation false positive noise ltd limited punctuation hallucination saves
 Q: What does the critic prevent?
-A: Every candidate finding and document chat response is checked for exact document and page quote grounding. The critic suppresses trivial Ltd./Limited or punctuation noise and removes autonomous legal-verdict phrasing. Rejected finding candidates create manual-verification gaps. Critique saves are visible in Agent Orchestrator. Exact quote matching verifies source occurrence, not the truth of every interpretation.
+A: Every retained candidate needs an exact indexed document/page quote and relevant comparison basis. The mandatory critic suppresses irrelevant citations, trivial company-name/punctuation noise and autonomous legal-verdict phrasing. AI semantic candidates also undergo independent semantic evidence review. Rejected or incomplete analysis prevents unsupported clean fast-tracking. CISO and CRO can inspect critique saves in their respective agents workspace; CHECKER sees its permitted saved workbench trace. Exact text occurrence alone does not prove an interpretation correct.
 
 ## assistant_grounding | Understand assistant grounding
 Roles: ALL
 Category: System logic
 Keywords: assistant knowledge retrieval rag grounded files sources faq unsupported hallucination
 Q: How is this assistant grounded?
-A: The RAG assistant first interprets the question and recent conversation, then retrieves role-eligible records from portal_guide_kb.md and business_process_kb.md. It adapts the generation prompt to the question, logged-in role and server-verified presentation state without changing saved prompt versions. The LLM composes a concise answer with exact supporting quotes. The critic checks quote occurrence and whether the evidence supports each claim; rejected or unavailable generation falls back to labeled local knowledge. Unsupported topics receive a knowledge-gap response. Navigation actions come from reviewed records, not invented model URLs. Each generated answer displays its actual provider and model.
+A: Portal Assistant resolves the authenticated role and permitted workspace first, then combines role-eligible reviewed guidance with server-verified selected-case workflow state. It interprets the current question and bounded recent history, retrieves from portal_guide_kb.md and business_process_kb.md, and composes an answer with exact supporting quotes. A separate grounding critic checks the claims against both sources and the verified role/state. Unpermitted navigation is rejected, and clickable actions are selected by backend rules rather than the model. Unsupported topics receive a knowledge gap; failed or rejected generation falls back to cited local guidance. Knowledge versions and a content revision identify which reviewed files supported the response. It never edits saved prompts or performs operational actions.
 
 ## review_controls | Understand human review and QA
 Roles: ALL
 Category: System logic
 Keywords: human review legal decision attestation active floor blind qa 5 percent rapid acceptance
 Q: How does the system reduce automation bias?
-A: Only a qualified checker can confirm or dismiss findings and attest. The server requires at least 180 active seconds, all findings reviewed and a legal attestation. Sanctions, security, manual and pending routes cannot be completed through this flow. A stable centre-stratified 5% sample and rapid-review streak escalation flag cases for blind QA. Sampling flags are not a completed independent QA program.
+A: Only a qualified first-line CHECKER can review findings or attest. The clock displays one-second increments, but at least 180 seconds of server-confirmed active credit, all findings resolved and the CDCS checkbox are required. CRO’s second-line QA view has no timer, review or attestation controls. Separate sanctions/security/manual/pending routes remain blocked. Actual attestation selects stable centre-stratified QA samples with rapid-review escalation. Seeded historical QA markers are explicitly fictional examples, not evidence that an independent QA program has completed.
 
 ## worm | Understand the eight-year audit archive
 Roles: ALL
@@ -139,21 +139,21 @@ Roles: ALL
 Category: Finance
 Keywords: roi base half right payback savings fte hours 18 9 minutes investment refusal exporter
 Q: What are the ROI assumptions and their limits?
-A: At 1,444 portal LCs per month and 1,200 INR per checker hour, 18 saved minutes free 5,198.4 hours annually and yield 399,840 INR monthly net after 120,000 INR fixed run cost. Nine minutes free 2,599.2 hours and yield 139,920 INR monthly net. A 2,400,000 INR build gives exact payback of 6.0024 or 17.1527 months; brief headlines are 6.0 and 17.1 using rounded intermediate values. Redirected capacity supports complex LCs and mentoring, never headcount cuts. Exporter-days and refusal exposure are separate proxies outside ROI.
+A: ROI models three-centre bank-wide portal scale: 1,444 presentations/month across all three centres, not Centre 1 alone. At 1,200 INR/hour, an assumed 18 minutes saved yields 5,198.4 annual hours and 399,840 INR monthly net after 120,000 INR fixed run cost. Nine minutes yields 2,599.2 hours and 139,920 INR monthly net. A 2,400,000 INR build gives exact payback 6.0024 or 17.1527 months; the brief headlines use 6.0 and 17.1 with rounded intermediates, while rounding the exact half-right value to one decimal gives 17.2. These are projections, not measured savings. Centre 1 provider spend is a separate ledger. Capacity supports complex cases and mentoring; retention and refusal exposure remain proxies outside net ROI.
 
 ## quality | Interpret the quality scorecards
 Roles: ALL
 Category: Risk & audit
 Keywords: quality slo accuracy precision recall benchmark golden 50 shadow unmeasured metrics
 Q: Do the quality scorecards prove production accuracy?
-A: The 50-bundle structured synthetic regression checks local rules, citation grounding and five injection cases. Pilot targets include at least 88% precision, 90% golden precision, 98% Top-5 recall and groundedness, below 12% dismissal and at least 92% shadow agreement. Synthetic results do not establish live-model quality or shadow agreement. No autonomous legal decisions are allowed regardless of benchmark scores.
+A: There are two distinct local test assets: the 50-case in-memory structured benchmark and the rendered 50-bundle / 350-PDF golden evaluation, whose composition is 16 clean, 29 discrepant and five adversarial bundles. Neither proves live-model accuracy. CISO and CRO can choose Evaluate 50 PDF bundles in their agents workspace; this checks actual fixture PDFs and manifest hashes without model calls. Targets include 88% precision, 90% golden precision, 98% recall/groundedness, below 12% dismissal and 92% shadow agreement. Synthetic results do not establish those production or shadow outcomes.
 
 ## troubleshooting | Resolve common local issues
 Roles: ALL
 Category: Troubleshooting
 Keywords: error failed unavailable connection empty not working troubleshoot loading clipboard render pdf
 Q: What should I inspect when a feature is unavailable?
-A: Check the presentation trace and evidence gaps first. For a disabled review button, inspect active time, pending flags, attestation and routing holds. For access errors, check the role and session. For a PDF render error, inspect indexed source lines; a source-hash mismatch requires integrity review. Diagnostic mode may be intentional because external AI is disabled. Ask the local operator to inspect server health and runtime logs for connection failures; never paste API keys into chat.
+A: Check your signed-in role and permitted sidebar first: an unauthorized URL redirects to your landing page and cannot be unlocked by chat. CHECKER/CRO can inspect case sources and saved traces; CISO inspects its gateway trace/security dashboard; CFO uses read-only SLA telemetry and finance. For PDF differences compare the exact case and file: the renderer preserves source styling. A hash conflict requires integrity review. For a disabled attestation, CHECKER checks verified time, pending findings, the checkbox and lane holds. Refresh after a new live revision if assets are stale. Local diagnostic mode may be intentional. Ask the operator to inspect health/logs for connection or deployment failures; never paste keys into chat.
 
 ## workspace_boundary | Respect first-line and second-line roles
 Roles: ALL
@@ -161,3 +161,31 @@ Category: Risk & audit
 Keywords: roles permission governance assignment checker cro cfo ciso workspace
 Q: Can second-line risk reviewers act as operational checkers?
 A: No. CHECKER alone can submit bundles, assign operational work, review findings and attest. CRO inspects cases in a read-only second-line QA view, reconstructs audits and governs prompt activation. CFO monitors volume and finance without case workbench access. CISO inspects security, traces and read-only prompts without queue or workbench access. Use Switch Demo Persona in the topbar for a different workspace.
+
+## sla_simulation | Interpret queue SLA telemetry
+Roles: ALL
+Category: Business process
+Keywords: sla age target deadline business hours working day timezone weekend holiday volume
+Q: How is the one-working-day SLA shown?
+A: Queue telemetry uses a simulated nine-business-hour target with weekdays 09:00–18:00 India time; holidays are not modeled. Received age/deadline, fixed document presentation dates and active human review time are different clocks. Completed cases show review complete. The digital 2 PM hold is waived and the 2023 legacy auto-check suppressed. Neither simulated deadlines nor the dashboard establish a measured four-day-to-one-day improvement.
+
+## historical_reviews | Interpret the seeded dismissal rate
+Roles: ALL
+Category: Risk & audit
+Keywords: historical seeded reviews dismissal 7.7 12 13 confirmed attested blind qa dashboard
+Q: Why does CRO initially show a 7.7% dismissal rate?
+A: Two separate LC-HIST-20261125 demo cases contain 12 confirmed findings and one dismissed company-name tolerance observation, two completed qualified attestations and one explicit seeded QA example. One dismissal among 13 reviewed findings is 7.7%; subsequent human reviews change the rate. These are labeled historical simulation fixtures with signed audit records, not observed live analyst behavior. Flagship walkthrough cases are not pre-reviewed or sealed by this historical seed.
+
+## agent_accountability | Understand accountable agent ownership
+Roles: ALL
+Category: Risk & audit
+Keywords: agent owner owns ownership accountable trade finance cfo ciso cro engineering responsibility
+Q: Who owns the agents in principle?
+A: Trade Finance / Trade Operations owns the business pre-check and triage workflow; qualified CDCS checkers own individual document examination. CRO owns model/prompt governance and independent evidence standards; CISO owns security control requirements; Financial Crime owns every sanctions-hit disposition; CFO owns cost/economic oversight. Engineering maintains implementations and provider configuration. These are accountability distinctions, not an agent-owner account or a grant of all portal permissions.
+
+## source_integrity | Preserve original document evidence
+Roles: ALL
+Category: Security
+Keywords: pdf hash sha256 source original archived migration upgrade immutable realistic
+Q: How are realistic PDFs upgraded without breaking audit integrity?
+A: Seeded realistic files are loaded from the server-owned bundle library and indexed by actual bytes. Untouched primary examples can be upgraded to matching realistic bundles using versioned content-addressed paths, with refreshed document hashes/pages and recomputed untouched machine findings. Reviewed or attested cases are preserved. Old files and signed immutable audit events remain intact; source downloads verify stored hashes. Startup is idempotent and the golden set checks its own manifest. No viewer operation silently rewrites PDF evidence.

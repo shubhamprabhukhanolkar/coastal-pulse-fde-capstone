@@ -319,9 +319,15 @@ async def assistant_context(lc_id: str | None=None, current_page: str='/assistan
 @app.post('/api/v1/chat')
 async def chat(body: ChatBody, user=Depends(current_user), db=Depends(session)):
     if scan_text(body.message): raise HTTPException(400, 'Instruction override blocked by gateway')
-    if body.context in ('portal_assistant','help'):
+    if body.context in ('portal_assistant','help') or (
+        not body.lc_id and body.context in ('queue','prompts','agents','cfo','ciso','cro')
+    ):
         from .services.portal_assistant import answer
-        checked,lc=await answer(db,user,body.message,body.lc_id,body.current_page,body.force_fallback,body.history)
+        page = body.current_page
+        if page == '/assistant':
+            page = {'queue':'/queue','prompts':'/prompts','agents':'/agents',
+                    'cfo':'/exec/cfo','ciso':'/exec/ciso','cro':'/exec/cro'}.get(body.context, page)
+        checked,lc=await answer(db,user,body.message,body.lc_id,page,body.force_fallback,body.history)
         if lc:
             record=await archive(db,lc,'PORTAL_ASSISTANT_RESPONSE',{'response':checked,'knowledge_files':['portal_guide_kb.md','business_process_kb.md']})
         await db.commit()
