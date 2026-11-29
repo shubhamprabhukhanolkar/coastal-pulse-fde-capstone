@@ -149,7 +149,7 @@ def certificate_of_origin(d, out_path):
                 ]},
                 {'header': 'Trade Document Summary / Bank Examination Metadata', 'lines': [
                     f"HS Tariff Item: {d['hs_code']}", f"Origin Criterion: Wholly obtained / produced in India",
-                    f"Signature: {d['coo_signature']}",
+                    f"Certificate Date: {d['coo_date']}", f"Signature: {d['coo_signature']}",
                 ]},
             ],
             'seals': [(498, 150, 'CHAMBER OF COMMERCE')],
@@ -189,6 +189,7 @@ def insurance_certificate(d, out_path):
         {
             'blocks': [
                 {'header': 'Clauses and Conditions', 'lines': [
+                    f"Policy/Certificate Date: {d['insurance_date']}",
                     "Institute Cargo Clauses (A) 1/1/09: All risks of physical loss or damage, subject to exclusions.",
                     "Claims settlement requires original certificate, invoice, Bill of Lading and survey report.",
                 ]},
@@ -205,6 +206,7 @@ def inspection_certificate(d, out_path):
             'blocks': [
                 {'header': 'Inspection Reference', 'lines': [
                     f"Exporter: {d['exporter']}", f"Inspector Badge ID: {d['inspector_id']}",
+                    f"Inspection Date: {d['inspection_date']}",
                     f"Sampling Standard: ISO 2859-1 (AQL 1.0)",
                 ]},
                 {'header': 'Trade Document Summary / Bank Examination Metadata', 'lines': [
@@ -238,7 +240,7 @@ def draft(d, out_path):
                 {'header': 'Trade Document Summary / Bank Examination Metadata', 'lines': [
                     f"Currency: {d['currency']}", f"Total: {d['total']}",
                     f"Tenor: {d['tenor']}", f"Amount in Words: {d['amount_words']}",
-                    f"Signature: Signed",
+                    f"Draft Date: {d['draft_date']}", f"Signature: Signed",
                 ]},
             ],
             'sigs': [(60, 100, d['signatory'], 'Authorized Drawer')],
@@ -247,6 +249,7 @@ def draft(d, out_path):
             'blocks': [
                 {'header': 'Endorsement and Presentation Schedule', 'lines': [
                     f"Presented through: Coastal Commerce Bank, Chennai, for negotiation under LC {d['lc_no']}.",
+                    f"Presentation Date to Negotiating Bank: {d['bank_presentation_date']}",
                     "Endorsement: Pay to the order of the negotiating bank without recourse.",
                 ]},
             ],

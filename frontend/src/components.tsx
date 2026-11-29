@@ -82,6 +82,29 @@ export function Notice({ children }: { children: ReactNode }) {
     </div>
   );
 }
+export function AssistantFallbackNotice({
+  gateway,
+  critic,
+}: {
+  gateway?: { mode?: string; reason?: string };
+  critic?: string;
+}) {
+  if (!gateway?.reason || gateway.mode === "LIVE" || critic === "KNOWLEDGE_GAP")
+    return null;
+  const reason = gateway.reason;
+  const explanation = /budget/i.test(reason)
+    ? "The AI budget limit was reached."
+    : /disabled|no (?:api )?keys|key unavailable|not configured/i.test(reason)
+      ? "Live AI is disabled or unavailable in this environment."
+      : /withheld|unsupported|verification|grounding/i.test(reason)
+        ? "The model answer could not be verified against the sources."
+        : "The model service did not return a usable answer.";
+  return (
+    <p className="muted assistant-fallback" role="status">
+      {explanation} Showing verified local guidance instead.
+    </p>
+  );
+}
 export function Loading() {
   return (
     <div className="loading">
@@ -486,6 +509,9 @@ export function Copilot({
               </blockquote>
             ))}
             {m.gateway && <ModelBadge gateway={m.gateway} />}
+            {context !== "workbench" && (
+              <AssistantFallbackNotice gateway={m.gateway} critic={m.critic} />
+            )}
             {context !== "workbench" &&
               m.actions?.map((action: any) => (
                 <Link

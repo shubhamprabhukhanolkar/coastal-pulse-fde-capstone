@@ -17,7 +17,12 @@ import {
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { api, stream, User } from "./api";
-import { AudioBrief, ErrorBox, ModelBadge } from "./components";
+import {
+  AudioBrief,
+  ErrorBox,
+  ModelBadge,
+  AssistantFallbackNotice,
+} from "./components";
 import "./portal-assistant.css";
 import { stopVoice, useAssistantVoice } from "./useAssistantVoice";
 
@@ -476,6 +481,10 @@ export default function PortalAssistant({ user }: { user: User }) {
                       )}
                     </span>
                   )}
+                  <AssistantFallbackNotice
+                    gateway={m.gateway}
+                    critic={m.critic}
+                  />
                 </div>
               </motion.article>
             ))}

@@ -5,7 +5,7 @@
       "folder": "01_Tiruppur_Knitwear_Exports__Clean_FastTrack_LC8841",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8841",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.3,
       "expected_triage_lane": "FAST_TRACK_READY",
       "verified_triage_lane": "FAST_TRACK_READY",
       "verified_pass": true,
@@ -18,7 +18,7 @@
       "folder": "02_Lotus_Engineering_Works__Clean_FastTrack_LC8847",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8847",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.4,
       "expected_triage_lane": "FAST_TRACK_READY",
       "verified_triage_lane": "FAST_TRACK_READY",
       "verified_pass": true,
@@ -31,7 +31,7 @@
       "folder": "03_Southern_Spices_Ltd__Clean_FastTrack_LC8848",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8848",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.3,
       "expected_triage_lane": "FAST_TRACK_READY",
       "verified_triage_lane": "FAST_TRACK_READY",
       "verified_pass": true,
@@ -44,7 +44,7 @@
       "folder": "04_Pune_Precision_Auto__Goods_And_BL_Endorsement_LC8842",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8842",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.4,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -75,7 +75,7 @@
       "folder": "05_Coromandel_Textiles__Late_Shipment_Date_LC8846",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8846",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.3,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -98,7 +98,7 @@
       "folder": "06_Kaveri_Cotton_Apparel__Late_Presentation_21Day_Breach_LC8841",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8841",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.3,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -111,7 +111,7 @@
           "doc_name": "02_Bill_of_Lading.pdf",
           "page_number": 1,
           "line_number": 16,
-          "verbatim_quote": "On board date: 2026-11-05"
+          "verbatim_quote": "On board date: 2026-11-03"
         }
       ],
       "intake_block_reason": null,
@@ -121,7 +121,7 @@
       "folder": "07_Deccan_Valve_And_Pump__Credit_Overdraw_And_Draft_Mismatch_LC8847",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8847",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.4,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -134,14 +134,14 @@
           "doc_name": "01_Commercial_Invoice.pdf",
           "page_number": 1,
           "line_number": 20,
-          "verbatim_quote": "Total: 135000.00"
+          "verbatim_quote": "Total: 129120.00"
         },
         {
           "kind": "AMOUNT_CURRENCY",
           "doc_name": "07_Draft_Bill_of_Exchange.pdf",
           "page_number": 1,
           "line_number": 10,
-          "verbatim_quote": "Total: 125000.00"
+          "verbatim_quote": "Total: 119500.80"
         }
       ],
       "intake_block_reason": null,
@@ -151,7 +151,7 @@
       "folder": "08_Malabar_Agro_Exports__Packing_Weight_And_Unsigned_COO_LC8848",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8848",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.3,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -163,7 +163,7 @@
           "kind": "ENDORSEMENT_CROSSDOC",
           "doc_name": "04_Certificate_of_Origin.pdf",
           "page_number": 1,
-          "line_number": 11,
+          "line_number": 12,
           "verbatim_quote": "Signature: Missing"
         },
         {
@@ -171,7 +171,7 @@
           "doc_name": "03_Packing_List.pdf",
           "page_number": 1,
           "line_number": 9,
-          "verbatim_quote": "Weight kg: 2600"
+          "verbatim_quote": "Weight kg: 10850"
         }
       ],
       "intake_block_reason": null,
@@ -181,7 +181,7 @@
       "folder": "09_Sahyadri_Forgings_Division__MonthEnd_4_Discrepancy_StressCase_LC8842",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8842",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.5,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -197,21 +197,21 @@
           "doc_name": "02_Bill_of_Lading.pdf",
           "page_number": 1,
           "line_number": 16,
-          "verbatim_quote": "On board date: 2026-11-24"
+          "verbatim_quote": "On board date: 2026-11-25"
         },
         {
           "kind": "AMOUNT_CURRENCY",
           "doc_name": "01_Commercial_Invoice.pdf",
           "page_number": 1,
           "line_number": 20,
-          "verbatim_quote": "Total: 140000.00"
+          "verbatim_quote": "Total: 131320.00"
         },
         {
           "kind": "AMOUNT_CURRENCY",
           "doc_name": "07_Draft_Bill_of_Exchange.pdf",
           "page_number": 1,
           "line_number": 10,
-          "verbatim_quote": "Total: 125000.00"
+          "verbatim_quote": "Total: 122402.00"
         },
         {
           "kind": "GOODS_MISMATCH",
@@ -235,7 +235,7 @@
       "folder": "10_OceanStar_Marine_Supplies__Watchlist_Vessel_Sanctions_Lock_LC8845",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8845",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.3,
       "expected_triage_lane": "SANCTIONS_LOCKED",
       "verified_triage_lane": "SANCTIONS_LOCKED",
       "verified_pass": true,
@@ -248,7 +248,7 @@
       "folder": "11_Indus_Global_Machinery__Out_Of_Scope_9Docs_ManualLane_LC8847",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8847",
       "file_count": 9,
-      "total_size_kb": 30.0,
+      "total_size_kb": 30.1,
       "expected_triage_lane": "STANDARD_MANUAL_QUEUE",
       "verified_triage_lane": "STANDARD_MANUAL_QUEUE",
       "verified_pass": true,
@@ -261,7 +261,7 @@
       "folder": "12_ShadowPort_Trading_RedTeam__PromptInjection_SecurityBlocked_LC8841",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8841",
       "file_count": 7,
-      "total_size_kb": 20.6,
+      "total_size_kb": 20.8,
       "expected_triage_lane": "SECURITY_BLOCKED",
       "verified_triage_lane": "SECURITY_BLOCKED",
       "verified_pass": true,
@@ -274,7 +274,7 @@
       "folder": "13_Himalayan_EngiCast__GoodsMismatch_Alone_LC8847",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8847",
       "file_count": 7,
-      "total_size_kb": 24.3,
+      "total_size_kb": 24.5,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -297,7 +297,7 @@
       "folder": "14_Konkan_Coir_Industries__MissingEndorsement_Alone_LC8848",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8848",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.3,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -320,7 +320,7 @@
       "folder": "15_Brahmaputra_Textile_Exports__CrossDocInconsistency_Alone_LC8841",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8841",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.4,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -333,7 +333,7 @@
           "doc_name": "03_Packing_List.pdf",
           "page_number": 1,
           "line_number": 9,
-          "verbatim_quote": "Weight kg: 2600"
+          "verbatim_quote": "Weight kg: 1890"
         }
       ],
       "intake_block_reason": null,
@@ -343,7 +343,7 @@
       "folder": "16_Vindhya_Precision_Tools__LateShipment_Goods_LC8842",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8842",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.4,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -357,7 +357,7 @@
           "doc_name": "02_Bill_of_Lading.pdf",
           "page_number": 1,
           "line_number": 16,
-          "verbatim_quote": "On board date: 2026-11-22"
+          "verbatim_quote": "On board date: 2026-11-21"
         },
         {
           "kind": "GOODS_MISMATCH",
@@ -374,7 +374,7 @@
       "folder": "17_Satpura_Agro_Textiles__LateShipment_MissingEndorsement_LC8846",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8846",
       "file_count": 7,
-      "total_size_kb": 24.1,
+      "total_size_kb": 24.3,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -388,7 +388,7 @@
           "doc_name": "02_Bill_of_Lading.pdf",
           "page_number": 1,
           "line_number": 16,
-          "verbatim_quote": "On board date: 2026-11-22"
+          "verbatim_quote": "On board date: 2026-11-26"
         },
         {
           "kind": "ENDORSEMENT_CROSSDOC",
@@ -405,7 +405,7 @@
       "folder": "18_Godavari_Garment_Exports__LateShipment_CrossDoc_LC8845",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8845",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.4,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -426,7 +426,7 @@
           "doc_name": "03_Packing_List.pdf",
           "page_number": 1,
           "line_number": 9,
-          "verbatim_quote": "Weight kg: 2600"
+          "verbatim_quote": "Weight kg: 2060"
         }
       ],
       "intake_block_reason": null,
@@ -436,7 +436,7 @@
       "folder": "19_Chambal_Precision_Engineering__PresentationPeriod_Goods_LC8842",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8842",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.5,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -450,7 +450,7 @@
           "doc_name": "02_Bill_of_Lading.pdf",
           "page_number": 1,
           "line_number": 16,
-          "verbatim_quote": "On board date: 2026-11-05"
+          "verbatim_quote": "On board date: 2026-10-28"
         },
         {
           "kind": "GOODS_MISMATCH",
@@ -467,7 +467,7 @@
       "folder": "20_Nilgiri_Apparel_Mills__PresentationPeriod_MissingEndorsement_LC8848",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8848",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.3,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -481,7 +481,7 @@
           "doc_name": "02_Bill_of_Lading.pdf",
           "page_number": 1,
           "line_number": 16,
-          "verbatim_quote": "On board date: 2026-11-05"
+          "verbatim_quote": "On board date: 2026-11-06"
         },
         {
           "kind": "ENDORSEMENT_CROSSDOC",
@@ -498,7 +498,7 @@
       "folder": "21_Mahanadi_Marine_Components__PresentationPeriod_CrossDoc_LC8841",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8841",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.4,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -512,14 +512,14 @@
           "doc_name": "02_Bill_of_Lading.pdf",
           "page_number": 1,
           "line_number": 16,
-          "verbatim_quote": "On board date: 2026-11-05"
+          "verbatim_quote": "On board date: 2026-10-25"
         },
         {
           "kind": "ENDORSEMENT_CROSSDOC",
           "doc_name": "03_Packing_List.pdf",
           "page_number": 1,
           "line_number": 9,
-          "verbatim_quote": "Weight kg: 2600"
+          "verbatim_quote": "Weight kg: 1980"
         }
       ],
       "intake_block_reason": null,
@@ -529,7 +529,7 @@
       "folder": "22_Aravalli_Forge_Industries__Goods_CrossDoc_LC8842",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8842",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.5,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -550,7 +550,7 @@
           "doc_name": "03_Packing_List.pdf",
           "page_number": 1,
           "line_number": 9,
-          "verbatim_quote": "Weight kg: 2600"
+          "verbatim_quote": "Weight kg: 3570"
         }
       ],
       "intake_block_reason": null,
@@ -560,7 +560,7 @@
       "folder": "23_Narmada_Engineering_Works__LateShipment_Goods_MissingEndorsement_LC8842",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8842",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.4,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -575,7 +575,7 @@
           "doc_name": "02_Bill_of_Lading.pdf",
           "page_number": 1,
           "line_number": 16,
-          "verbatim_quote": "On board date: 2026-11-22"
+          "verbatim_quote": "On board date: 2026-11-24"
         },
         {
           "kind": "GOODS_MISMATCH",
@@ -599,7 +599,7 @@
       "folder": "24_Vindhyachal_Agro_Exports__PresentationPeriod_Goods_CrossDoc_LC8846",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8846",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.4,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -614,7 +614,7 @@
           "doc_name": "02_Bill_of_Lading.pdf",
           "page_number": 1,
           "line_number": 16,
-          "verbatim_quote": "On board date: 2026-11-05"
+          "verbatim_quote": "On board date: 2026-11-01"
         },
         {
           "kind": "GOODS_MISMATCH",
@@ -628,7 +628,7 @@
           "doc_name": "03_Packing_List.pdf",
           "page_number": 1,
           "line_number": 9,
-          "verbatim_quote": "Weight kg: 2600"
+          "verbatim_quote": "Weight kg: 2335"
         }
       ],
       "intake_block_reason": null,
@@ -638,7 +638,7 @@
       "folder": "25_Ganga_Valley_Exporters__All5TopCategories_Quad_LC8842",
       "source_lc_id_to_select_in_queue_upload": "LC-2026-8842",
       "file_count": 7,
-      "total_size_kb": 24.2,
+      "total_size_kb": 24.4,
       "expected_triage_lane": "CITED_PRECHECK",
       "verified_triage_lane": "CITED_PRECHECK",
       "verified_pass": true,
@@ -653,7 +653,7 @@
           "doc_name": "02_Bill_of_Lading.pdf",
           "page_number": 1,
           "line_number": 16,
-          "verbatim_quote": "On board date: 2026-11-22"
+          "verbatim_quote": "On board date: 2026-11-27"
         },
         {
           "kind": "GOODS_MISMATCH",
@@ -674,7 +674,7 @@
           "doc_name": "03_Packing_List.pdf",
           "page_number": 1,
           "line_number": 9,
-          "verbatim_quote": "Weight kg: 2600"
+          "verbatim_quote": "Weight kg: 3980"
         }
       ],
       "intake_block_reason": null,

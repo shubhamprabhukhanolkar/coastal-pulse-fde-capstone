@@ -78,7 +78,7 @@ def live_assistant(monkeypatch):
 async def test_invalid_or_wrong_role_llm_record_is_withheld(client,live_assistant):
     h=await auth(client,'cfo')
     with patch('app.services.portal_assistant.LLMGatewayRouter.call',new_callable=AsyncMock,return_value=({'source_ids':['upload'],'search_query':'finance'},{'mode':'LIVE','provider':'groq','model':'openai/gpt-oss-120b'})):
-        final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Where do I check financial value and AI spend?','context':'portal_assistant'}))[-1]
+        final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Where can I inspect financial value and token spend?','context':'portal_assistant'}))[-1]
     assert final['critic']=='KNOWLEDGE_GAP' and not final['actions'] and not final['sources']
 
 async def test_rag_generates_paraphrase_with_history_and_critic(client,live_assistant):
@@ -97,14 +97,16 @@ async def test_rag_generates_paraphrase_with_history_and_critic(client,live_assi
     assert [c.kwargs['action'] for c in gateway.await_args_list]==['portal_query','portal_assistant','portal_critic']
     assert 'CFO' in gateway.await_args_list[1].kwargs['prompt']
     assert 'Explain the CFO dashboard' in gateway.await_args_list[0].kwargs['prompt']
-    assert final['prompt_version']=='portal-rag-v3'
+    assert final['prompt_version']=='portal-rag-v3.1'
 
 async def test_semantic_critic_blocks_invented_claim_even_with_valid_quote(client,live_assistant):
     h=await auth(client,'cfo');record=next(r for r in records() if r.id=='finance')
     meta={'mode':'LIVE','provider':'groq','model':'openai/gpt-oss-120b','fallback':True}
     replies=[({'source_ids':['finance'],'search_query':'ROI costs'},meta),
              ({'claims':[{'text':'You are guaranteed a billion rupees every day.','source_id':'finance','verbatim_quote':record.answer}]},meta),
-             ({'supported':False,'reason':'The financial guarantee is fabricated'},meta)]
+             ({'supported':False,'reason':'The financial guarantee is fabricated'},meta),
+             ({'claims':[{'text':'You are guaranteed a billion rupees every day.','source_id':'finance','verbatim_quote':record.answer}]},meta),
+             ({'supported':False,'reason':'The financial guarantee is still fabricated'},meta)]
     with patch('app.services.portal_assistant.LLMGatewayRouter.call',new_callable=AsyncMock,side_effect=replies):
         final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Explain the financial dashboard','context':'portal_assistant'}))[-1]
     assert 'billion' not in final['text'] and final['gateway']['mode']=='DIAGNOSTIC'
@@ -114,10 +116,11 @@ async def test_semantic_critic_blocks_invented_claim_even_with_valid_quote(clien
 async def test_invented_quote_blocked_before_semantic_critic(client,live_assistant):
     h=await auth(client,'cfo');meta={'mode':'LIVE','provider':'groq','model':'openai/gpt-oss-120b'}
     replies=[({'source_ids':['finance'],'search_query':'ROI costs'},meta),
-             ({'claims':[{'text':'Unsupported prose','source_id':'finance','verbatim_quote':'An invented quote'}]},meta)]
+             ({'claims':[{'text':'Unsupported prose','source_id':'finance','verbatim_quote':'An invented quote'}]},meta),
+             ({'claims':[{'text':'Unsupported prose','source_id':'finance','verbatim_quote':'Still invented'}]},meta)]
     with patch('app.services.portal_assistant.LLMGatewayRouter.call',new_callable=AsyncMock,side_effect=replies) as gateway:
         final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Explain financial dashboard','context':'portal_assistant'}))[-1]
-    assert 'Unsupported prose' not in final['text'] and gateway.await_count==2
+    assert 'Unsupported prose' not in final['text'] and gateway.await_count==3
     assert final['gateway']['mode']=='DIAGNOSTIC'
 
 async def test_next_steps_follow_review_progress_and_attestation():
@@ -181,18 +184,19 @@ async def test_generated_navigation_cannot_bypass_role_actions(client,live_assis
     h=await auth(client,'cfo');record=next(r for r in records() if r.id=='finance')
     meta={'mode':'LIVE','provider':'gemini','model':'test-model'}
     replies=[({'source_ids':['finance'],'search_query':'finance costs'},meta),
+        ({'claims':[{'text':bad_text,'source_id':'finance','verbatim_quote':record.answer}]},meta),
         ({'claims':[{'text':bad_text,'source_id':'finance','verbatim_quote':record.answer}]},meta)]
     with patch('app.services.portal_assistant.LLMGatewayRouter.call',new_callable=AsyncMock,side_effect=replies) as gateway:
         final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Explain finance costs','context':'portal_assistant'}))[-1]
     assert final['gateway']['mode']=='DIAGNOSTIC' and bad_text not in final['text']
-    assert gateway.await_count==2
+    assert gateway.await_count==3
     assert final['actions'][0]['path']=='/exec/cfo'
 
 @pytest.mark.parametrize('role,context,expected', [('checker','prompts','prompts'),('cfo','cfo','finance'),('ciso','ciso','security'),('cro','cro','audit')])
 async def test_general_help_panels_use_reviewed_rag_pipeline(client,role,context,expected):
     h=await auth(client,role)
     final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Explain the key controls for this screen.','context':context}))[-1]
-    assert final['prompt_version']=='portal-rag-v3'
+    assert final['prompt_version']=='portal-rag-v3.1'
     assert final['sources'][0]['id']==expected
     assert final['knowledge']['revision']
 
@@ -214,3 +218,48 @@ def test_every_eligible_record_can_produce_a_safe_local_answer():
                             [record],None,{'role':role},{'mode':'DIAGNOSTIC','provider':'LOCAL'},[])
             assert result is not None, (role,record.id)
             assert result['critic']=='VERIFIED'
+
+
+async def test_reviewed_faq_uses_llm_directly_without_planning(client,live_assistant):
+    h=await auth(client,'cfo');record=next(r for r in records() if r.id=='finance')
+    meta={'mode':'LIVE','provider':'gemini','model':'test-model'}
+    replies=[({'claims':[{'text':'Inspect Commercial & FinOps for scenario economics and actual model costs.','source_id':'finance','verbatim_quote':record.answer}]},meta),
+             ({'supported':True,'reason':'Supported'},meta)]
+    with patch('app.services.portal_assistant.LLMGatewayRouter.call',new_callable=AsyncMock,side_effect=replies) as gateway:
+        final=events(await client.post('/api/v1/chat',headers=h,json={'message':record.question,'context':'portal_assistant'}))[-1]
+    assert final['gateway']['mode']=='LIVE'
+    assert [c.kwargs['action'] for c in gateway.await_args_list]==['portal_assistant','portal_critic']
+    assert gateway.await_args_list[0].kwargs['max_output_tokens']==4096
+
+async def test_planning_schema_failure_can_still_generate_from_retrieved_guidance(client,live_assistant):
+    h=await auth(client,'cfo');record=next(r for r in records() if r.id=='finance')
+    meta={'mode':'LIVE','provider':'gemini','model':'test-model'}
+    replies=[(None,{'mode':'DIAGNOSTIC','provider':'LOCAL','reason':'gemini: schema rejected'}),
+             ({'claims':[{'text':'Inspect the finance ledger for actual costs.','source_id':'finance','verbatim_quote':record.answer}]},meta),
+             ({'supported':True,'reason':'Supported'},meta)]
+    with patch('app.services.portal_assistant.LLMGatewayRouter.call',new_callable=AsyncMock,side_effect=replies):
+        final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Explain finance costs','context':'portal_assistant'}))[-1]
+    assert final['gateway']['mode']=='LIVE'
+    assert any(s['step']=='retrieval_recovery' for s in final['pipeline'])
+
+async def test_one_grounded_correction_recovers_model_answer(client,live_assistant):
+    h=await auth(client,'cfo');record=next(r for r in records() if r.id=='finance')
+    meta={'mode':'LIVE','provider':'gemini','model':'test-model'}
+    replies=[({'source_ids':['finance'],'search_query':'finance'},meta),
+             ({'claims':[{'text':'Savings are guaranteed.','source_id':'finance','verbatim_quote':record.answer}]},meta),
+             ({'supported':False,'reason':'Guaranteed savings are not supported'},meta),
+             ({'claims':[{'text':'The dashboard compares scenario projections with actual Centre 1 provider costs.','source_id':'finance','verbatim_quote':record.answer}]},meta),
+             ({'supported':True,'reason':'The corrected distinction is supported'},meta)]
+    with patch('app.services.portal_assistant.LLMGatewayRouter.call',new_callable=AsyncMock,side_effect=replies) as gateway:
+        final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Explain finance costs','context':'portal_assistant'}))[-1]
+    assert final['gateway']['mode']=='LIVE' and final['gateway']['repair_attempts']==1
+    assert 'guaranteed' not in final['text'].lower()
+    assert 'correction' in gateway.await_args_list[3].kwargs['prompt']
+    assert gateway.await_count==5
+
+async def test_planning_budget_hold_does_not_attempt_generation(client,live_assistant):
+    h=await auth(client,'cfo')
+    with patch('app.services.portal_assistant.LLMGatewayRouter.call',new_callable=AsyncMock,return_value=(None,{'mode':'BUDGET_HOLD','provider':'LOCAL','reason':'Conservative budget limit'})) as gateway:
+        final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Explain finance costs','context':'portal_assistant'}))[-1]
+    assert gateway.await_count==1 and final['gateway']['mode']=='DIAGNOSTIC'
+    assert 'budget' in final['gateway']['reason'].lower()

@@ -120,7 +120,7 @@
         "doc_name": "02_Bill_of_Lading.pdf",
         "page_number": 1,
         "line_number": 16,
-        "verbatim_quote": "On board date: 2026-11-05"
+        "verbatim_quote": "On board date: 2026-11-03"
       }
     ],
     "gaps": [],
@@ -147,14 +147,14 @@
         "doc_name": "01_Commercial_Invoice.pdf",
         "page_number": 1,
         "line_number": 20,
-        "verbatim_quote": "Total: 135000.00"
+        "verbatim_quote": "Total: 129120.00"
       },
       {
         "kind": "AMOUNT_CURRENCY",
         "doc_name": "07_Draft_Bill_of_Exchange.pdf",
         "page_number": 1,
         "line_number": 10,
-        "verbatim_quote": "Total: 125000.00"
+        "verbatim_quote": "Total: 119500.80"
       }
     ],
     "gaps": [],
@@ -180,7 +180,7 @@
         "kind": "ENDORSEMENT_CROSSDOC",
         "doc_name": "04_Certificate_of_Origin.pdf",
         "page_number": 1,
-        "line_number": 11,
+        "line_number": 12,
         "verbatim_quote": "Signature: Missing"
       },
       {
@@ -188,7 +188,7 @@
         "doc_name": "03_Packing_List.pdf",
         "page_number": 1,
         "line_number": 9,
-        "verbatim_quote": "Weight kg: 2600"
+        "verbatim_quote": "Weight kg: 10850"
       }
     ],
     "gaps": [],
@@ -218,21 +218,21 @@
         "doc_name": "02_Bill_of_Lading.pdf",
         "page_number": 1,
         "line_number": 16,
-        "verbatim_quote": "On board date: 2026-11-24"
+        "verbatim_quote": "On board date: 2026-11-25"
       },
       {
         "kind": "AMOUNT_CURRENCY",
         "doc_name": "01_Commercial_Invoice.pdf",
         "page_number": 1,
         "line_number": 20,
-        "verbatim_quote": "Total: 140000.00"
+        "verbatim_quote": "Total: 131320.00"
       },
       {
         "kind": "AMOUNT_CURRENCY",
         "doc_name": "07_Draft_Bill_of_Exchange.pdf",
         "page_number": 1,
         "line_number": 10,
-        "verbatim_quote": "Total: 125000.00"
+        "verbatim_quote": "Total: 122402.00"
       },
       {
         "kind": "GOODS_MISMATCH",
@@ -371,7 +371,7 @@
         "doc_name": "03_Packing_List.pdf",
         "page_number": 1,
         "line_number": 9,
-        "verbatim_quote": "Weight kg: 2600"
+        "verbatim_quote": "Weight kg: 1890"
       }
     ],
     "gaps": [],
@@ -399,7 +399,7 @@
         "doc_name": "02_Bill_of_Lading.pdf",
         "page_number": 1,
         "line_number": 16,
-        "verbatim_quote": "On board date: 2026-11-22"
+        "verbatim_quote": "On board date: 2026-11-21"
       },
       {
         "kind": "GOODS_MISMATCH",
@@ -435,7 +435,7 @@
         "doc_name": "02_Bill_of_Lading.pdf",
         "page_number": 1,
         "line_number": 16,
-        "verbatim_quote": "On board date: 2026-11-22"
+        "verbatim_quote": "On board date: 2026-11-26"
       },
       {
         "kind": "ENDORSEMENT_CROSSDOC",
@@ -478,7 +478,7 @@
         "doc_name": "03_Packing_List.pdf",
         "page_number": 1,
         "line_number": 9,
-        "verbatim_quote": "Weight kg: 2600"
+        "verbatim_quote": "Weight kg: 2060"
       }
     ],
     "gaps": [],
@@ -507,7 +507,7 @@
         "doc_name": "02_Bill_of_Lading.pdf",
         "page_number": 1,
         "line_number": 16,
-        "verbatim_quote": "On board date: 2026-11-05"
+        "verbatim_quote": "On board date: 2026-10-28"
       },
       {
         "kind": "GOODS_MISMATCH",
@@ -543,7 +543,7 @@
         "doc_name": "02_Bill_of_Lading.pdf",
         "page_number": 1,
         "line_number": 16,
-        "verbatim_quote": "On board date: 2026-11-05"
+        "verbatim_quote": "On board date: 2026-11-06"
       },
       {
         "kind": "ENDORSEMENT_CROSSDOC",
@@ -579,14 +579,14 @@
         "doc_name": "02_Bill_of_Lading.pdf",
         "page_number": 1,
         "line_number": 16,
-        "verbatim_quote": "On board date: 2026-11-05"
+        "verbatim_quote": "On board date: 2026-10-25"
       },
       {
         "kind": "ENDORSEMENT_CROSSDOC",
         "doc_name": "03_Packing_List.pdf",
         "page_number": 1,
         "line_number": 9,
-        "verbatim_quote": "Weight kg: 2600"
+        "verbatim_quote": "Weight kg: 1980"
       }
     ],
     "gaps": [],
@@ -622,7 +622,7 @@
         "doc_name": "03_Packing_List.pdf",
         "page_number": 1,
         "line_number": 9,
-        "verbatim_quote": "Weight kg: 2600"
+        "verbatim_quote": "Weight kg: 3570"
       }
     ],
     "gaps": [],
@@ -652,7 +652,7 @@
         "doc_name": "02_Bill_of_Lading.pdf",
         "page_number": 1,
         "line_number": 16,
-        "verbatim_quote": "On board date: 2026-11-22"
+        "verbatim_quote": "On board date: 2026-11-24"
       },
       {
         "kind": "GOODS_MISMATCH",
@@ -697,7 +697,7 @@
         "doc_name": "02_Bill_of_Lading.pdf",
         "page_number": 1,
         "line_number": 16,
-        "verbatim_quote": "On board date: 2026-11-05"
+        "verbatim_quote": "On board date: 2026-11-01"
       },
       {
         "kind": "GOODS_MISMATCH",
@@ -711,7 +711,7 @@
         "doc_name": "03_Packing_List.pdf",
         "page_number": 1,
         "line_number": 9,
-        "verbatim_quote": "Weight kg: 2600"
+        "verbatim_quote": "Weight kg: 2335"
       }
     ],
     "gaps": [],
@@ -742,7 +742,7 @@
         "doc_name": "02_Bill_of_Lading.pdf",
         "page_number": 1,
         "line_number": 16,
-        "verbatim_quote": "On board date: 2026-11-22"
+        "verbatim_quote": "On board date: 2026-11-27"
       },
       {
         "kind": "GOODS_MISMATCH",
@@ -763,7 +763,7 @@
         "doc_name": "03_Packing_List.pdf",
         "page_number": 1,
         "line_number": 9,
-        "verbatim_quote": "Weight kg: 2600"
+        "verbatim_quote": "Weight kg: 3980"
       }
     ],
     "gaps": [],
