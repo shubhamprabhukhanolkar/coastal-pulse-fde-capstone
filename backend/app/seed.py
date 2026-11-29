@@ -42,9 +42,11 @@ def snapshot(exporter, goods='100% cotton knitted garments', amount='125000.00')
         'presentation_period_days': 21, 'bl_endorsement_required': True, 'country': 'IN', 'ai_mode': 'DIAGNOSTIC'}
 
 def bundle_lines(exporter, goods, bad=False, sanctions=False, late=False):
+    from .services.exporter_metadata import exporter_metadata
+    metadata=exporter_metadata(exporter)
     common = [f'Exporter: {exporter}', 'Applicant: Meridian Imports Limited', 'Beneficiary: ' + exporter]
     return {
-        'Commercial Invoice': common + ['Invoice: INV-2026-089', f'Goods: {"Precision steel shafts Grade 42CrMo4" if bad else goods}', 'Currency: USD', 'Total: 125000.00', 'Weight kg: 2500', 'Units: 1000'],
+        'Commercial Invoice': common + [f'GSTIN: {metadata["gstin"]}', f'CIN: {metadata["cin"]}', f'Registered Factory Address: {metadata["factory_address"]}', f'Tel: {metadata["tel"]}'] + ['Invoice: INV-2026-089', f'Goods: {"Precision steel shafts Grade 42CrMo4" if bad else goods}', 'Currency: USD', 'Total: 125000.00', 'Weight kg: 2500', 'Units: 1000'],
         'Bill of Lading': common + [f'On board date: {"2026-11-23" if late else "2026-11-18"}', f'Vessel: {"OCEANSTAR 7" if sanctions else "MV Coastal Horizon"}', f'IMO: {"9074729" if sanctions else "9123456"}', 'Carrier: Coastal Shipping Lines', 'Load port: Chennai', 'Discharge port: Singapore', 'Consignee: To order', f'Endorsement: {"Missing" if bad else "Carrier signed; order endorsed"}'],
         'Packing List': common + ['Weight kg: 2500', 'Units: 1000', 'Packages: 50 cartons'],
         'Certificate of Origin': common + ['Origin: India', 'Signature: Signed'],
@@ -131,6 +133,9 @@ async def seed():
                 db.add(Interception(lc_id=lc_id, reason=reason, raw=raw))
             archives.append(await OrchestratorSupervisor().run(db, lc))
         archives.extend(await seed_customer_submissions(db))
+        from .services.demo_history import seed_history, refresh_demo_metadata
+        archives.extend(await seed_history(db))
+        archives.extend(await refresh_demo_metadata(db))
         await db.commit()
         for record in archives: mirror(record)
     print('Local seed complete: synthetic text PDFs, personas, model prices, manifests and append-only audit.')

@@ -6,7 +6,7 @@ Roles: ALL
 Category: Getting started
 Keywords: start welcome overview navigate where next portal
 Q: Where should I start in Coastal Pulse?
-A: Use the sidebar to open your workspace. Trade Operations starts in Triage Queue. CFO, CISO and CRO use their corresponding executive dashboard. AI Portal Assistant explains the portal and business process; it does not make legal decisions or execute banking actions.
+A: Use the sidebar to open your workspace. Trade Operations starts in Triage Queue. CFO, CISO and CRO use their corresponding executive dashboard. Portal Assistant explains the portal and business process; it does not make legal decisions or execute banking actions.
 Next: /queue | Open Triage Queue
 
 ## assistant_voice | Read answers aloud and dictate questions
@@ -14,7 +14,7 @@ Roles: ALL
 Category: Getting started
 Keywords: voice speech microphone audio dictation transcribe read aloud listen accessibility
 Q: Can I listen to an answer or dictate a question?
-A: In AI Portal Assistant, select Read aloud beside a completed answer; select Stop to end playback. The microphone beside Send starts browser voice dictation and requests microphone permission. Stop dictation to edit the draft, then select Send yourself; dictation never sends automatically. Existing draft text is preserved before the transcript. Browser recognition support varies and may require internet or send audio to the browser vendor. If unavailable or denied, type normally. Read aloud uses browser speech synthesis, preferring a local voice when available. Neither feature adds a paid AI speech API. Starting dictation stops playback; returning Home, leaving the assistant or hiding the tab stops voice activity. Audio brief remains a separate overview in the chat header; the global sound toggle controls interface effects.
+A: In Portal Assistant, select Read aloud beside a completed answer; select Stop to end playback. The microphone beside Send starts browser voice dictation and requests microphone permission. Stop dictation to edit the draft, then select Send yourself; dictation never sends automatically. Existing draft text is preserved before the transcript. Browser recognition support varies and may require internet or send audio to the browser vendor. If unavailable or denied, type normally. Read aloud uses browser speech synthesis, preferring a local voice when available. Neither feature adds a paid AI speech API. Starting dictation stops playback; returning Home, leaving the assistant or hiding the tab stops voice activity. Audio brief remains a separate overview in the chat header; the global sound toggle controls interface effects.
 
 ## identity | Switch accounts and roles
 Roles: ALL
@@ -28,7 +28,7 @@ Roles: ALL
 Category: Getting started
 Keywords: permission forbidden access denied roles who can checker cfo ciso cro
 Q: Which actions can each role perform?
-A: All local roles can inspect Centre 1 presentations, source documents, agent traces, prompt versions and this assistant. Only a qualified Trade Operations checker can upload, confirm or dismiss findings and attest. Checkers and CRO can propose prompt revisions; only CRO can activate or restore them. CFO owns financial APIs, CISO owns security tests, and CRO owns audit reconstruction. Switch to the authorized persona when an executive page reports restricted access.
+A: Workspaces are role-separated: CHECKER has queue, Case Workbench, Prompt Feedback and Portal Assistant; CFO has Commercial & FinOps, read-only SLA & Volume Pulse and Portal Assistant; CISO has Security & Residency, Gateway & Sandbox Trace, read-only Security Envelope and Portal Assistant; CRO has Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit and Portal Assistant. Only CHECKER and CRO can inspect case PDFs; CRO is a read-only second-line auditor. Only a qualified Trade Operations checker can upload, confirm or dismiss findings and attest. Checkers and CRO can propose prompt revisions; only CRO can activate or restore them. CFO owns financial APIs, CISO owns security tests, and CRO owns audit reconstruction. Use the topbar Switch Demo Persona menu to enter another workspace. Unauthorized routes redirect to your own landing page.
 
 ## queue | Search and prioritize presentations
 Roles: ALL
@@ -43,7 +43,7 @@ Roles: CHECKER
 Category: Document review
 Keywords: upload drag drop pdf bundle intake add documents
 Q: How do I upload an LC PDF bundle?
-A: Triage Queue already contains synthetic customer submissions with extraction, findings and triage results ready for analyst review. Open a case with Open workbench. Customers submit documents through the trade portal; Simulate customer submission is a demo control for creating a new incoming case. In that simulator choose the source LC whose trusted terms should be used, then drop or browse the PDF files, or choose a scenario in Synthetic demo library. Select Run assistive pre-check and follow the live pipeline trace. Open the resulting presentation when processing completes. Each simulated submission creates a separate presentation. The combined bundle cap is 20 MB; the pilot lane needs the seven standard text-layer documents in one currency.
+A: Triage Queue already contains synthetic customer submissions with extraction, findings and triage results ready for analyst review. Open a case with Open workbench. Customers submit documents through the trade portal; Demo Portal Intake Simulator is a demo control for creating a new incoming case. In that simulator choose the source LC whose trusted terms should be used, then drop or browse the PDF files, or choose a scenario in Synthetic demo library. Select Run assistive pre-check and follow the live pipeline trace. Open the resulting presentation when processing completes. Each simulated submission creates a separate presentation. The combined bundle cap is 20 MB; the pilot lane needs the seven standard text-layer documents in one currency.
 Next: /queue | Upload from Triage Queue
 
 ## evidence | Inspect a cited source
@@ -108,11 +108,11 @@ A: PRECHECK_PENDING means the supervised pipeline has not completed. Wait for th
 Next: /agents | Inspect Agent Orchestrator
 
 ## agents | Inspect the supervised pipeline
-Roles: ALL
+Roles: CISO,CRO
 Category: Navigation
 Keywords: agents orchestrator topology trace critique saves quality pipeline
 Q: Where can I inspect agent activity and critique saves?
-A: Open Agent Orchestrator. Inspect the six supervised stages, select a presentation's execution trace, and select Inspect critique saves for intercepted noise or unsupported evidence. The synthetic scorecard is a local regression result; live-model precision, recall and shadow agreement remain unmeasured. The outage toggle affects the next copilot action, not an already completed trace.
+A: Open Agent Orchestrator. Inspect the supervised processing stages, select a presentation's execution trace, and select Inspect critique saves for intercepted noise or unsupported evidence. The synthetic scorecard is a local regression result; live-model precision, recall and shadow agreement remain unmeasured. The outage toggle affects the next copilot action, not an already completed trace.
 Next: /agents | Open Agent Orchestrator
 
 ## prompts | Propose a prompt revision
@@ -160,12 +160,12 @@ Roles: ALL
 Category: Navigation
 Keywords: theme light dark audio voice briefing speed chimes lens concise teacher
 Q: How can I customize the experience?
-A: Use the header sun/moon toggle for light or dark mode. The global Sound on/off switch controls subtle interface effects for clicks, navigation, switches, completed actions and errors; its preference is saved locally. In AI Portal Assistant, the Audio brief player sits before Presentation context in the chat header and offers spoken playback with pause/resume and speed control. Briefing playback is an explicit separate action. Workbench copilots offer Senior CDCS concise, Junior ISBP teacher, RM early-warning draft and Executive brief lenses. A response style never changes permissions or legal authority.
+A: Use the header sun/moon toggle for light or dark mode. The global Sound on/off switch controls subtle interface effects for clicks, navigation, switches, completed actions and errors; its preference is saved locally. In Portal Assistant, the Audio brief player sits before Presentation context in the chat header and offers spoken playback with pause/resume and speed control. Briefing playback is an explicit separate action. Workbench copilots offer Senior CDCS concise, Junior ISBP teacher, RM early-warning draft and Executive brief lenses. A response style never changes permissions or legal authority.
 
-## assistant | Use AI Portal Assistant
+## assistant | Use Portal Assistant
 Roles: ALL
 Category: Getting started
 Keywords: assistant chat faq knowledge source help question support
-Q: What does AI Portal Assistant know?
+Q: What does Portal Assistant know?
 A: On the welcome screen, ask a question or use the Topic dropdown and choose an FAQ card. The Suggestions switch remembers your preference locally. Starting a chat hides these welcome controls. Use the Home button beside Send to return to the welcome screen; this clears the visible conversation. Select a presentation in the chat header for workflow-specific next steps. The RAG assistant interprets your question, retrieves the two knowledge files and adapts its prompt before generating a source-cited answer. The footer shows the actual provider/model, or Local knowledge when no LLM generated the final text. Unsupported questions receive a knowledge-gap response. The assistant cannot perform uploads, reviews, clearances or legal decisions for you.
-Next: /assistant | Open AI Portal Assistant
+Next: /assistant | Open Portal Assistant

@@ -16,6 +16,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'backend'))
+from app.services.exporter_metadata import exporter_metadata
 from lc_fixtures import trusted_snapshot
 import doc_templates as T
 
@@ -85,6 +87,7 @@ def base_fields(exporter, applicant, lc_no, **overrides):
         'tenor': 'AT SIGHT',
         'tenor_header': 'AT SIGHT',
     }
+    f.update(exporter_metadata(exporter))
     f.update(overrides)
     return f
 

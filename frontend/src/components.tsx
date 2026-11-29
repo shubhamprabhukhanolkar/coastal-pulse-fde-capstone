@@ -110,6 +110,7 @@ export function Kpi({
   onClick,
   active,
   actionLabel,
+  scope = "PILOT CENTRE 1",
 }: {
   title: string;
   value: ReactNode;
@@ -119,6 +120,7 @@ export function Kpi({
   onClick?: () => void;
   active?: boolean;
   actionLabel?: string;
+  scope?: string;
 }) {
   return (
     <Card
@@ -131,7 +133,7 @@ export function Kpi({
     >
       <div className="kpi-top">
         <span className="icon-box">{icon}</span>
-        <span className="kpi-context">PILOT CENTRE 1</span>
+        <span className="kpi-context">{scope}</span>
       </div>
       <div className="kpi-value">
         <span>{value}</span>
@@ -272,10 +274,10 @@ export function Copilot({
         ref={launcher}
         className={"copilot-dock" + (isQueue ? " queue-copilot-launcher" : "")}
         onClick={() => setOpen(true)}
-        aria-label={isQueue ? "Open Queue Copilot" : undefined}
+        aria-label={isQueue ? "Open Portal Assistant" : undefined}
         title={
           isQueue
-            ? "Open Queue Copilot · Shortcut: Ctrl + K (⌘ + K on Mac)"
+            ? "Open Portal Assistant · Shortcut: Ctrl + K (⌘ + K on Mac)"
             : undefined
         }
         aria-keyshortcuts={isQueue ? "Control+k Meta+k" : undefined}
@@ -286,7 +288,7 @@ export function Copilot({
         </span>
         <span>
           Ask your {context === "queue" ? "Queue" : context.toUpperCase()}{" "}
-          Copilot
+          Portal Assistant
           <span className="muted dock-hint">
             {" "}
             · grounded guidance, human decisions
@@ -315,7 +317,7 @@ export function Copilot({
         (isQueue ? " queue-copilot-panel" : "")
       }
       role={isQueue ? "dialog" : undefined}
-      aria-label={isQueue ? "Queue Copilot" : undefined}
+      aria-label={isQueue ? "Portal Assistant" : undefined}
     >
       <div className="card-head">
         <h3>
@@ -323,21 +325,21 @@ export function Copilot({
             <button
               type="button"
               className="copilot-drag-handle"
-              aria-label="Move Queue Copilot"
+              aria-label="Move Portal Assistant"
               title="Drag to move; arrow keys move the panel"
               {...movable.handle}
             >
               <GripVertical size={18} />
               <CopilotCompanion size={27} thinking={busy} />
-              Queue Copilot
+              Portal Assistant
             </button>
           ) : (
             <>
               <Sparkles size={18} />
               {isQueue
-                ? "Queue Copilot"
+                ? "Portal Assistant"
                 : context === "workbench"
-                  ? "LC Copilot"
+                  ? "Evidence Copilot"
                   : context.toUpperCase() + " Copilot"}
             </>
           )}
@@ -404,6 +406,11 @@ export function Copilot({
             </option>
           ))}
         </select>
+      )}
+      {context === "workbench" && (
+        <p className="muted">
+          Grounded in this presentation’s PDFs &amp; LC terms
+        </p>
       )}
       <div className="chat-messages">
         {!messages.length && (
@@ -532,7 +539,7 @@ export function Copilot({
         <button
           type="button"
           className="copilot-resize-handle"
-          aria-label="Resize Queue Copilot"
+          aria-label="Resize Portal Assistant"
           title="Drag to resize; arrow keys adjust width and height"
           {...movable.resizeHandle}
         >

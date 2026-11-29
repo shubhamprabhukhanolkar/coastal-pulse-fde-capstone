@@ -116,9 +116,11 @@ export function EvidenceReview({
 
 export function SyntheticAnalysis({
   bundleId,
+  user,
   onComplete,
 }: {
   bundleId: string;
+  user: { role: string };
   onComplete: (id: string) => void;
 }) {
   const [enabled, setEnabled] = useState(false),
@@ -152,6 +154,7 @@ export function SyntheticAnalysis({
       setBusy(false);
     }
   }
+  if (user.role !== "CHECKER") return null;
   return (
     <Card className="synthetic-analysis">
       <div className="card-head">

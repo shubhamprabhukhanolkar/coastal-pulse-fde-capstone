@@ -53,7 +53,7 @@ export function Lane({ lane }: { lane: string }) {
   const [label, tone] = laneInfo[lane] || [lane, ""];
   return <Badge tone={tone}>{label}</Badge>;
 }
-export function Queue() {
+export function Queue({ user }: { user: User }) {
   const [checkers, setCheckers] = useState<any[]>([]);
   const [assigning, setAssigning] = useState("");
   const [lcs, setLcs] = useState<any[]>([]),
@@ -75,9 +75,10 @@ export function Queue() {
   );
   useEffect(() => {
     refresh();
-    api("/prototype-checkers")
-      .then((data) => setCheckers(data.checkers))
-      .catch(() => setCheckers([]));
+    if (user.role === "CHECKER")
+      api("/prototype-checkers")
+        .then((data) => setCheckers(data.checkers))
+        .catch(() => setCheckers([]));
     const t = setInterval(refresh, 30000);
     return () => clearInterval(t);
   }, [refresh]);
@@ -189,6 +190,12 @@ export function Queue() {
         </div>
       </div>
       <ErrorBox error={error} />
+      <div className="root-cause-strip">
+        <Badge tone="teal">
+          2:00 PM Digital Hold: Waived (Intraday Active)
+        </Badge>
+        <Badge tone="blue">2023 Legacy Auto-Check: Suppressed</Badge>
+      </div>
       <div className="section-heading worklist-heading" ref={worklist}>
         <div>
           <h2>
@@ -198,13 +205,15 @@ export function Queue() {
           <p>Centre-scoped presentations · legacy auto-check muted</p>
         </div>
         <div className="worklist-actions">
-          <button
-            className="customer-simulator-button"
-            onClick={() => setUpload(true)}
-          >
-            <Plus size={13} />
-            Simulate customer submission
-          </button>
+          {user.role === "CHECKER" && (
+            <button
+              className="customer-simulator-button"
+              onClick={() => setUpload(true)}
+            >
+              <Plus size={13} />
+              Demo Portal Intake Simulator
+            </button>
+          )}
           <div className="search">
             <Search size={16} />
             <input
@@ -280,11 +289,14 @@ export function Queue() {
                   .join("")}
               </div>
               <div className="lc-identity">
-                <Link to={"/workbench/" + lc.id}>
+                <Link
+                  to={user.role === "CFO" ? "/queue" : "/workbench/" + lc.id}
+                >
                   {lc.id}
                   <span className="small-dot" />
                 </Link>
                 <h3>{lc.exporter}</h3>
+
                 {lc.snapshot.synthetic_demo && (
                   <Badge tone="blue">
                     {lc.snapshot.synthetic_demo.preloaded_submission
@@ -375,7 +387,13 @@ export function Queue() {
                       )}{" "}
                       IST
                     </small>
-                    {checkers.length > 0 && (
+                    {user.role !== "CHECKER" && (
+                      <Badge>
+                        Assigned:{" "}
+                        {lc.queue_simulation.assignment?.name || "Unassigned"}
+                      </Badge>
+                    )}
+                    {user.role === "CHECKER" && checkers.length > 0 && (
                       <label>
                         Simulated assignment
                         <select
@@ -396,22 +414,24 @@ export function Queue() {
                   </div>
                 )}
               </div>
-              <Link
-                className={
-                  "button " +
-                  (lc.triage_lane === "FAST_TRACK_READY"
-                    ? "primary"
-                    : "secondary")
-                }
-                to={"/workbench/" + lc.id}
-              >
-                {lc.triage_lane === "SANCTIONS_LOCKED" ? (
-                  <LockKeyhole size={15} />
-                ) : (
-                  <ScanLine size={15} />
-                )}
-                Open workbench
-              </Link>
+              {user.role !== "CFO" && (
+                <Link
+                  className={
+                    "button " +
+                    (lc.triage_lane === "FAST_TRACK_READY"
+                      ? "primary"
+                      : "secondary")
+                  }
+                  to={user.role === "CFO" ? "/queue" : "/workbench/" + lc.id}
+                >
+                  {lc.triage_lane === "SANCTIONS_LOCKED" ? (
+                    <LockKeyhole size={15} />
+                  ) : (
+                    <ScanLine size={15} />
+                  )}
+                  Open workbench
+                </Link>
+              )}
             </motion.article>
           ))}
           {!filtered.length && (
@@ -479,7 +499,7 @@ export function Queue() {
         human examination.
       </div>
       <Copilot context="queue" />
-      {upload && (
+      {user.role === "CHECKER" && upload && (
         <UploadModal
           lcs={lcs}
           onClose={() => {
@@ -896,6 +916,7 @@ export function Workbench({ user }: { user: User }) {
     [page, setPage] = useState(1),
     [selected, setSelected] = useState<any>(null),
     [active, setActive] = useState(0),
+    [rmOpen, setRmOpen] = useState(false),
     [attest, setAttest] = useState(false),
     [notes, setNotes] = useState(""),
     [busy, setBusy] = useState(false),
@@ -1002,6 +1023,59 @@ export function Workbench({ user }: { user: User }) {
     locked = !["FAST_TRACK_READY", "CITED_PRECHECK"].includes(lc.triage_lane);
   return (
     <>
+      {user.role === "CHECKER" &&
+        lc.findings.some((f: any) => f.status === "CONFIRMED") && (
+          <button className="secondary" onClick={() => setRmOpen(true)}>
+            Draft Early RM Discrepancy Alert
+          </button>
+        )}
+      {rmOpen && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Early RM Discrepancy Alert"
+        >
+          <Card className="rm-alert">
+            <button className="secondary" onClick={() => setRmOpen(false)}>
+              Close
+            </button>
+            <h2>Day-1 cure notice · RM draft</h2>
+            <Badge tone="amber">
+              Checker-Approved Copy Only • Zero Automated Exporter Email
+            </Badge>
+            <pre className="readonly-prompt" id="rm-draft">
+              {`To: Relationship Manager\nSubject: Early document clarification — ${lc.id}\nLC expiry: ${lc.snapshot.expiry_date}\n\nPreliminary checker-confirmed observations; please coordinate timely clarification. This is not a final refusal or payment decision.\n\n` +
+                lc.findings
+                  .filter((f: any) => f.status === "CONFIRMED")
+                  .map(
+                    (f: any) =>
+                      `${f.title}\nLC clause: ${f.lc_clause}\nDocument: ${f.doc_name}, page ${f.page_number}, line ${f.line_number}\nVerbatim: "${f.verbatim_quote}"`,
+                  )
+                  .join("\n\n")}
+            </pre>
+            <button
+              className="primary"
+              onClick={() =>
+                navigator.clipboard.writeText(
+                  document.getElementById("rm-draft")?.textContent || "",
+                )
+              }
+            >
+              Copy RM Alert Draft
+            </button>
+          </Card>
+        </div>
+      )}
+      {user.role === "CRO" && (
+        <div className="audit-banner">
+          <ShieldAlert size={24} />
+          <div>
+            <strong>2nd-Line Risk &amp; QA Audit View</strong>
+            <p>Read-Only Source, Citation &amp; Trace Inspection</p>
+          </div>
+        </div>
+      )}
       <div className="page-heading compact">
         <div>
           <Link className="back-link" to="/queue">
@@ -1043,6 +1117,7 @@ export function Workbench({ user }: { user: User }) {
         <div className="evidence-column">
           {lc.snapshot.synthetic_demo && (
             <SyntheticAnalysis
+              user={user}
               bundleId={lc.snapshot.synthetic_demo.bundle_id}
               onComplete={(id) => navigate(`/workbench/${id}`)}
             />
@@ -1217,23 +1292,27 @@ export function Workbench({ user }: { user: User }) {
                     “{f.verbatim_quote}”
                   </blockquote>
                   <div className="finding-actions">
-                    <button
-                      className="secondary"
-                      disabled={!canReview || busy}
-                      onClick={() => review(f, "CONFIRMED")}
-                    >
-                      <Check size={14} />
-                      Confirm observation
-                    </button>
-                    <button
-                      className="ghost"
-                      disabled={!canReview || busy}
-                      onClick={() =>
-                        setDismissId(dismissId === f.id ? "" : f.id)
-                      }
-                    >
-                      Dismiss with reason
-                    </button>
+                    {user.role === "CHECKER" && (
+                      <>
+                        <button
+                          className="secondary"
+                          disabled={!canReview || busy}
+                          onClick={() => review(f, "CONFIRMED")}
+                        >
+                          <Check size={14} />
+                          Confirm observation
+                        </button>
+                        <button
+                          className="ghost"
+                          disabled={!canReview || busy}
+                          onClick={() =>
+                            setDismissId(dismissId === f.id ? "" : f.id)
+                          }
+                        >
+                          Dismiss with reason
+                        </button>
+                      </>
+                    )}
                     <button
                       className="text-button"
                       onClick={() => focusFlag(f)}
@@ -1265,76 +1344,89 @@ export function Workbench({ user }: { user: User }) {
         </div>
         <aside className="review-column">
           <Copilot context="workbench" lcId={lcId} embedded />
-          <Card className="review-gate">
-            <div className="card-head">
-              <h3>
-                <Clock3 size={18} />
-                Human review gate
-              </h3>
-              <Badge tone="blue">CDCS</Badge>
-            </div>
-            <div className="review-timer">
-              {Math.floor(active / 60)
-                .toString()
-                .padStart(2, "0")}
-              :{(active % 60).toString().padStart(2, "0")}
-              <span>/ 03:00 minimum</span>
-            </div>
-            <div className="progress">
-              <span
-                style={{ width: Math.min((active / 180) * 100, 100) + "%" }}
-              />
-            </div>
-            <p>
-              Active, focused source review only. The server verifies review
-              time.
-            </p>
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
-                checked={attest}
-                onChange={(e) => setAttest(e.target.checked)}
-                disabled={!canReview}
-              />
-              <span>
-                I am a qualified CDCS checker. I have examined the evidence and
-                retain responsibility for the final legal decision.
-              </span>
-            </label>
-            <button
-              className="primary"
-              disabled={
-                busy ||
-                user.role !== "CHECKER" ||
-                (!notes &&
-                  (!canReview || active < 180 || !attest || pending || locked))
-              }
-              onClick={copy}
-            >
-              <Copy size={16} />
-              {notes
-                ? "Copy cited notes again"
-                : "Attest & copy notes for Trade UI"}
-            </button>
-            {locked && (
-              <Notice>
-                Routing hold: a separate authorized manual review is required.
-              </Notice>
-            )}
-            {lc.attested && (
-              <Badge tone="blue">Attestation archived · review sealed</Badge>
-            )}
-            {notes && (
-              <textarea
-                readOnly
-                value={notes}
-                aria-label="Cited notes for Trade Platform UI"
-              />
-            )}
-            <small className="muted">
-              Copy only · no Trade Platform writes · no SWIFT access
-            </small>
-          </Card>
+          {user.role === "CHECKER" ? (
+            <Card className="review-gate">
+              <div className="card-head">
+                <h3>
+                  <Clock3 size={18} />
+                  Human review gate
+                </h3>
+                <Badge tone="blue">CDCS</Badge>
+              </div>
+              <div className="review-timer">
+                {Math.floor(active / 60)
+                  .toString()
+                  .padStart(2, "0")}
+                :{(active % 60).toString().padStart(2, "0")}
+                <span>/ 03:00 minimum</span>
+              </div>
+              <div className="progress">
+                <span
+                  style={{ width: Math.min((active / 180) * 100, 100) + "%" }}
+                />
+              </div>
+              <p>
+                Active, focused source review only. The server verifies review
+                time.
+              </p>
+              <label className="checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={attest}
+                  onChange={(e) => setAttest(e.target.checked)}
+                  disabled={!canReview}
+                />
+                <span>
+                  I am a qualified CDCS checker. I have examined the evidence
+                  and retain responsibility for the final legal decision.
+                </span>
+              </label>
+              <button
+                className="primary"
+                disabled={
+                  busy ||
+                  user.role !== "CHECKER" ||
+                  (!notes &&
+                    (!canReview ||
+                      active < 180 ||
+                      !attest ||
+                      pending ||
+                      locked))
+                }
+                onClick={copy}
+              >
+                <Copy size={16} />
+                {notes
+                  ? "Copy cited notes again"
+                  : "Attest & copy notes for Trade UI"}
+              </button>
+              {locked && (
+                <Notice>
+                  Routing hold: a separate authorized manual review is required.
+                </Notice>
+              )}
+              {lc.attested && (
+                <Badge tone="blue">Attestation archived · review sealed</Badge>
+              )}
+              {notes && (
+                <textarea
+                  readOnly
+                  value={notes}
+                  aria-label="Cited notes for Trade Platform UI"
+                />
+              )}
+              <small className="muted">
+                Copy only · no Trade Platform writes · no SWIFT access
+              </small>
+            </Card>
+          ) : (
+            lc.attested && (
+              <Card>
+                <h3>Sealed review notes</h3>
+                <pre className="readonly-prompt">{notes}</pre>
+              </Card>
+            )
+          )}
           <details className="card trace-card">
             <summary>
               <Activity size={17} />

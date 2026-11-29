@@ -54,7 +54,7 @@ try {
   await page.goto("http://localhost:5173/login");
   await page.getByRole("button", { name: /Trade Operations/ }).click();
   await page.getByRole("button", { name: "Enter local workbench" }).click();
-  await page.getByRole("link", { name: "AI Portal Assistant" }).click();
+  await page.getByRole("link", { name: "Portal Assistant" }).click();
   const draft = page.getByRole("textbox", { name: "Ask AI Portal Assistant" });
   await page.getByRole("button", { name: "Guide my next step" }).waitFor();
   await draft.fill("Please explain");
@@ -114,7 +114,7 @@ try {
   });
   // Remount to verify feature detection without recognition support.
   await page.getByRole("link", { name: "Triage Queue" }).click();
-  await page.getByRole("link", { name: "AI Portal Assistant" }).click();
+  await page.getByRole("link", { name: "Portal Assistant" }).click();
   assert.equal(
     await page
       .getByRole("button", { name: "Start voice dictation" })

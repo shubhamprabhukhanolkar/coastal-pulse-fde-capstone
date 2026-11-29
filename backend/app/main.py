@@ -77,6 +77,7 @@ async def centre_rows(db, model, user):
 
 @app.get('/api/v1/presentations')
 async def presentations(user=Depends(current_user), db=Depends(session)):
+    require_role(user, 'CHECKER','CFO','CRO')
     lcs = await centre_rows(db, Presentation, user)
     flags = await centre_rows(db, Finding, user)
     document_counts = dict((await db.execute(select(Document.lc_id, func.count(Document.id)).where(
@@ -86,6 +87,7 @@ async def presentations(user=Depends(current_user), db=Depends(session)):
 
 @app.get('/api/v1/presentations/{lc_id}')
 async def presentation(lc_id: str, user=Depends(current_user), db=Depends(session)):
+    require_role(user, 'CHECKER','CRO')
     lc = await get_lc(db, lc_id, user)
     docs = (await db.scalars(select(Document).where(Document.lc_id==lc.id))).all()
     flags = (await db.scalars(select(Finding).where(Finding.lc_id==lc.id))).all()
@@ -98,6 +100,7 @@ async def presentation(lc_id: str, user=Depends(current_user), db=Depends(sessio
 
 @app.get('/api/v1/documents/{doc_id}/pdf')
 async def document_pdf(doc_id: str, user=Depends(current_user), db=Depends(session)):
+    require_role(user, 'CHECKER','CRO')
     doc = await db.get(Document, doc_id)
     if not doc: raise HTTPException(404)
     await get_lc(db, doc.lc_id, user)
@@ -162,7 +165,7 @@ async def analyze_synthetic_bundle(body: DemoBundleRequest, user=Depends(current
 
 @app.get('/api/v1/prototype-checkers')
 async def prototype_checkers(user=Depends(current_user)):
-    require_role(user, 'CHECKER', 'CRO')
+    require_role(user, 'CHECKER')
     return {'simulation': True, 'checkers': [c for c in CHECKERS if c['centre_id'] == user.centre_id]}
 
 
@@ -172,7 +175,7 @@ class AssignRequest(BaseModel):
 
 @app.post('/api/v1/presentations/{lc_id}/assign')
 async def assign_presentation(lc_id: str, body: AssignRequest, user=Depends(current_user), db=Depends(session)):
-    require_role(user, 'CHECKER', 'CRO')
+    require_role(user, 'CHECKER')
     lc = await get_lc(db, lc_id, user, lock=True)
     if lc.attested: raise HTTPException(409, 'Attested review is sealed')
     checker = next((c for c in CHECKERS if c['id'] == body.checker_id and c['centre_id'] == user.centre_id), None)
@@ -289,6 +292,7 @@ async def attest(lc_id: str, body: Attestation, user=Depends(current_user), db=D
 
 @app.get('/api/v1/agents')
 async def agents(user=Depends(current_user), db=Depends(session)):
+    require_role(user, 'CISO','CRO')
     lcs = await centre_rows(db, Presentation, user)
     saves = await centre_rows(db, Interception, user)
     return {'traces':[{ 'lc_id':l.id,'steps':l.trace} for l in lcs], 'critique_saves':[serialize(s) for s in saves],
@@ -326,6 +330,7 @@ async def chat(body: ChatBody, user=Depends(current_user), db=Depends(session)):
                 await asyncio.sleep(.01)
             yield 'data: '+json.dumps({'event':'complete',**checked})+'\n\n'
         return StreamingResponse(portal_stream(),media_type='text/event-stream')
+    if body.lc_id: require_role(user, 'CHECKER','CRO')
     lc = await get_lc(db, body.lc_id, user) if body.lc_id else None
     docs = (await db.scalars(select(Document).where(Document.lc_id==lc.id))).all() if lc else []
     lens = await PromptRegistry().lens(db, body.lens)
@@ -365,6 +370,7 @@ async def chat(body: ChatBody, user=Depends(current_user), db=Depends(session)):
 
 @app.get('/api/v1/prompts')
 async def prompts(user=Depends(current_user),db=Depends(session)):
+    require_role(user, 'CHECKER','CISO','CRO')
     return {'tier1':TIER1,'versions':[serialize(v) for v in (await db.scalars(select(PromptVersion).order_by(PromptVersion.created_at.desc()))).all()], 'lenses':[serialize(l) for l in (await db.scalars(select(ResponseLens))).all()]}
 
 class TuneBody(BaseModel):
@@ -393,12 +399,14 @@ async def activate(version:str,user=Depends(current_user),db=Depends(session)):
 
 @app.get('/api/v1/benchmark')
 async def benchmark(user=Depends(current_user)):
+    require_role(user, 'CHECKER','CISO','CRO')
     from .benchmark import run_benchmark
     return await asyncio.to_thread(run_benchmark)
 
 
 @app.post('/api/v1/benchmark/pdfs')
 async def pdf_benchmark(user=Depends(current_user)):
+    require_role(user, 'CISO','CRO')
     from .services.pdf_evaluation import evaluate_golden
     try: return await asyncio.to_thread(evaluate_golden)
     except FileNotFoundError: raise HTTPException(503, 'Generate the synthetic golden PDF set before evaluating') from None

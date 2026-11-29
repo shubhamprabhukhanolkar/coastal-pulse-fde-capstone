@@ -34,13 +34,30 @@ import { Agents, Prompts, Executive } from "./pages";
 import PortalAssistant, { RobotIcon } from "./PortalAssistant";
 import "./style.css";
 
-const nav = [
-  ["/queue", "Triage Queue", Inbox],
-  ["/workbench/LC-2026-8842", "LC Copilot", Bot],
-  ["/agents", "Agent Orchestrator", Network],
-  ["/prompts", "Prompt Studio", SlidersHorizontal],
-  ["/assistant", "AI Portal Assistant", RobotIcon],
-] as const;
+const homes: Record<string, string> = {
+  CHECKER: "/queue",
+  CFO: "/exec/cfo",
+  CISO: "/exec/ciso",
+  CRO: "/exec/cro",
+};
+const labels: Record<string, string> = {
+  CHECKER: "Trade Operations",
+  CFO: "Finance",
+  CISO: "Security",
+  CRO: "Risk & Assurance",
+};
+const permitted = (role: string, path: string) =>
+  path === "/assistant" ||
+  path === "/help" ||
+  (
+    {
+      CHECKER: ["/queue", "/prompts"],
+      CFO: ["/exec/cfo", "/queue"],
+      CISO: ["/exec/ciso", "/agents", "/prompts"],
+      CRO: ["/exec/cro", "/agents", "/prompts", "/queue"],
+    }[role] || []
+  ).includes(path) ||
+  (["CHECKER", "CRO"].includes(role) && /^\/workbench\/[^/]+$/.test(path));
 export function Brand() {
   return (
     <div className="brand">
@@ -207,6 +224,42 @@ function Shell() {
       localStorage.getItem("coastal_theme") || "dark",
     );
   const location = useLocation();
+  const navigate = useNavigate();
+  const [menu, setMenu] = useState(false),
+    [switching, setSwitching] = useState(false),
+    [notice, setNotice] = useState("");
+  const [lastLc, setLastLc] = useState("LC-2026-8842");
+  useEffect(() => {
+    if (!user) return;
+    const match = location.pathname.match(/^\/workbench\/([^/]+)$/);
+    if (match && permitted(user.role, location.pathname)) {
+      sessionStorage.setItem("coastal_last_lc_" + user.id, match[1]);
+      setLastLc(match[1]);
+    } else {
+      const saved = sessionStorage.getItem("coastal_last_lc_" + user.id);
+      if (saved) setLastLc(saved);
+      else if (user.role === "CHECKER")
+        api<any[]>("/presentations")
+          .then((rows) =>
+            setLastLc(
+              rows.some((r) => r.id === "LC-DEMO-20261128-04")
+                ? "LC-DEMO-20261128-04"
+                : "LC-2026-8842",
+            ),
+          )
+          .catch(() => {});
+    }
+  }, [user, location.pathname]);
+  useEffect(() => {
+    if (location.state?.workspaceNotice) {
+      setNotice(location.state.workspaceNotice);
+      const t = setTimeout(() => setNotice(""), 4500);
+      return () => clearTimeout(t);
+    }
+  }, [location.state]);
+  useEffect(() => {
+    setMenu(false);
+  }, [location.pathname]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
@@ -245,10 +298,61 @@ function Shell() {
     setUser(null);
   }
   const role = user.role.toLowerCase();
+  async function switchPersona(persona: string) {
+    setSwitching(true);
+    try {
+      const r = await api("/auth/login", { persona });
+      sessionStorage.setItem("coastal_token", r.access_token);
+      setUser(r.user);
+      setMenu(false);
+      navigate(homes[r.user.role], { replace: true });
+    } catch (e) {
+      setNotice((e as Error).message);
+    } finally {
+      setSwitching(false);
+    }
+  }
+  const nav = ({
+    CHECKER: [
+      ["/queue", "Triage Queue", Inbox],
+      ["/workbench/" + lastLc, "Case Workbench", Bot],
+      ["/prompts", "Prompt Feedback", SlidersHorizontal],
+    ],
+    CFO: [
+      ["/exec/cfo", "Commercial & FinOps", Landmark],
+      ["/queue", "SLA & Volume Pulse", Activity],
+    ],
+    CISO: [
+      ["/exec/ciso", "Security & Residency", ShieldCheck],
+      ["/agents", "Gateway & Sandbox Trace", Network],
+      ["/prompts", "Security Envelope", SlidersHorizontal],
+    ],
+    CRO: [
+      ["/exec/cro", "Model Risk & Audit", Scale],
+      ["/agents", "Orchestrator & 50-PDF Eval", Network],
+      ["/prompts", "Prompt Governance", SlidersHorizontal],
+      ["/queue", "QA Case Audit", Inbox],
+    ],
+  }[user.role] || []) as [string, string, React.ElementType][];
+  nav.push(["/assistant", "Portal Assistant", RobotIcon]);
+  if (
+    !permitted(user.role, location.pathname) &&
+    location.pathname !== "/login"
+  )
+    return (
+      <Navigate
+        replace
+        to={homes[user.role]}
+        state={{
+          workspaceNotice:
+            "Switched to your authorized " + labels[user.role] + " workspace",
+        }}
+      />
+    );
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Link to="/queue" aria-label="Coastal Pulse home">
+        <Link to={homes[user.role]} aria-label="Coastal Pulse home">
           <Brand />
         </Link>
         <div className="nav-section">WORKSPACE</div>
@@ -265,30 +369,11 @@ function Shell() {
             >
               <Icon size={19} />
               <span>{label}</span>
-              {href === "/queue" && <span className="nav-key">Q</span>}
+              {href.startsWith("/workbench/") && (
+                <span className="nav-key">#{lastLc.split("-").pop()}</span>
+              )}
             </NavLink>
           ))}
-        </nav>
-        <div className="nav-section">EXECUTIVE OVERSIGHT</div>
-        <nav>
-          {[
-            ["cfo", "Commercial & FinOps", Landmark],
-            ["ciso", "Security & Residency", ShieldCheck],
-            ["cro", "Model Risk & Audit", Scale],
-          ].map(([r, l, I]) => {
-            const Icon = I as typeof Landmark;
-            return (
-              <NavLink
-                aria-label={l as string}
-                key={r as string}
-                to={"/exec/" + r}
-              >
-                <Icon size={18} />
-                <span>{l as string}</span>
-                {role !== r && <LockKeyhole size={12} />}
-              </NavLink>
-            );
-          })}
         </nav>
         <div className="sidebar-bottom">
           <button className="logout" onClick={logout}>
@@ -312,8 +397,12 @@ function Shell() {
             />
             <button
               className="user-chip"
-              aria-label="Open persona selector"
-              onClick={logout}
+              aria-label="Switch Demo Persona"
+              aria-expanded={menu}
+              onClick={() => {
+                setNotice("");
+                setMenu(!menu);
+              }}
             >
               <span className="avatar">
                 {user.name
@@ -328,11 +417,38 @@ function Shell() {
                 </small>
               </div>
             </button>
+            {menu && (
+              <div
+                className="persona-menu"
+                role="dialog"
+                aria-label="Switch Demo Persona"
+              >
+                <strong>Switch Demo Persona</strong>
+                {["checker", "cfo", "ciso", "cro"].map((id) => (
+                  <button
+                    disabled={switching}
+                    key={id}
+                    onClick={() => switchPersona(id)}
+                  >
+                    {labels[id.toUpperCase()]} {"\u2022"}{" "}
+                    {id === "checker" ? "Senior CDCS" : id.toUpperCase()}
+                  </button>
+                ))}
+                <button onClick={logout}>
+                  Return to Entry Screen (Sign Out)
+                </button>
+              </div>
+            )}
           </div>
         </header>
-        <main>
+        {notice && (
+          <div className="workspace-notice" role="status">
+            {notice}
+          </div>
+        )}
+        <main key={user.id}>
           <Routes>
-            <Route path="/queue" element={<Queue />} />
+            <Route path="/queue" element={<Queue user={user} />} />
             <Route
               path="/workbench/:lcId"
               element={<Workbench user={user} />}

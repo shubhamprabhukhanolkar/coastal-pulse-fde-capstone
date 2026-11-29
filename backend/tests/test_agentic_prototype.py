@@ -207,7 +207,7 @@ async def test_ai_unavailable_routes_manual_and_assignments_are_scoped(client, m
 
 
 async def test_rendered_golden_pdf_set_matches_capstone_composition(client):
-    h = await auth(client)
+    h = await auth(client, 'cro')
     response = await client.post('/api/v1/benchmark/pdfs', headers=h, json={})
     assert response.status_code == 200
     report = response.json()

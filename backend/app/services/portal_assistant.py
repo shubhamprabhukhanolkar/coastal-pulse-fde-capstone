@@ -87,10 +87,16 @@ async def workflow(db, user, lc_id=None, current_page='/assistant'):
 def sources_for(selected):
     return [{'id':r.id,'title':r.title,'file':r.file,'quote':r.answer} for r in selected]
 
-def next_action(record, lc):
+def route_allowed(role, path):
+    allowed={'CHECKER':('/queue','/prompts','/assistant'), 'CFO':('/exec/cfo','/queue','/assistant'),
+             'CISO':('/exec/ciso','/agents','/prompts','/assistant'), 'CRO':('/exec/cro','/agents','/prompts','/queue','/assistant')}
+    return path in allowed.get(role,()) or (role in ('CHECKER','CRO') and bool(re.fullmatch(r'/workbench/[A-Za-z0-9-]+',path)))
+
+def next_action(record, lc, role):
     if lc and record.id in ('evidence','review','review_floor','attest','sealed','sanctions','manual'):
-        return {'path':'/workbench/'+lc.id,'label':'Open '+lc.id}
-    return record.action
+        path='/workbench/'+lc.id
+        return {'path':path,'label':'Open '+lc.id} if route_allowed(role,path) else None
+    return record.action if record.action and route_allowed(role,record.action['path']) else None
 
 async def context(db, user, lc_id=None, current_page='/assistant'):
     _, state = await workflow(db,user,lc_id,current_page)
@@ -135,7 +141,7 @@ def assemble(claims, selected, lc, state, meta, trace):
     if checked['critic']!='VERIFIED': return None
     actions=[]
     for r in cited:
-        action=next_action(r,lc)
+        action=next_action(r,lc,state['role'])
         if action and action not in actions: actions.append(action)
     return {**checked,'sources':sources_for(cited),'actions':actions,'gateway':meta,'workflow':state,
             'prompt_version':PROMPT_VERSION,'pipeline':trace}

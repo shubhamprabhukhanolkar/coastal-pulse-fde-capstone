@@ -154,3 +154,10 @@ Category: Troubleshooting
 Keywords: error failed unavailable connection empty not working troubleshoot loading clipboard render pdf
 Q: What should I inspect when a feature is unavailable?
 A: Check the presentation trace and evidence gaps first. For a disabled review button, inspect active time, pending flags, attestation and routing holds. For access errors, check the role and session. For a PDF render error, inspect indexed source lines; a source-hash mismatch requires integrity review. Diagnostic mode may be intentional because external AI is disabled. Ask the local operator to inspect server health and runtime logs for connection failures; never paste API keys into chat.
+
+## workspace_boundary | Respect first-line and second-line roles
+Roles: ALL
+Category: Risk & audit
+Keywords: roles permission governance assignment checker cro cfo ciso workspace
+Q: Can second-line risk reviewers act as operational checkers?
+A: No. CHECKER alone can submit bundles, assign operational work, review findings and attest. CRO inspects cases in a read-only second-line QA view, reconstructs audits and governs prompt activation. CFO monitors volume and finance without case workbench access. CISO inspects security, traces and read-only prompts without queue or workbench access. Use Switch Demo Persona in the topbar for a different workspace.

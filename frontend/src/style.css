@@ -4844,7 +4844,14 @@ td > small {
   overflow: visible;
 }
 .copilot-companion .companion-float {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: companion-float 4s ease-in-out infinite;
+}
+.copilot-companion .companion-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: companion-halo 4.5s ease-in-out infinite;
 }
 .copilot-companion .companion-eyes {
   transform-box: fill-box;
@@ -4852,6 +4859,8 @@ td > small {
   animation: companion-blink 6s infinite;
 }
 .copilot-companion .companion-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
   animation: companion-twinkle 3s ease-in-out infinite;
 }
 .copilot-companion .companion-twinkle-late {
@@ -4859,6 +4868,9 @@ td > small {
 }
 .copilot-companion.is-thinking .companion-float {
   animation-duration: 1.4s;
+}
+.copilot-companion.is-thinking .companion-twinkle {
+  animation-duration: 1.1s;
 }
 .queue-copilot-launcher .icon-box {
   width: 40px;
@@ -4876,10 +4888,19 @@ td > small {
 @keyframes companion-float {
   0%,
   100% {
-    transform: translateY(1px);
+    transform: translateY(3px) rotate(-7deg) scale(1);
   }
   50% {
-    transform: translateY(-2px);
+    transform: translateY(-6px) rotate(7deg) scale(1.07);
+  }
+}
+@keyframes companion-halo {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.28);
   }
 }
 @keyframes companion-blink {
@@ -4896,10 +4917,12 @@ td > small {
 @keyframes companion-twinkle {
   0%,
   100% {
-    opacity: 0.3;
+    opacity: 0.2;
+    transform: scale(0.4) rotate(0deg);
   }
   50% {
     opacity: 1;
+    transform: scale(1.15) rotate(45deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -5005,4 +5028,84 @@ td > small {
   .copilot-drag-handle > svg:first-child {
     display: none;
   }
+}
+
+.persona-menu {
+  position: absolute;
+  right: 24px;
+  top: 65px;
+  z-index: 100;
+  background: var(--card-solid);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  min-width: 270px;
+  max-width: calc(100vw - 28px);
+}
+.persona-menu button {
+  text-align: left;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--input);
+}
+.workspace-notice {
+  position: fixed;
+  right: 20px;
+  top: 80px;
+  z-index: 110;
+  padding: 12px 20px;
+  background: var(--card-solid);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.root-cause-strip {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0 20px;
+}
+.audit-banner {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 22px;
+  margin: 0 0 22px;
+  border: 1px solid var(--accent);
+  border-radius: 18px;
+  background: linear-gradient(120deg, var(--glow), var(--card));
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+.audit-banner strong {
+  font-size: 19px;
+  color: var(--accent);
+}
+.readonly-prompt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 16px;
+  background: var(--input);
+  border-radius: 12px;
+  max-height: 460px;
+  overflow: auto;
+}
+.rm-alert {
+  max-width: 780px;
+  width: calc(100vw - 32px);
+  max-height: 90vh;
+  overflow: auto;
+  display: grid;
+  gap: 14px;
+}
+
+.workspace-notice {
+  max-width: calc(100vw - 24px);
+  pointer-events: none;
 }

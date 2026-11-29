@@ -372,18 +372,13 @@ export function Agents() {
             }
           />
         </Card>
-        <Copilot
-          context="agents"
-          lcId={selected}
-          embedded
-          forceFallback={force}
-        />
       </div>
     </>
   );
 }
 
 export function Prompts({ user }: { user: User }) {
+  const readOnly = user.role === "CISO";
   const { data, error, setError, refresh } = useData("/prompts"),
     { data: bench } = useData("/benchmark");
   const [content, setContent] = useState(""),
@@ -434,7 +429,13 @@ export function Prompts({ user }: { user: User }) {
     <>
       <Heading
         eyebrow="MODEL GOVERNANCE / PROMPT REGISTRY"
-        title="Tune the guidance. Keep the guardrails."
+        title={
+          readOnly
+            ? "Security Envelope"
+            : user.role === "CHECKER"
+              ? "Prompt Feedback"
+              : "Prompt Governance"
+        }
         description="Two prompt tiers. One immutable security envelope. Every revision has a way back."
       >
         <Badge tone="blue">ACTIVE v{active.version}</Badge>
@@ -487,12 +488,16 @@ export function Prompts({ user }: { user: User }) {
               <span>ISBP interpretation & response style</span>
               <small>v{active.version}</small>
             </div>
-            <textarea
-              aria-label="Tier 2 response guidance"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              spellCheck={false}
-            />
+            {readOnly ? (
+              <pre className="readonly-prompt">{active.content}</pre>
+            ) : (
+              <textarea
+                aria-label="Tier 2 response guidance"
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                spellCheck={false}
+              />
+            )}
             <div className="lens-cards">
               {data.lenses.map((l: any) => (
                 <div key={l.id}>
@@ -527,6 +532,9 @@ export function Prompts({ user }: { user: User }) {
                   "No text changes. A new rollback-ready candidate was saved."}
               </pre>
               <Notice>{candidate.note}</Notice>
+              {user.role === "CHECKER" && (
+                <Badge>CRO Approval Required to Activate</Badge>
+              )}
               {user.role === "CRO" && (
                 <button
                   className="primary"
@@ -566,40 +574,42 @@ export function Prompts({ user }: { user: User }) {
               candidate prompt behavior on a live model.
             </Notice>
           </Card>
-          <Card className="tuner">
-            <h2>
-              <Sparkles size={19} />
-              Prompt Tuner
-            </h2>
-            <p>
-              Describe a checker correction. The local tuner saves a proposed
-              Tier-2 revision and runs synthetic checks.
-            </p>
-            <label>
-              Checker feedback
-              <textarea
-                aria-label="Prompt tuner feedback"
-                value={instruction}
-                onChange={(e) => setInstruction(e.target.value)}
-              />
-            </label>
-            <button
-              className="primary full"
-              disabled={
-                busy ||
-                !["CHECKER", "CRO"].includes(user.role) ||
-                instruction.length < 20
-              }
-              onClick={tune}
-            >
-              {busy ? (
-                <LoaderCircle size={16} className="spin" />
-              ) : (
-                <Sparkles size={16} />
-              )}
-              Propose revision & benchmark
-            </button>
-          </Card>
+          {!readOnly && (
+            <Card className="tuner">
+              <h2>
+                <Sparkles size={19} />
+                Prompt Tuner
+              </h2>
+              <p>
+                Describe a checker correction. The local tuner saves a proposed
+                Tier-2 revision and runs synthetic checks.
+              </p>
+              <label>
+                Checker feedback
+                <textarea
+                  aria-label="Prompt tuner feedback"
+                  value={instruction}
+                  onChange={(e) => setInstruction(e.target.value)}
+                />
+              </label>
+              <button
+                className="primary full"
+                disabled={
+                  busy ||
+                  !["CHECKER", "CRO"].includes(user.role) ||
+                  instruction.length < 20
+                }
+                onClick={tune}
+              >
+                {busy ? (
+                  <LoaderCircle size={16} className="spin" />
+                ) : (
+                  <Sparkles size={16} />
+                )}
+                Propose revision & benchmark
+              </button>
+            </Card>
+          )}
           <Card>
             <h3>
               <RotateCcw size={17} />
@@ -621,6 +631,8 @@ export function Prompts({ user }: { user: User }) {
                   </div>
                   {v.active ? (
                     <Badge tone="teal">ACTIVE</Badge>
+                  ) : user.role !== "CRO" ? (
+                    <Badge>CRO Approval Required to Activate</Badge>
                   ) : (
                     <button
                       className="text-button"
@@ -639,7 +651,7 @@ export function Prompts({ user }: { user: User }) {
           </Card>
         </div>
       </div>
-      <Copilot context="prompts" />
+      {!readOnly && <Copilot context="prompts" />}
     </>
   );
 }
@@ -704,7 +716,8 @@ function Cfo() {
         <div>
           <strong>How much time does the pre-check save?</strong>
           <span>
-            1,444 portal LCs / month · ₹1,200 per checker hour · ₹24L build
+            3-centre portal scale · 1,444 portal LCs / month · ₹1,200 per
+            checker hour · ₹24L build
           </span>
         </div>
         <div className="segmented">
@@ -724,6 +737,7 @@ function Cfo() {
       </div>
       <div className="kpi-grid">
         <Kpi
+          scope="3-CENTRE PORTAL SCALE"
           title="Monthly net value"
           value={
             <>
@@ -736,6 +750,7 @@ function Cfo() {
           icon={<Coins size={22} />}
         />
         <Kpi
+          scope="3-CENTRE PORTAL SCALE"
           title="Build payback"
           value={
             <>
@@ -747,6 +762,7 @@ function Cfo() {
           icon={<Clock3 size={22} />}
         />
         <Kpi
+          scope="3-CENTRE PORTAL SCALE"
           title="Year-1 net ROI"
           value={
             <>
@@ -760,6 +776,7 @@ function Cfo() {
           icon={<TrendingUp size={22} />}
         />
         <Kpi
+          scope="3-CENTRE PORTAL SCALE"
           title="Hours redirected / year"
           value={r.annual_hours_freed.toLocaleString("en-IN")}
           sub={`~${r.redirected_fte.toFixed(1)} FTE · complex LCs & mentoring`}
@@ -869,6 +886,7 @@ function Cfo() {
             <Coins size={19} />
             Live unit economics
           </h2>
+          <Badge tone="teal">PILOT CENTRE 1 • LIVE</Badge>
           <span className="eyebrow">MEASURED PROVIDER SPEND / LC</span>
           <div className="big-cost">{money(actual, 4)}</div>
           <Badge tone="teal">
@@ -930,6 +948,7 @@ function Cfo() {
       <Card>
         <div className="card-head">
           <h2>Per-action AI cost ledger</h2>
+          <Badge tone="teal">PILOT CENTRE 1 • LIVE</Badge>
           <Badge>USD / INR · FX 92.99</Badge>
         </div>
         {data.unknown_usage_calls > 0 && (
