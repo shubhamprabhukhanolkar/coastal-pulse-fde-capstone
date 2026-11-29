@@ -8,6 +8,24 @@ from ..agents.intake import field
 CHECKERS = [{'id': 'demo-meera', 'name': 'Meera Krishnan', 'centre_id': 1},
     {'id': 'demo-arjun', 'name': 'Arjun Rao', 'centre_id': 1}, {'id': 'demo-leela', 'name': 'Leela Menon', 'centre_id': 1}]
 
+def document_summary(lc, docs):
+    """Observed document values never replace the trusted LC's authorized terms."""
+    invoices = [d for d in docs if d.doc_type == 'Commercial Invoice']
+    bills = [d for d in docs if d.doc_type == 'Bill of Lading']
+    def observed(items, key):
+        value = field(items[0], key) if len(items) == 1 else None
+        return value[0] if value else None
+    amount = observed(invoices, 'Total')
+    try:
+        number = Decimal(amount) if amount is not None else None
+        amount = str(number) if number is not None and number.is_finite() and number >= 0 else None
+    except (InvalidOperation, ValueError):
+        amount = None
+    return {'invoice_amount': amount, 'invoice_currency': observed(invoices, 'Currency'),
+            'invoice_date': observed(invoices, 'Invoice Date'), 'shipment_date': observed(bills, 'On board date'),
+            'lc_available_amount': str(lc.snapshot['available_amount']), 'lc_currency': lc.snapshot['currency']}
+
+
 def evidence_report(lc, docs, findings):
     fields = lc.snapshot.get('extracted_fields') or scan_fields(docs)
     attach_fields(docs, fields)

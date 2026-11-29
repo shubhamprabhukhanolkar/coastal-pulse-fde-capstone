@@ -71,7 +71,11 @@ async def seed_customer_submissions(db):
     catalog = demo_bundles.catalog()
     for item in catalog['bundles']:
         lc_id = f"LC-DEMO-{catalog['as_of_date'].replace('-', '')}-{item['number']}"
-        if await db.get(Presentation, lc_id):
+        existing = await db.get(Presentation, lc_id)
+        if existing:
+            from .services.demo_refresh import synchronize_demo_case
+            bundle, _, staged = await asyncio.to_thread(demo_bundles.load_bundle, item['id'])
+            archives.extend(await synchronize_demo_case(db, existing, bundle, staged))
             continue
         source = await db.get(Presentation, item['source_lc_id'])
         if source is None:

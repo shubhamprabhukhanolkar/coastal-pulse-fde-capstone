@@ -53,6 +53,30 @@ export function Lane({ lane }: { lane: string }) {
   const [label, tone] = laneInfo[lane] || [lane, ""];
   return <Badge tone={tone}>{label}</Badge>;
 }
+function moneyLabel(amount: string | null | undefined, currency?: string) {
+  if (amount == null) return "Not extracted";
+  const number = Number(amount);
+  if (!Number.isFinite(number)) return "Not extracted";
+  const validCurrency = currency && /^[A-Z]{3}$/.test(currency);
+  return validCurrency
+    ? `${currency} ${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(number)}`
+    : `${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(number)} (currency unavailable)`;
+}
+
+function invoiceLabel(lc: any) {
+  return moneyLabel(
+    lc.document_summary?.invoice_amount,
+    lc.document_summary?.invoice_currency,
+  );
+}
+
+function limitLabel(lc: any) {
+  return moneyLabel(
+    lc.document_summary?.lc_available_amount ?? lc.snapshot.available_amount,
+    lc.document_summary?.lc_currency ?? lc.snapshot.currency,
+  );
+}
+
 export function Queue({ user }: { user: User }) {
   const [checkers, setCheckers] = useState<any[]>([]);
   const [assigning, setAssigning] = useState("");
@@ -331,12 +355,8 @@ export function Queue({ user }: { user: User }) {
               </div>
               <div className="lc-details">
                 <div className="lc-amount">
-                  {new Intl.NumberFormat("en-US", {
-                    style: "currency",
-                    currency: lc.currency,
-                    maximumFractionDigits: 0,
-                  }).format(Number(lc.amount))}
-                  <small>{lc.currency}</small>
+                  <span>Invoice {invoiceLabel(lc)}</span>
+                  <small>LC limit {limitLabel(lc)}</small>
                   <Badge>
                     <FileText size={12} />
                     Digital PDF bundle
@@ -350,7 +370,13 @@ export function Queue({ user }: { user: User }) {
                 </small>
                 <small className="muted">
                   {lc.flag_count ? `${lc.flag_count} cited findings · ` : ""}
-                  Expiry {lc.snapshot.expiry_date} · {lc.snapshot.ai_mode}
+                  LC expiry {lc.snapshot.expiry_date} · {lc.snapshot.ai_mode}
+                </small>
+                <small className="muted">
+                  Invoice date{" "}
+                  {lc.document_summary?.invoice_date || "Not extracted"} ·
+                  Shipped{" "}
+                  {lc.document_summary?.shipment_date || "Not extracted"}
                 </small>
                 <small className="muted">
                   {lc.attested
@@ -1138,10 +1164,16 @@ export function Workbench({ user }: { user: User }) {
             <Lane lane={lc.triage_lane} />
           </h1>
           <p>
-            {lc.exporter} <span className="separator">|</span> {lc.currency}{" "}
-            {Number(lc.amount).toLocaleString()}{" "}
-            <span className="separator">|</span>
+            {lc.exporter} <span className="separator">|</span> Invoice{" "}
+            {invoiceLabel(lc)} <span className="separator">|</span> LC limit{" "}
+            {limitLabel(lc)} <span className="separator">|</span>
             {lc.documents.length}-document examination
+          </p>
+          <p className="muted">
+            Invoice date {lc.document_summary?.invoice_date || "Not extracted"}{" "}
+            · Shipped {lc.document_summary?.shipment_date || "Not extracted"} ·
+            LC latest shipment {lc.snapshot.latest_shipment_date} · LC expiry{" "}
+            {lc.snapshot.expiry_date}
           </p>
         </div>
         <Badge tone="blue">

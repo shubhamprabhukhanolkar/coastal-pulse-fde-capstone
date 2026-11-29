@@ -1,6 +1,7 @@
 """Local synthetic evidence catalog. Expected outcomes never drive intake decisions."""
 import json
 import re
+import hashlib
 from datetime import date
 from pathlib import Path
 
@@ -12,6 +13,13 @@ from ..agents.intake import MAX_BYTES
 BUNDLE_ROOT = ROOT / 'synthetic_lc_bundles'
 
 
+def bundle_revision(staged):
+    digest = hashlib.sha256()
+    for name, data in sorted(staged):
+        digest.update(name.encode() + b'\0' + hashlib.sha256(data).digest())
+    return digest.hexdigest()
+
+
 def primary_bundle(source_lc_id):
     """The first standard scenario for a source LC is its realistic seed bundle."""
     item = next((b for b in catalog()['bundles']
@@ -21,6 +29,8 @@ def primary_bundle(source_lc_id):
 
 def build_snapshot(bundle, as_of, source):
     snapshot = dict(source.snapshot)
+    snapshot.pop('primary_realistic_bundle', None)
+    snapshot.pop('synthetic_source_revision', None)
     snapshot.update({
         'read_api_source_lc_id': source.id, 'presentation_date': as_of,
         'exporter': bundle['organization'],

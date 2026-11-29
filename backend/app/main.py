@@ -27,7 +27,7 @@ from .agents.intake import IntakeSandboxGate, IntakeRejected, MAX_BYTES, scan_te
 from .agents.critic import CritiqueAgent
 from .services import demo_bundles
 from .services.presentation_intake import process_documents
-from .services.prototype_workflow import CHECKERS, evidence_report, queue_status
+from .services.prototype_workflow import CHECKERS, evidence_report, queue_status, document_summary
 
 TASKS = set()
 
@@ -82,7 +82,12 @@ async def presentations(user=Depends(current_user), db=Depends(session)):
     flags = await centre_rows(db, Finding, user)
     document_counts = dict((await db.execute(select(Document.lc_id, func.count(Document.id)).where(
         Document.lc_id.in_([lc.id for lc in lcs])).group_by(Document.lc_id))).all())
-    return [{**serialize(lc), 'queue_simulation': queue_status(lc), 'document_count': document_counts.get(lc.id, 0),
+    summaries = {}
+    docs = (await db.scalars(select(Document).where(Document.lc_id.in_([lc.id for lc in lcs]),
+        Document.doc_type.in_(['Commercial Invoice', 'Bill of Lading'])))).all()
+    for doc in docs:
+        summaries.setdefault(doc.lc_id, []).append(doc)
+    return [{**serialize(lc), 'document_summary': document_summary(lc, summaries.get(lc.id, [])), 'queue_simulation': queue_status(lc), 'document_count': document_counts.get(lc.id, 0),
         'flag_count':sum(f.lc_id==lc.id for f in flags), 'pending_flags':sum(f.lc_id==lc.id and f.status=='PENDING' for f in flags)} for lc in sorted(lcs, key=lambda p:p.created_at, reverse=True)]
 
 @app.get('/api/v1/presentations/{lc_id}')
@@ -99,7 +104,7 @@ async def presentation(lc_id: str, user=Depends(current_user), db=Depends(sessio
     if lc.attested:
         attestation = (await db.scalars(select(WormRecord).where(WormRecord.lc_id==lc.id, WormRecord.event=='CDCS_ATTESTATION').order_by(WormRecord.created_at.desc()))).first()
         if attestation: sealed_notes = attestation.payload.get('copied_notes')
-    return {**serialize(lc), 'queue_simulation': queue_status(lc), 'evidence': evidence_report(lc, docs, flags), 'review_notes':sealed_notes, 'documents':[{k:v for k,v in serialize(d).items() if k!='path'} for d in docs], 'findings':[serialize(f) for f in flags], 'sanctions':[serialize(s) for s in screens]}
+    return {**serialize(lc), 'document_summary': document_summary(lc, docs), 'queue_simulation': queue_status(lc), 'evidence': evidence_report(lc, docs, flags), 'review_notes':sealed_notes, 'documents':[{k:v for k,v in serialize(d).items() if k!='path'} for d in docs], 'findings':[serialize(f) for f in flags], 'sanctions':[serialize(s) for s in screens]}
 
 @app.get('/api/v1/documents/{doc_id}/pdf')
 async def document_pdf(doc_id: str, user=Depends(current_user), db=Depends(session)):

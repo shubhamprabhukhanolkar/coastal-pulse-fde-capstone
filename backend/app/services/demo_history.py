@@ -61,7 +61,7 @@ async def refresh_demo_metadata(db):
     records=[]
     lcs=(await db.scalars(select(Presentation).where(Presentation.attested.is_(False)))).all()
     for lc in lcs:
-        if lc.snapshot.get('primary_realistic_bundle'):
+        if lc.snapshot.get('primary_realistic_bundle') or lc.snapshot.get('synthetic_source_revision'):
             continue
         staged={}
         demo=lc.snapshot.get('synthetic_demo',{})
@@ -97,42 +97,16 @@ async def refresh_demo_metadata(db):
 
 
 async def upgrade_primary_documents(db):
-    """Upgrade untouched legacy examples, retaining old files and signed history."""
-    from sqlalchemy import delete
-    from ..models import Sanctions
-    from ..agents.intake import identify_doc
-    from ..agents.orchestrator import OrchestratorSupervisor
+    """Synchronize untouched primary examples with the current realistic PDFs."""
     from .demo_bundles import primary_bundle
+    from .demo_refresh import synchronize_demo_case
     records = []
-    for suffix in ('8841', '8842', '8845', '8846', '8847', '8848'):
+    for suffix in ('8841','8842','8845','8846','8847','8848'):
         lc = await db.get(Presentation, 'LC-2026-' + suffix)
-        if not lc or lc.attested or lc.snapshot.get('primary_realistic_bundle'):
+        if not lc:
             continue
-        flags = (await db.scalars(select(Finding).where(Finding.lc_id == lc.id))).all()
-        if any(f.status != 'PENDING' for f in flags):
-            continue  # Preserve every human-reviewed case, even before attestation.
         realistic = primary_bundle(lc.id)
-        if not realistic:
-            continue
-        bundle, _, staged = realistic
-        extracted = [(name, data, IntakeSandboxGate().extract(data, name)) for name, data in staged]
-        docs = (await db.scalars(select(Document).where(Document.lc_id == lc.id))).all()
-        by_kind = {d.doc_type: d for d in docs}
-        if len(by_kind) != 7 or len(docs) != 7:
-            continue
-        records.append(await archive(db, lc, 'REALISTIC_DOCUMENT_UPGRADE_STARTED', {'retained_original_files': True}))
-        for name, data, evidence in extracted:
-            doc = by_kind[identify_doc(evidence['pages'])]
-            path = settings().storage / 'pdfs' / lc.id / 'realistic-v1' / evidence['sha256'] / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
-            doc.name, doc.path = name, str(path)
-            doc.sha256, doc.size_bytes, doc.pages = evidence['sha256'], evidence['size_bytes'], evidence['pages']
-        # Only untouched machine findings are recomputed. Immutable audit rows are never edited.
-        await db.execute(delete(Finding).where(Finding.lc_id == lc.id))
-        await db.execute(delete(Sanctions).where(Sanctions.lc_id == lc.id))
-        lc.snapshot = {k: v for k, v in lc.snapshot.items() if k != 'extracted_fields'}
-        lc.snapshot = {**lc.snapshot, 'primary_realistic_bundle': bundle['id']}
-        await db.flush()
-        records.append(await OrchestratorSupervisor().run(db, lc, diagnostic_only=True))
+        if realistic:
+            bundle, _, staged = realistic
+            records.extend(await synchronize_demo_case(db, lc, bundle, staged, primary=True))
     return records
