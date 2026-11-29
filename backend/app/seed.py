@@ -143,6 +143,8 @@ async def seed():
                 db.add(Interception(lc_id=lc_id, reason=reason, raw=raw))
             archives.append(await OrchestratorSupervisor().run(db, lc))
         archives.extend(await seed_customer_submissions(db))
+        from .services.demo_refresh import synchronize_synthetic_replays
+        archives.extend(await synchronize_synthetic_replays(db))
         from .services.demo_history import seed_history, refresh_demo_metadata, upgrade_primary_documents
         archives.extend(await upgrade_primary_documents(db))
         archives.extend(await seed_history(db))

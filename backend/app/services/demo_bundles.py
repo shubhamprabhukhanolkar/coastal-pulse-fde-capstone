@@ -31,6 +31,7 @@ def build_snapshot(bundle, as_of, source):
     snapshot = dict(source.snapshot)
     snapshot.pop('primary_realistic_bundle', None)
     snapshot.pop('synthetic_source_revision', None)
+    snapshot.pop('source_refresh', None)
     snapshot.update({
         'read_api_source_lc_id': source.id, 'presentation_date': as_of,
         'exporter': bundle['organization'],

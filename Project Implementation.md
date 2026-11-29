@@ -198,6 +198,8 @@ From the checkout root:
 
 The launcher creates `.runtime`, initializes missing private configuration, starts PostgreSQL, runs `alembic upgrade head`, seeds missing fixtures and starts hidden backend/frontend processes. It probes readiness and writes logs/process identifiers under `.runtime/`. Existing listeners are detected; restarting after a backend configuration edit requires stopping the old backend first. Re-running the launcher alone can reuse the existing process and therefore its old cached settings.
 
+Startup also synchronizes changed synthetic PDFs for unsealed preloaded cases, primary examples, and earlier imported/AI replay cases carrying a synthetic bundle ID. Previous document bytes and signed review decisions remain in audit history; revised documents receive fresh diagnostic checks and a new review clock. Attested cases retain their sealed documents. Queue invoice amounts, invoice dates, and shipment dates come from each case's current stored PDFs regardless of review status; the LC limit remains a separately labeled trusted term. `frontend/scripts/document-values-check.mjs` checks every queue row across pagination against the document summary returned by the API.
+
 Backend logs: `.runtime/backend.log` and `.runtime/backend-error.log`. Frontend logs: `.runtime/frontend.log` and `.runtime/frontend-error.log`. Owned process IDs: `.runtime/server-pids.json`. On Linux, use `./start-local.sh` with the required toolchain/PostgreSQL or Docker available; its process lifetime follows the launcher.
 
 ### 5.3 Configuration contract

@@ -1,4 +1,4 @@
-"""Refresh changed, untouched server-owned demo cases; never rewrite reviewed evidence."""
+"""Version changed, unsealed synthetic submissions and retain previous reviews in signed history."""
 import hashlib
 from pathlib import Path
 from sqlalchemy import select, delete
@@ -14,7 +14,7 @@ async def synchronize_demo_case(db, lc, bundle, staged, primary=False):
     lc = (await db.scalars(select(Presentation).where(Presentation.id == lc.id)
         .with_for_update().execution_options(populate_existing=True))).one()
     flags = (await db.scalars(select(Finding).where(Finding.lc_id == lc.id))).all()
-    if lc.attested or any(f.status != 'PENDING' for f in flags) or lc.triage_lane == 'SECURITY_BLOCKED':
+    if lc.attested or lc.triage_lane == 'SECURITY_BLOCKED':
         return []
     revision = bundle_revision(staged)
     if lc.snapshot.get('rejected_source_revision') == revision:
@@ -34,8 +34,10 @@ async def synchronize_demo_case(db, lc, bundle, staged, primary=False):
         await db.flush()
         return [await archive(db, lc, 'SYNTHETIC_SOURCE_UPDATE_REJECTED', {'reason':exc.reason,'source_revision':revision})]
     records = [await archive(db, lc, 'SYNTHETIC_SOURCE_REFRESH_STARTED',
-        {'source_revision':revision, 'previous_trace':lc.trace, 'original_pdf_files_retained':True})]
-    # These are only machine observations on an untouched case, protected by its row lock.
+        {'source_revision':revision, 'previous_trace':lc.trace, 'original_pdf_files_retained':True,
+         'previous_reviewed_findings':sum(f.status != 'PENDING' for f in flags)})]
+    previous_mode = lc.snapshot.get('ai_mode', 'DIAGNOSTIC')
+    # Prior observations/decisions are signed above; a revised submission needs fresh checks.
     await db.execute(delete(Finding).where(Finding.lc_id == lc.id))
     await db.execute(delete(Sanctions).where(Sanctions.lc_id == lc.id))
     await db.execute(delete(Document).where(Document.lc_id == lc.id))
@@ -44,9 +46,10 @@ async def synchronize_demo_case(db, lc, bundle, staged, primary=False):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
         db.add(Document(lc_id=lc.id, name=name, doc_type=identify_doc(evidence['pages']), path=str(path), **evidence))
-    cached = {'extracted_fields','field_extraction','semantic_analysis','evidence_gaps','routing_reason','metadata_revision'}
+    cached = {'extracted_fields','field_extraction','semantic_analysis','evidence_gaps','routing_reason','metadata_revision','requested_analysis'}
     lc.snapshot = {k:v for k,v in lc.snapshot.items() if k not in cached}
-    lc.snapshot = {**lc.snapshot, 'synthetic_source_revision':revision}
+    lc.snapshot = {**lc.snapshot, 'synthetic_source_revision':revision,
+                   'source_refresh': {'previous_ai_mode':previous_mode, 'current_analysis':'DIAGNOSTIC'}}
     if primary:
         lc.snapshot = {**lc.snapshot, 'primary_realistic_bundle':bundle['id']}
     else:
@@ -56,4 +59,24 @@ async def synchronize_demo_case(db, lc, bundle, staged, primary=False):
     lc.review_started_at = lc.review_heartbeat_at = lc.review_user_id = None
     await db.flush()
     records.append(await OrchestratorSupervisor().run(db, lc, diagnostic_only=True))
+    return records
+
+
+async def synchronize_synthetic_replays(db):
+    """Include earlier imported and AI-run cases, not only the 25 fixed seed IDs."""
+    from .demo_bundles import load_bundle
+    records = []
+    bundles = {}
+    cases = (await db.scalars(select(Presentation).where(
+        Presentation.snapshot['synthetic_demo']['bundle_id'].astext.is_not(None)
+    ).order_by(Presentation.id))).all()
+    for lc in cases:
+        demo = lc.snapshot['synthetic_demo']
+        if demo.get('preloaded_submission'):
+            continue  # Already synchronized by seed_customer_submissions.
+        bundle_id = demo['bundle_id']
+        if bundle_id not in bundles:
+            bundles[bundle_id] = load_bundle(bundle_id)
+        bundle, _, staged = bundles[bundle_id]
+        records.extend(await synchronize_demo_case(db, lc, bundle, staged))
     return records

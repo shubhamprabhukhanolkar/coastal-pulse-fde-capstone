@@ -1182,6 +1182,13 @@ export function Workbench({ user }: { user: User }) {
         </Badge>
       </div>
       <ErrorBox error={error} />
+      {lc.snapshot.source_refresh && (
+        <Notice>
+          Submitted documents updated. Amounts and dates reflect the current
+          PDFs. Earlier analysis and review decisions remain in audit history;
+          the revised documents require a fresh review.
+        </Notice>
+      )}
       {lc.snapshot.synthetic_demo && (
         <Notice>
           {lc.snapshot.synthetic_demo.preloaded_submission &&
