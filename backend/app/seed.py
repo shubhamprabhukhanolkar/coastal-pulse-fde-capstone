@@ -11,7 +11,7 @@ from .models import User, Entitlement, Presentation, Document, PromptVersion, Re
 from .services.audit import sign, mirror
 from .services.prompt_registry import LENSES, DEFAULT_TIER2
 from .services.cost_ledger import PRICES
-from .agents.intake import IntakeSandboxGate, DOC_TYPES
+from .agents.intake import IntakeSandboxGate, DOC_TYPES, identify_doc
 
 PERSONAS = [
     ('checker', 'Meera Krishnan', 'CHECKER', 1, True), ('cfo', 'Arjun Shah', 'CFO', 1, False),
@@ -115,13 +115,19 @@ async def seed():
             await db.flush()
             folder = settings().storage / 'pdfs' / lc_id
             folder.mkdir(parents=True, exist_ok=True)
-            for kind, lines in bundle_lines(exporter, goods, bad, sanction, late).items():
-                name = kind.replace(' ', '_') + '.pdf'
-                data = pdf_bytes(kind, lines)
+            from .services.demo_bundles import primary_bundle
+            realistic = primary_bundle(lc_id) if centre == 1 else None
+            if realistic:
+                bundle, _, staged = realistic
+                lc.snapshot = {**lc.snapshot, 'primary_realistic_bundle': bundle['id']}
+            else:
+                staged = [(kind.replace(' ', '_') + '.pdf', pdf_bytes(kind, lines))
+                          for kind, lines in bundle_lines(exporter, goods, bad, sanction, late).items()]
+            for name, data in staged:
                 path = folder / name
                 path.write_bytes(data)
                 extracted = IntakeSandboxGate().extract(data, name)
-                db.add(Document(lc_id=lc_id, name=name, doc_type=kind, path=str(path), **extracted))
+                db.add(Document(lc_id=lc_id, name=name, doc_type=identify_doc(extracted['pages']), path=str(path), **extracted))
             await db.flush()
             # Seed critique saves through the actual critic, not a fabricated quality metric.
             if bad:
@@ -133,7 +139,8 @@ async def seed():
                 db.add(Interception(lc_id=lc_id, reason=reason, raw=raw))
             archives.append(await OrchestratorSupervisor().run(db, lc))
         archives.extend(await seed_customer_submissions(db))
-        from .services.demo_history import seed_history, refresh_demo_metadata
+        from .services.demo_history import seed_history, refresh_demo_metadata, upgrade_primary_documents
+        archives.extend(await upgrade_primary_documents(db))
         archives.extend(await seed_history(db))
         archives.extend(await refresh_demo_metadata(db))
         await db.commit()

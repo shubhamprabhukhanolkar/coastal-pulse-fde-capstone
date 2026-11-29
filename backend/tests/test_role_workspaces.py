@@ -35,3 +35,24 @@ async def test_seeded_risk_and_assignment_separation():
             assert len(rows)==await db.scalar(select(func.count()).select_from(Presentation).where(Presentation.centre_id==1))
             history=(await db.scalars(select(WormRecord).where(WormRecord.lc_id.like('LC-HIST-%')))).all()
             assert history and all(sign(r.payload)==r.signature for r in history)
+
+
+async def test_primary_seed_uses_exact_realistic_bundle_pdfs():
+    import hashlib
+    from pathlib import Path
+    from app.models import Document
+    from app.services.demo_bundles import primary_bundle
+    from app.services.demo_history import upgrade_primary_documents
+    async with Session() as db:
+        for suffix in ('8841', '8842', '8845', '8846', '8847', '8848'):
+            identifier = 'LC-2026-' + suffix
+            bundle, _, staged = primary_bundle(identifier)
+            lc = await db.get(Presentation, identifier)
+            assert lc.snapshot['primary_realistic_bundle'] == bundle['id']
+            docs = (await db.scalars(select(Document).where(Document.lc_id == identifier))).all()
+            expected = dict(staged)
+            assert len(docs) == 7
+            for doc in docs:
+                assert Path(doc.path).read_bytes() == expected[doc.name]
+                assert doc.sha256 == hashlib.sha256(expected[doc.name]).hexdigest()
+        assert await upgrade_primary_documents(db) == []

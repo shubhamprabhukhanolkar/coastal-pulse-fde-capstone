@@ -12,6 +12,13 @@ from ..agents.intake import MAX_BYTES
 BUNDLE_ROOT = ROOT / 'synthetic_lc_bundles'
 
 
+def primary_bundle(source_lc_id):
+    """The first standard scenario for a source LC is its realistic seed bundle."""
+    item = next((b for b in catalog()['bundles']
+                 if b['source_lc_id'] == source_lc_id and b['file_count'] == 7), None)
+    return load_bundle(item['id']) if item else None
+
+
 def build_snapshot(bundle, as_of, source):
     snapshot = dict(source.snapshot)
     snapshot.update({

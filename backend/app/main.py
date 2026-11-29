@@ -90,6 +90,9 @@ async def presentation(lc_id: str, user=Depends(current_user), db=Depends(sessio
     require_role(user, 'CHECKER','CRO')
     lc = await get_lc(db, lc_id, user)
     docs = (await db.scalars(select(Document).where(Document.lc_id==lc.id))).all()
+    # Keep document navigation stable across PostgreSQL query plans and instances.
+    from .agents.intake import DOC_TYPES
+    docs.sort(key=lambda d: (DOC_TYPES.index(d.doc_type) if d.doc_type in DOC_TYPES else len(DOC_TYPES), d.name))
     flags = (await db.scalars(select(Finding).where(Finding.lc_id==lc.id))).all()
     screens = (await db.scalars(select(Sanctions).where(Sanctions.lc_id==lc.id))).all()
     sealed_notes = None

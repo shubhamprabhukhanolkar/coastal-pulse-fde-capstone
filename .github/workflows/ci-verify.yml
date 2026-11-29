@@ -77,8 +77,9 @@ jobs:
       - name: Check GCP Deployment Credentials
         if: env.HAS_GCP_CREDS != 'true'
         run: |
-          echo "Neither GCP_CREDENTIALS nor GCP_SA_KEY secret is configured in GitHub; skipping CI deploy."
+          echo "::error::Neither GCP_CREDENTIALS nor GCP_SA_KEY is configured. Verification succeeded, but deployment cannot run."
           echo "Manual deployment uses cloudbuild.yaml directly against slabspro-slabsuser37."
+          exit 1
       - uses: actions/checkout@v4
         if: env.HAS_GCP_CREDS == 'true'
       - name: Authenticate to Google Cloud

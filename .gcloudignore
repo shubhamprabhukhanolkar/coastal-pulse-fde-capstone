@@ -1,0 +1,20 @@
+.gcloudignore
+.git
+.git/**
+.vscode
+.vscode/**
+#!include:.gitignore
+.env
+.env.*
+!.env.example
+.runtime/**
+.tools/**
+backend/.venv/**
+backend/local_storage/**
+frontend/node_modules/**
+frontend/dist/**
+**/__pycache__/**
+**/*.pyc
+docs
+docs/**
+Coastal Commerce Bank*.pdf

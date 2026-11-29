@@ -1,0 +1,7 @@
+﻿import {chromium} from '@playwright/test';
+const browser=await chromium.launch({channel:'chrome',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('requestfailed',r=>errors.push(r.url()+' '+r.failure()?.errorText));
+try{
+await page.goto('https://coastal-pulse-ruxttjrlxq-el.a.run.app/login');await page.getByRole('button',{name:/Trade Operations/}).click();await page.getByRole('button',{name:'Enter local workbench'}).click();await page.locator('.lc-row').first().waitFor();
+await page.getByRole('textbox',{name:'Search presentations'}).fill('LC-DEMO-20261128-04');await page.getByRole('link',{name:'Open workbench',exact:true}).click();await page.locator('.comparator').waitFor();
+await page.locator('.comparator').scrollIntoViewIfNeeded();try{await page.waitForFunction(()=>document.querySelector('.comparator canvas')?.width>300,{},{timeout:45000})}catch{};console.log(JSON.stringify({errors,pdfErrors:await page.locator('.pdf-viewer .error').allTextContents(),canvas:await page.locator('.comparator canvas').evaluateAll(ns=>ns.map(n=>({width:n.width,height:n.height}))),tabs:await page.locator('.doc-tabs').innerText()}));await page.screenshot({path:'../.runtime/live-realistic-documents.png',fullPage:true});
+}finally{await browser.close()}
