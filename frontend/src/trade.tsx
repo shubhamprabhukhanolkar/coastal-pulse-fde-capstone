@@ -916,6 +916,7 @@ export function Workbench({ user }: { user: User }) {
     [page, setPage] = useState(1),
     [selected, setSelected] = useState<any>(null),
     [active, setActive] = useState(0),
+    [displayActive, setDisplayActive] = useState(0),
     [rmOpen, setRmOpen] = useState(false),
     [attest, setAttest] = useState(false),
     [notes, setNotes] = useState(""),
@@ -923,12 +924,22 @@ export function Workbench({ user }: { user: User }) {
     [dismiss, setDismiss] = useState(""),
     [dismissId, setDismissId] = useState("");
   const lastActivity = useRef(Date.now());
+  const confirmedActive = useRef(0);
   const refresh = useCallback(async () => {
     try {
       const l = await api("/presentations/" + lcId);
       setLc(l);
       if (l.review_notes) setNotes(l.review_notes);
       setActive(l.active_review_seconds);
+      confirmedActive.current = l.active_review_seconds;
+      setDisplayActive((old) =>
+        l.attested
+          ? l.active_review_seconds
+          : Math.max(
+              l.active_review_seconds,
+              Math.min(old, l.active_review_seconds + 5),
+            ),
+      );
       setDocId((old) =>
         old && l.documents.some((d: any) => d.id === old)
           ? old
@@ -943,33 +954,73 @@ export function Workbench({ user }: { user: User }) {
     setSelected(null);
     setPage(1);
     setNotes("");
+    setActive(0);
+    setDisplayActive(0);
+    confirmedActive.current = 0;
     refresh();
   }, [refresh]);
   useEffect(() => {
+    if (!lc || lc.id !== lcId || user.role !== "CHECKER" || lc.attested) return;
+    let disposed = false;
+    let pending = false;
+    let synchronized = false;
+    let lastTick = performance.now();
+    lastActivity.current = Date.now();
     const touch = () => {
       lastActivity.current = Date.now();
     };
+    const reviewing = () =>
+      document.visibilityState === "visible" &&
+      document.hasFocus() &&
+      Date.now() - lastActivity.current < 15000;
     window.addEventListener("pointermove", touch);
     window.addEventListener("keydown", touch);
     window.addEventListener("scroll", touch, true);
-    const t = setInterval(() => {
-      if (
-        user.role === "CHECKER" &&
-        document.visibilityState === "visible" &&
-        document.hasFocus() &&
-        Date.now() - lastActivity.current < 15000
-      )
-        api("/presentations/" + lcId + "/heartbeat", {})
-          .then((r) => setActive(r.active_seconds))
-          .catch((e) => setError(e.message));
-    }, 5000);
+    const heartbeat = async () => {
+      if (!reviewing() || pending) return;
+      pending = true;
+      try {
+        const r = await api("/presentations/" + lcId + "/heartbeat", {});
+        if (disposed) return;
+        confirmedActive.current = r.active_seconds;
+        setActive(r.active_seconds);
+        // The display may preview only the current five-second verification window.
+        setDisplayActive((old) =>
+          Math.max(r.active_seconds, Math.min(old, r.active_seconds + 5)),
+        );
+        synchronized = true;
+      } catch (e) {
+        if (!disposed) {
+          synchronized = false;
+          setDisplayActive(confirmedActive.current);
+          setError((e as Error).message);
+        }
+      } finally {
+        pending = false;
+      }
+    };
+    // Establish the server baseline immediately, then retain the existing request cadence.
+    void heartbeat();
+    const t = setInterval(heartbeat, 5000);
+    const clock = setInterval(() => {
+      const now = performance.now();
+      // Do not credit a delayed/background timer callback as uninterrupted review.
+      if (synchronized && reviewing() && now - lastTick < 1500) {
+        setDisplayActive((old) =>
+          Math.min(old + 1, confirmedActive.current + 5),
+        );
+      }
+      lastTick = now;
+    }, 1000);
     return () => {
+      disposed = true;
       clearInterval(t);
+      clearInterval(clock);
       window.removeEventListener("pointermove", touch);
       window.removeEventListener("keydown", touch);
       window.removeEventListener("scroll", touch, true);
     };
-  }, [lcId, user.role]);
+  }, [lcId, user.role, lc?.id, lc?.attested]);
   async function review(f: any, status: string, reason = "") {
     setBusy(true);
     try {
@@ -1354,21 +1405,28 @@ export function Workbench({ user }: { user: User }) {
                 <Badge tone="blue">CDCS</Badge>
               </div>
               <div className="review-timer">
-                {Math.floor(active / 60)
+                {Math.floor(displayActive / 60)
                   .toString()
                   .padStart(2, "0")}
-                :{(active % 60).toString().padStart(2, "0")}
+                :{(displayActive % 60).toString().padStart(2, "0")}
                 <span>/ 03:00 minimum</span>
               </div>
               <div className="progress">
                 <span
-                  style={{ width: Math.min((active / 180) * 100, 100) + "%" }}
+                  style={{
+                    width: Math.min((displayActive / 180) * 100, 100) + "%",
+                  }}
                 />
               </div>
               <p>
                 Active, focused source review only. The server verifies review
                 time.
               </p>
+              {displayActive >= 180 && active < 180 && (
+                <small className="muted" role="status">
+                  Confirming review time with the server…
+                </small>
+              )}
               <label className="checkbox-row">
                 <input
                   type="checkbox"
