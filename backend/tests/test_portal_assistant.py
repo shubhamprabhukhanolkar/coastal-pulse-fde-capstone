@@ -8,10 +8,10 @@ from app.main import app
 from app.models import Presentation
 import httpx
 
-def test_two_structured_knowledge_files_and_role_filtering():
+def test_shared_and_role_metric_knowledge_files_and_role_filtering():
     kb=records()
     assert len(kb)>=40
-    assert {r.file for r in kb}=={'portal_guide_kb.md','business_process_kb.md'}
+    assert {r.file for r in kb}=={'portal_guide_kb.md','business_process_kb.md','checker_metrics_kb.md','cfo_metrics_kb.md','ciso_metrics_kb.md','cro_metrics_kb.md'}
     assert all(r.question and r.answer and r.category and r.roles for r in kb)
     assert retrieve('How do I upload an LC PDF bundle?','CHECKER')[0].id=='upload'
     assert 'upload' not in [r.id for r in retrieve('How do I upload an LC PDF bundle?','CFO')]
@@ -155,7 +155,7 @@ async def test_role_specific_next_steps_with_selected_case(client,role,expected)
     assert all(route_allowed(role.upper() if role!='checker' else 'CHECKER', a['path']) for a in final['actions'])
     if role in ('cfo','ciso'): assert final['workflow']['current_page']=='/assistant'
     assert final['knowledge']['revision']
-    assert {x['version'] for x in final['knowledge']['files']}=={'2.0.0'}
+    assert {x['version'] for x in final['knowledge']['files']}=={'2.0.0','1.0.0'}
 
 @pytest.mark.parametrize('role,excluded',[
     ('cfo',{'upload','queue','evidence','review','attest','prompts','agents','rm_alert','synthetic_ai','assignment'}),
@@ -263,3 +263,50 @@ async def test_planning_budget_hold_does_not_attempt_generation(client,live_assi
         final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Explain finance costs','context':'portal_assistant'}))[-1]
     assert gateway.await_count==1 and final['gateway']['mode']=='DIAGNOSTIC'
     assert 'budget' in final['gateway']['reason'].lower()
+
+
+def test_every_dashboard_metric_has_its_role_owned_knowledge_record():
+    from app.services.portal_assistant import eligible, ROLE_FILES
+    expected={'CFO':22,'CISO':19,'CRO':18,'CHECKER':7}
+    for role,count in expected.items():
+        owned=[r for r in records() if r.file==ROLE_FILES[role]]
+        assert len(owned)==count
+        assert all(r.roles==(role,) for r in owned)
+        assert all(r.id in {x.id for x in eligible(role)} for r in owned)
+        for other in expected:
+            if other!=role: assert not {r.id for r in owned}&{r.id for r in eligible(other)}
+
+@pytest.mark.parametrize('role,question,identifier',[
+    ('CFO','Why is payback 17.1 versus 17.2 months?','cfo_metric_payback'),
+    ('CFO','What are P50 and P95 turnaround percentiles?','cfo_metric_turnaround'),
+    ('CFO','Explain cached input tokens for the extractor','cfo_metric_extractor_tokens'),
+    ('CISO','Does local storage prove India residency and zero cross border egress?','ciso_metric_residency'),
+    ('CISO','What do SHA-256 integrity conflicts mean?','ciso_metric_hashes'),
+    ('CRO','Explain false positive dismissal rate and the MRM threshold','cro_metric_dismissal'),
+    ('CRO','How does golden recall differ from precision?','cro_metric_golden'),
+    ('CHECKER','Why does the human review timer need 180 seconds?','checker_metric_timer')])
+def test_role_metric_paraphrase_retrieval(role,question,identifier):
+    assert identifier in {r.id for r in retrieve(question,role)}
+
+@pytest.mark.parametrize('role',['checker','cfo','ciso','cro'])
+async def test_metric_questions_return_role_owned_cited_answers(client,role):
+    record=next(r for r in records() if r.file==role+'_metrics_kb.md')
+    result=events(await client.post('/api/v1/chat',headers=await auth(client,role),json={'message':record.question,'context':role if role!='checker' else 'queue','current_page':'/exec/'+role if role!='checker' else '/queue'}))[-1]
+    assert result['critic']=='VERIFIED'
+    assert result['sources'][0]['id']==record.id
+    assert result['citations'][0]['verbatim_quote'] in record.answer
+    assert result['knowledge']['files'][-1]['file']==record.file
+    assert len(result['knowledge']['files'])==3
+
+async def test_live_metric_answer_is_critic_verified_and_unsupported_numeric_claim_is_repaired(client,live_assistant):
+    record=next(r for r in records() if r.id=='cfo_metric_payback')
+    meta={'mode':'LIVE','provider':'gemini','model':'gemini-3.5-flash-lite'}
+    replies=[({'claims':[{'text':'Half-Right pays back in two months.','source_id':record.id,'verbatim_quote':record.answer}]},meta),
+             ({'supported':False,'reason':'Invented payback number'},meta),
+             ({'claims':[{'text':'Exact Half-Right payback is 17.1527 months, rounded to 17.2.','source_id':record.id,'verbatim_quote':record.answer}]},meta),
+             ({'supported':True,'reason':'Supported by payback knowledge'},meta)]
+    with patch('app.services.portal_assistant.LLMGatewayRouter.call',new_callable=AsyncMock,side_effect=replies):
+        result=events(await client.post('/api/v1/chat',headers=await auth(client,'cfo'),json={'message':record.question,'context':'cfo'}))[-1]
+    assert result['critic']=='VERIFIED' and result['gateway']['repair_attempts']==1
+    assert 'two months' not in result['text'] and '17.1527' in result['text']
+    assert result['sources'][0]['file']=='cfo_metrics_kb.md'

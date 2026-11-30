@@ -351,7 +351,7 @@ async def chat(body: ChatBody, user=Depends(current_user), db=Depends(session)):
                     'cfo':'/exec/cfo','ciso':'/exec/ciso','cro':'/exec/cro'}.get(body.context, page)
         checked,lc=await answer(db,user,body.message,body.lc_id,page,body.force_fallback,body.history)
         if lc:
-            record=await archive(db,lc,'PORTAL_ASSISTANT_RESPONSE',{'response':checked,'knowledge_files':['portal_guide_kb.md','business_process_kb.md']})
+            record=await archive(db,lc,'PORTAL_ASSISTANT_RESPONSE',{'response':checked,'knowledge_files':[item['file'] for item in checked['knowledge']['files']]})
         await db.commit()
         if lc: mirror(record)
         async def portal_stream():

@@ -5109,3 +5109,17 @@ td > small {
   max-width: calc(100vw - 24px);
   pointer-events: none;
 }
+
+
+.executive-metrics { margin: 28px 0; min-width: 0; }
+.executive-metrics > .card { margin-top: 12px; }
+.executive-metrics > .card-head { gap: 16px; flex-wrap: wrap; }
+.metric-legend { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.executive-metrics summary { cursor:pointer; padding:4px 0; color:var(--text); }
+.executive-metrics summary span { color:var(--muted); margin-left:12px; font-size:12px; }
+.metric-coverage-table { width:100%; min-width:780px; margin-top:16px; }
+.metric-coverage-table th, .metric-coverage-table td { white-space:normal; vertical-align:top; padding:14px 12px; }
+.metric-coverage-table th[scope="row"] { width:20%; }
+.metric-coverage-table td { width:27%; }
+.metric-coverage-table td strong { display:block; margin-top:8px; font-weight:600; overflow-wrap:anywhere; }
+.metric-coverage-table td:last-child { color:var(--muted); font-size:12px; line-height:1.6; }

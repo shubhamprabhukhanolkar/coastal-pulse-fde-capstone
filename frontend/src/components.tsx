@@ -203,6 +203,23 @@ export function Copilot({
     [error, setError] = useState(""),
     [trace, setTrace] = useState("");
   const isQueue = context === "queue";
+  const metricQuestions: Record<string, string[]> = {
+    cfo: [
+      "How is blended AI cost per LC calculated?",
+      "Why is payback 17.1 versus 17.2 months?",
+      "What are P50 and P95 turnaround percentiles?",
+    ],
+    ciso: [
+      "What does India residency measure?",
+      "What do SHA-256 integrity conflicts mean?",
+      "Explain the runtime AI flags.",
+    ],
+    cro: [
+      "Explain false-positive dismissal rate and its thresholds.",
+      "How do golden recall and precision differ?",
+      "What is the difference between Blind-QA selection and completion?",
+    ],
+  };
   const movable = useMovablePanel(isQueue && open);
   const [caseContext, setCaseContext] = useState<any>(null);
   const [selectedCase, setSelectedCase] = useState("");
@@ -452,12 +469,16 @@ export function Copilot({
             <h3>
               {isQueue
                 ? "What needs your attention?"
-                : "Evidence at your fingertips."}
+                : metricQuestions[context]
+                  ? "Understand your dashboard metrics."
+                  : "Evidence at your fingertips."}
             </h3>
             <p>
               {isQueue
                 ? "Find your next step, understand a hold, or choose a case for workflow guidance."
-                : "Ask about citations, UCP rules or the next review step."}
+                : metricQuestions[context]
+                  ? "Ask about definitions, formulas, targets and interpretation, grounded in your role's knowledge base."
+                  : "Ask about citations, UCP rules or the next review step."}
             </p>
             {isQueue ? (
               <div className="queue-copilot-prompts">
@@ -474,6 +495,18 @@ export function Copilot({
                   >
                     {question}
                     <span aria-hidden="true">↗</span>
+                  </button>
+                ))}
+              </div>
+            ) : metricQuestions[context] ? (
+              <div className="queue-copilot-suggestions">
+                {metricQuestions[context].map((question) => (
+                  <button
+                    key={question}
+                    className="suggestion"
+                    onClick={() => send(question)}
+                  >
+                    {question}
                   </button>
                 ))}
               </div>

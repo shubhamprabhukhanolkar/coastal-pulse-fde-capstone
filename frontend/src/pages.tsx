@@ -1,3 +1,4 @@
+import { ExecutiveMetrics } from "./ExecutiveMetrics";
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -1049,6 +1050,7 @@ function Cfo() {
           </div>
         )}
       </Card>
+      <ExecutiveMetrics role="CFO" data={data} />
       <Copilot context="cfo" />
     </>
   );
@@ -1306,6 +1308,7 @@ function Ciso() {
         </div>
         <Outage value={force} onChange={setForce} />
       </Card>
+      <ExecutiveMetrics role="CISO" data={data} />
       <Copilot context="ciso" forceFallback={force} />
     </>
   );
@@ -1574,6 +1577,7 @@ function Cro() {
           </>
         )}
       </Card>
+      <ExecutiveMetrics role="CRO" data={data} lcs={lcs} />
       <Copilot context="cro" />
     </>
   );

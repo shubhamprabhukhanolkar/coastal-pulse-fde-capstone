@@ -836,3 +836,30 @@ This handoff was assembled and saved in multiple sections directly in the reposi
 ### Checker AI feedback placement (30 November 2026)
 
 CHECKER navigation now contains Triage Queue, Case Workbench and Portal Assistant. Direct prompt-studio routes and APIs are blocked for CHECKER. Each workbench finding offers Report AI Issue with its title, exact citation, LC clause and a required explanation. Submission appends a signed AI_ISSUE_REPORTED audit event without changing findings or prompts. CRO sees centre-scoped reports inside Prompt Governance and alone proposes, compares, activates and restores prompt versions; CISO retains read-only Security Envelope inspection. Both assistant knowledge files and role-aware navigation reflect this workflow.
+
+
+### Executive metric coverage interface (30 November 2026)
+
+The CFO, CISO and CRO dashboards include expandable metric coverage panels in ExecutiveMetrics.tsx. These compare the requested capstone metrics with current data and explicitly distinguish Measured (recorded local snapshots or labeled derivations), Control (implemented policy), Scenario (brief arithmetic) and Not measured (interface placeholder). No new production integrations or telemetry collectors were introduced.
+
+CFO: 22 entries, six awaiting telemetry. Existing ROI, proxies and ledger remain intact; new summaries expose token and INR components by action family, cached-input savings estimates, primary/fallback recorded spend and unknown-usage counts. Remaining gaps: fee-margin denominator, request-linked retry burn, matched fallback delta, timeout classification, measured checker time and turnaround percentiles. INR splits use configured model rates and scenario FX 92.99; cached input is not double counted. Assistant includes its query and grounding-critic calls, separately from the document semantic critic.
+
+CISO: 19 entries, 12 awaiting telemetry. Flags, text-PDF and payload policies, scoped intake events and ABAC controls are surfaced; residency/egress, encryption, vendor retention, combined-bundle distribution, aggregate hash verification, attack-vector counters, manifest sync and NHI posture remain explicitly unmeasured. The existing size chart counts individual PDFs, not combined bundles. Exercise events are not labeled as live attacks.
+
+CRO: 18 entries, nine awaiting telemetry. Dismissal SLO thresholds, credited-time bins, selected QA counts and archive-event totals use existing endpoints. Missing outcome truth, aggregate grounding, persisted latest golden evaluation, shadow agreement, critique-save summary, rapid-accept counters, QA completion/catch rates, global signature verification and decommissioned-model documentation retention have placeholders. Controls and eight-year policy are not represented as independently certified operational compliance. Formal risk tier / independent validator remain pending, while accountability is described by role. The current archive verifies individual HMAC signatures, not a linked hash chain.
+
+Verification: npm run build, existing role browser checks and scripts/metrics-check.mjs. The latter inspects all 59 metric entries across three personas, both themes and a 390px viewport. New functionality is frontend-only; backend persistence and model calls are unchanged. Local-only delivery; no online deployment.
+
+
+Dashboard presentation update: executive panels now use Performance & oversight headings. Implementation-status legends, pending counts and missing-functionality prose are omitted from the UI. Unavailable readings render as an em dash; targets remain separate from readings. Measured and scenario labels retain their meaning. Internal metric definitions retain the collection-gap notes for engineering handoff.
+
+
+### Role metric RAG knowledge (30 November 2026)
+
+Portal Assistant now retrieves from the two shared KB files plus exactly one role-owned metrics KB: cfo_metrics_kb.md (22 records), ciso_metrics_kb.md (19), cro_metrics_kb.md (18), or checker_metrics_kb.md (7). Each record contains a question, metric definition/formula, interpretation, thresholds, scope and an authorized next action. Answers distinguish scenario assumptions and targets from current readings; a dashboard dash is not zero. These static definitions do not supply live financial or compliance readings.
+
+The existing mini-RAG pipeline is reused: authenticated-role filtering, lexical retrieval with metric aliases, optional LLM question interpretation, exact reviewed-question matches, grounded generation, exact source validation and independent grounding critique. One correction attempt is allowed; unavailable or rejected generation falls back to a cited reviewed excerpt. No embedding service or vector database is required for this small local corpus. Dashboard-screen briefing keywords no longer override a specific metric question.
+
+Knowledge manifests hash the shared files plus the authenticated role's metrics file. The loader rejects a metric file that grants records to another role. Source metadata and citations identify file and record IDs. Assistant archive events record the files from the actual response manifest. Dashboard Copilot and full Portal Assistant share this backend; dashboard launchers now offer three metric questions appropriate to CFO, CISO or CRO.
+
+Validation covers all role-record counts, role exclusion, paraphrased metric retrieval, cited HTTP responses and critic rejection/repair of an invented number. scripts/metric-rag-check.mjs checks live context discovery and deterministic citation rendering in the three dashboard chat panels without paid provider calls. Backend tests separately exercise the actual retrieval pipeline and mocked live generation/critique. No environment settings or online deployment were changed.
