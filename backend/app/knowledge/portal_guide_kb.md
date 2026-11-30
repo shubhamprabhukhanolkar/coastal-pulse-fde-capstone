@@ -27,7 +27,7 @@ Roles: ALL
 Category: Getting started
 Keywords: permission forbidden access denied roles who can checker cfo ciso cro
 Q: Which actions can each role perform?
-A: The sidebar is role-separated, with no locked cross-role dashboard links. CHECKER has Triage Queue, dynamic Case Workbench, Prompt Feedback and Portal Assistant. CFO has Commercial & FinOps, read-only SLA & Volume Pulse and Portal Assistant. CISO has Security & Residency, Gateway & Sandbox Trace, read-only Security Envelope and Portal Assistant. CRO has Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit and Portal Assistant. Only CHECKER submits bundles, assigns checkers, runs synthetic AI pre-checks and performs qualified review or attestation. CRO audits cases read-only and governs prompt activation. CFO cannot open workbenches, agents or prompts; CISO cannot open the queue or workbenches; CHECKER cannot open agents or executive dashboards. Unauthorized URLs redirect to the role’s landing page with a brief notice. API guards enforce sensitive actions separately.
+A: The sidebar is role-separated, with no locked cross-role dashboard links. CHECKER has Triage Queue, dynamic Case Workbench and Portal Assistant. CFO has Commercial & FinOps, read-only SLA & Volume Pulse and Portal Assistant. CISO has Security & Residency, Gateway & Sandbox Trace, read-only Security Envelope and Portal Assistant. CRO has Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit and Portal Assistant. Only CHECKER submits bundles, assigns checkers, runs synthetic AI pre-checks and performs qualified review or attestation. CRO audits cases read-only and governs prompt activation. CFO cannot open workbenches, agents or prompts; CISO cannot open the queue or workbenches; CHECKER cannot open agents or executive dashboards. Unauthorized URLs redirect to the role’s landing page with a brief notice. API guards enforce sensitive actions separately.
 
 ## queue | Search and prioritize presentations
 Roles: CHECKER
@@ -114,13 +114,13 @@ Q: Where can I inspect agent activity and critique saves?
 A: CISO opens Gateway & Sandbox Trace; CRO opens Orchestrator & 50-PDF Eval. Inspect the supervisor topology and eight processing nodes, saved per-case execution traces, critique saves and quality targets. Evaluate 50 PDF bundles checks the separate rendered golden set without model calls. Diagnostic scores are not live-model accuracy or shadow agreement. This is an inspection and diagnostic workspace, not permission to reconfigure agents, disable critics or bypass routing. Gateway resilience controls are demonstrations; changing a toggle does not rerun a completed presentation or alter global provider settings.
 Next: /agents | Open Agent Orchestrator
 
-## prompts | Propose a prompt revision
+## prompts | Report an AI issue
 Roles: CHECKER
 Category: Navigation
 Keywords: prompt studio tune revision feedback candidate benchmark tier diff
-Q: How do I improve the response guidance?
-A: Open Prompt Feedback. Inspect locked Tier 1, response lenses and active Tier 2 guidance. Edit proposed Tier 2 text and enter a substantive checker correction in Prompt Tuner, then choose Propose revision & benchmark. Inspect the candidate diff and saved versions. CRO Approval Required to Activate replaces activation/restore controls for CHECKER. Proposing does not activate a prompt, modify Tier 1 or establish live-model quality.
-Next: /prompts | Open Prompt Feedback
+Q: How do I report an incorrect AI finding?
+A: Open a case from Triage Queue. Beside the relevant finding in Case Workbench, select Report AI Issue. Inspect the finding title, exact document citation and LC clause, then explain the error and submit. The report is saved with signed audit evidence for CRO review. It does not confirm or dismiss a finding or change an active prompt. CHECKER has no prompt studio or prompt editing access. CRO reviews these reports in Prompt Governance and owns candidate revisions, comparisons, activation and restore.
+Next: /queue | Find a case to report an AI issue
 
 ## rollback | Activate or restore a prompt version
 Roles: CRO
@@ -174,7 +174,7 @@ Roles: CHECKER
 Category: Getting started
 Keywords: my screens sidebar workspace navigation available access checker cdcs trade operations
 Q: Which screens can I use in Trade Operations?
-A: Your four sidebar entries are Triage Queue, Case Workbench, Prompt Feedback and Portal Assistant. Case Workbench remembers your active or last-viewed case per user and shows its short LC suffix. A fresh session prefers realistic Pune case LC-DEMO-20261128-04 when present. You can simulate customer intake, assign an unsealed case, run an enabled synthetic AI pre-check, review findings and attest as a qualified checker. You cannot open agents or executive dashboards, or activate/restore prompts.
+A: Your three sidebar entries are Triage Queue, Case Workbench and Portal Assistant. Case Workbench remembers your active or last-viewed case per user and shows its short LC suffix. A fresh session prefers realistic Pune case LC-DEMO-20261128-04 when present. You can simulate customer intake, assign an unsealed case, run an enabled synthetic AI pre-check, review findings and attest as a qualified checker. You cannot open agents or executive dashboards, or activate/restore prompts.
 Next: /queue | Open Triage Queue
 
 ## cfo_pulse | Read-only SLA and volume monitoring
@@ -206,7 +206,7 @@ Roles: CISO
 Category: Security
 Keywords: security envelope prompts tier 1 2 code locked read only textarea versions lenses
 Q: Can CISO change prompts in Security Envelope?
-A: No. Security Envelope shows locked Tier 1, active Tier 2, response lenses and version history as read-only cards. There are no editable text areas, tuner feedback, proposal, activation or restore actions. CHECKER may propose business feedback; CRO controls activation. Security oversight does not grant first-line or model-approval powers.
+A: No. Security Envelope shows locked Tier 1, active Tier 2, response lenses and version history as read-only cards. There are no editable text areas, tuner feedback, proposal, activation or restore actions. CHECKER reports source-linked AI issues inside Case Workbench; CRO controls prompt revisions and activation. Security oversight does not grant first-line or model-approval powers.
 Next: /prompts | Open Security Envelope
 
 ## prompt_governance | Govern a prompt revision
@@ -214,7 +214,7 @@ Roles: CRO
 Category: Risk & audit
 Keywords: prompt governance tuner propose feedback candidate diff activate restore mrm versions
 Q: How does CRO govern a prompt revision?
-A: Open Prompt Governance to inspect Tier 1, edit proposed Tier 2 guidance, enter feedback and save a candidate with a diff and local benchmark. Review provenance and limits before choosing Activate local prompt candidate. Restore selects a saved version. Only CRO activates/restores; CHECKER only proposes, and CISO only inspects. No portal role edits Tier 1.
+A: Open Prompt Governance to inspect Tier 1, edit proposed Tier 2 guidance, enter feedback and save a candidate with a diff and local benchmark. Review provenance and limits before choosing Activate local prompt candidate. Restore selects a saved version. Only CRO activates/restores; CHECKER reports AI issues from findings in Case Workbench, and CISO only inspects. No portal role edits Tier 1.
 Next: /prompts | Open Prompt Governance
 
 ## assignment | Assign first-line work

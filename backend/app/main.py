@@ -236,6 +236,23 @@ async def start_intake(db, user, source, snapshot, staged, force_fallback=False,
             yield 'data: ' + json.dumps(item) + '\n\n'
     return StreamingResponse(stream(), media_type='text/event-stream', headers={'Cache-Control':'no-cache','X-Accel-Buffering':'no'})
 
+class FindingFeedback(BaseModel):
+    explanation: str = Field(min_length=10, max_length=2000)
+
+@app.post('/api/v1/findings/{finding_id}/feedback')
+async def finding_feedback(finding_id: str, body: FindingFeedback, user=Depends(current_user), db=Depends(session)):
+    require_role(user, 'CHECKER')
+    if len(body.explanation.strip()) < 10: raise HTTPException(400, 'Explain the issue in at least 10 characters')
+    finding = await db.get(Finding, finding_id)
+    if not finding: raise HTTPException(404)
+    lc = await get_lc(db, finding.lc_id, user, lock=True)
+    record = await archive(db, lc, 'AI_ISSUE_REPORTED', {'actor':user.id, 'finding_id':finding.id,
+        'finding_title':finding.title, 'citation':{'doc_name':finding.doc_name,'page_number':finding.page_number,
+        'verbatim_quote':finding.verbatim_quote,'lc_clause':finding.lc_clause}, 'explanation':body.explanation.strip()})
+    await db.commit()
+    mirror(record)
+    return {'id':record.id, 'status':'RECORDED', 'note':'Saved for CRO review; no prompt or review decision changed.'}
+
 class ReviewAction(BaseModel):
     status: str
     reason: str = Field(default='', max_length=1000)
@@ -384,8 +401,9 @@ async def chat(body: ChatBody, user=Depends(current_user), db=Depends(session)):
 
 @app.get('/api/v1/prompts')
 async def prompts(user=Depends(current_user),db=Depends(session)):
-    require_role(user, 'CHECKER','CISO','CRO')
-    return {'tier1':TIER1,'versions':[serialize(v) for v in (await db.scalars(select(PromptVersion).order_by(PromptVersion.created_at.desc()))).all()], 'lenses':[serialize(l) for l in (await db.scalars(select(ResponseLens))).all()]}
+    require_role(user, 'CISO','CRO')
+    feedback = (await db.scalars(select(WormRecord).where(WormRecord.centre_id==user.centre_id, WormRecord.event=='AI_ISSUE_REPORTED').order_by(WormRecord.created_at.desc()))).all() if user.role=='CRO' else []
+    return {'feedback':[{'id':r.id,'lc_id':r.lc_id,**r.payload} for r in feedback], 'tier1':TIER1,'versions':[serialize(v) for v in (await db.scalars(select(PromptVersion).order_by(PromptVersion.created_at.desc()))).all()], 'lenses':[serialize(l) for l in (await db.scalars(select(ResponseLens))).all()]}
 
 class TuneBody(BaseModel):
     instruction: str = Field(min_length=20,max_length=3000)
@@ -393,7 +411,7 @@ class TuneBody(BaseModel):
 
 @app.post('/api/v1/prompts/tune')
 async def tune(body:TuneBody,user=Depends(current_user),db=Depends(session)):
-    require_role(user,'CHECKER','CRO')
+    require_role(user,'CRO')
     from .agents.prompt_tuner import PromptTunerAgent
     try: candidate,diff,gateway,feedback_count=await PromptTunerAgent().propose(db,user,body.instruction,body.content)
     except ValueError as exc: raise HTTPException(400,str(exc)) from None

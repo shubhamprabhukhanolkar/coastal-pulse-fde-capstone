@@ -192,7 +192,7 @@ async def test_generated_navigation_cannot_bypass_role_actions(client,live_assis
     assert gateway.await_count==3
     assert final['actions'][0]['path']=='/exec/cfo'
 
-@pytest.mark.parametrize('role,context,expected', [('checker','prompts','prompts'),('cfo','cfo','finance'),('ciso','ciso','security'),('cro','cro','audit')])
+@pytest.mark.parametrize('role,context,expected', [('checker','prompts','checker_workspace'),('cfo','cfo','finance'),('ciso','ciso','security'),('cro','cro','audit')])
 async def test_general_help_panels_use_reviewed_rag_pipeline(client,role,context,expected):
     h=await auth(client,role)
     final=events(await client.post('/api/v1/chat',headers=h,json={'message':'Explain the key controls for this screen.','context':context}))[-1]

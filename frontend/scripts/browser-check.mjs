@@ -32,12 +32,7 @@ await page.route("**/api/v1/**/heartbeat", (r) =>
   r.fulfill({ json: { active_seconds: 0, required_seconds: 180 } }),
 );
 const matrix = {
-  checker: [
-    "Triage Queue",
-    "Case Workbench",
-    "Prompt Feedback",
-    "Portal Assistant",
-  ],
+  checker: ["Triage Queue", "Case Workbench", "Portal Assistant"],
   cfo: ["Commercial & FinOps", "SLA & Volume Pulse", "Portal Assistant"],
   ciso: [
     "Security & Residency",
@@ -137,6 +132,30 @@ try {
     .getByRole("heading", { name: "Evidence Copilot", exact: false })
     .waitFor();
   checks.push("Dynamic last-case link and Evidence Copilot");
+  await page
+    .getByRole("button", { name: "Report AI Issue", exact: true })
+    .first()
+    .click();
+  const feedback = page.getByRole("dialog", {
+    name: "Report AI Issue",
+    exact: true,
+  });
+  await feedback.waitFor();
+  assert.ok((await feedback.innerText()).includes("LC clause:"));
+  await page
+    .getByRole("textbox", { name: "AI issue explanation" })
+    .fill("Check this comparison against the original cited document.");
+  await page.route("**/api/v1/findings/*/feedback", (r) =>
+    r.fulfill({ json: { status: "RECORDED" } }),
+  );
+  await page
+    .getByRole("button", { name: "Submit AI Issue", exact: true })
+    .click();
+  await page
+    .getByText("AI issue recorded for CRO review.", { exact: true })
+    .waitFor();
+  checks.push("Source-linked checker AI feedback in workbench");
+
   await page.route(
     "**/api/v1/presentations/LC-DEMO-20261128-04",
     async (route) => {
@@ -163,26 +182,17 @@ try {
   checks.push("RM draft uses confirmed evidence without email");
 
   await redirect("checker", "/agents");
-  await page
-    .getByRole("link", { name: "Prompt Feedback", exact: true })
-    .click();
-  await page
-    .getByRole("heading", { name: "Prompt Feedback", exact: true })
-    .waitFor();
-  assert.equal(
-    await page.getByRole("button", { name: /Activate|Restore/ }).count(),
-    0,
-  );
+  await redirect("checker", "/prompts");
   await page
     .getByRole("button", { name: "Toggle light and dark theme" })
     .click();
   const theme = await page.evaluate(() =>
     localStorage.getItem("coastal_theme"),
   );
-  const sound = page.getByRole("switch", {name:"Interface sounds"});
+  const sound = page.getByRole("switch", { name: "Interface sounds" });
   await sound.click();
   await switchTo("cfo");
-  assert.equal(await sound.getAttribute("aria-checked"),"true");
+  assert.equal(await sound.getAttribute("aria-checked"), "true");
   await sidebar("cfo");
   await page.locator(".kpi").first().waitFor();
   assert.equal(

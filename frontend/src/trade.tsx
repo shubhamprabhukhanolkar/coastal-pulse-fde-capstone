@@ -934,6 +934,10 @@ function PDFViewer({
 }
 
 export function Workbench({ user }: { user: User }) {
+  const [feedbackFinding, setFeedbackFinding] = useState<any>(null);
+  const [feedbackText, setFeedbackText] = useState("");
+  const [feedbackSaved, setFeedbackSaved] = useState("");
+  const [feedbackBusy, setFeedbackBusy] = useState(false);
   const navigate = useNavigate();
   const { lcId } = useParams(),
     [lc, setLc] = useState<any>(null),
@@ -1182,6 +1186,72 @@ export function Workbench({ user }: { user: User }) {
         </Badge>
       </div>
       <ErrorBox error={error} />
+      {feedbackSaved && <Notice>{feedbackSaved}</Notice>}
+      {feedbackFinding && (
+        <div className="modal-backdrop">
+          <section
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Report AI Issue"
+          >
+            <div className="card-head">
+              <h2>Report AI Issue</h2>
+              <button
+                className="ghost"
+                aria-label="Close AI issue"
+                disabled={feedbackBusy}
+                onClick={() => setFeedbackFinding(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p>
+              <strong>{feedbackFinding.title}</strong>
+            </p>
+            <p>
+              {feedbackFinding.doc_name} · Page {feedbackFinding.page_number}
+            </p>
+            <blockquote>{feedbackFinding.verbatim_quote}</blockquote>
+            <p>LC clause: {feedbackFinding.lc_clause}</p>
+            <label>
+              Explain the issue
+              <textarea
+                aria-label="AI issue explanation"
+                value={feedbackText}
+                maxLength={2000}
+                onChange={(e) => setFeedbackText(e.target.value)}
+                placeholder="Describe what the AI got wrong and how the cited evidence supports your correction."
+              />
+            </label>
+            <p className="muted">
+              Saved for CRO review. Reporting does not change the finding
+              decision or active prompt.
+            </p>
+            <button
+              className="secondary"
+              disabled={feedbackBusy || feedbackText.trim().length < 10}
+              onClick={async () => {
+                setFeedbackBusy(true);
+                try {
+                  await api("/findings/" + feedbackFinding.id + "/feedback", {
+                    explanation: feedbackText,
+                  });
+                  setFeedbackFinding(null);
+                  setFeedbackText("");
+                  setFeedbackSaved("AI issue recorded for CRO review.");
+                } catch (e) {
+                  setError((e as Error).message);
+                } finally {
+                  setFeedbackBusy(false);
+                }
+              }}
+            >
+              {feedbackBusy ? "Saving…" : "Submit AI Issue"}
+            </button>
+          </section>
+        </div>
+      )}
       {lc.snapshot.source_refresh && (
         <Notice>
           Submitted documents updated. Amounts and dates reflect the current
@@ -1400,6 +1470,16 @@ export function Workbench({ user }: { user: User }) {
                           }
                         >
                           Dismiss with reason
+                        </button>
+                        <button
+                          className="text-button"
+                          onClick={() => {
+                            setFeedbackFinding(f);
+                            setFeedbackText("");
+                            setFeedbackSaved("");
+                          }}
+                        >
+                          Report AI Issue
                         </button>
                       </>
                     )}

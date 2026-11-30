@@ -441,6 +441,33 @@ export function Prompts({ user }: { user: User }) {
         <Badge tone="blue">ACTIVE v{active.version}</Badge>
       </Heading>
       <ErrorBox error={error} />
+      {user.role === "CRO" && (
+        <Card>
+          <h2>Checker AI Issue Reports</h2>
+          <p>
+            Source-linked feedback from the Case Workbench. Review these reports
+            before proposing a prompt revision.
+          </p>
+          {data.feedback?.length ? (
+            data.feedback.map((f: any) => (
+              <article key={f.id}>
+                <h3>
+                  {f.lc_id} · {f.finding_title}
+                </h3>
+                <p>{f.explanation}</p>
+                <blockquote>{f.citation.verbatim_quote}</blockquote>
+                <small>
+                  {f.citation.doc_name} · Page {f.citation.page_number} ·
+                  Reported by {f.actor}
+                </small>
+                <p>LC clause: {f.citation.lc_clause}</p>
+              </article>
+            ))
+          ) : (
+            <p className="muted">No AI issues reported yet.</p>
+          )}
+        </Card>
+      )}
       <div className="studio-layout">
         <div>
           <Card className="locked-tier">
@@ -595,9 +622,7 @@ export function Prompts({ user }: { user: User }) {
               <button
                 className="primary full"
                 disabled={
-                  busy ||
-                  !["CHECKER", "CRO"].includes(user.role) ||
-                  instruction.length < 20
+                  busy || user.role !== "CRO" || instruction.length < 20
                 }
                 onClick={tune}
               >

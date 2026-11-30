@@ -22,8 +22,8 @@ FILES = ('portal_guide_kb.md', 'business_process_kb.md')
 WORKSPACES = {
     'CHECKER': {'home': '/queue', 'mode': 'FIRST_LINE_CHECKER', 'screens': [
         ('/queue', 'Triage Queue'), ('/workbench/:lcId', 'Case Workbench'),
-        ('/prompts', 'Prompt Feedback'), ('/assistant', 'Portal Assistant')],
-        'actions': ['submit', 'assign', 'synthetic_ai', 'review', 'attest', 'propose_prompt']},
+        ('/assistant', 'Portal Assistant')],
+        'actions': ['submit', 'assign', 'synthetic_ai', 'review', 'attest', 'report_ai_issue']},
     'CFO': {'home': '/exec/cfo', 'mode': 'FINANCE_TELEMETRY', 'screens': [
         ('/exec/cfo', 'Commercial & FinOps'), ('/queue', 'SLA & Volume Pulse'), ('/assistant', 'Portal Assistant')],
         'actions': ['inspect_finance', 'inspect_queue_telemetry']},
@@ -217,7 +217,7 @@ async def answer(db,user,message,lc_id=None,current_page='/assistant',force_fall
         page = state['current_page']
         screen_record = {
             '/queue': {'CHECKER':'queue', 'CFO':'cfo_pulse', 'CRO':'qa_audit'},
-            '/prompts': {'CHECKER':'prompts', 'CISO':'security_envelope', 'CRO':'prompt_governance'},
+            '/prompts': {'CISO':'security_envelope', 'CRO':'prompt_governance'},
             '/agents': {'CISO':'agents', 'CRO':'agents'},
             '/exec/cfo': {'CFO':'finance'}, '/exec/ciso': {'CISO':'security'}, '/exec/cro': {'CRO':'audit'},
         }.get(page, {}).get(user.role)

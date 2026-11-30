@@ -831,3 +831,8 @@ Review mutations, uploads, prompt proposals, red-team exercises and live questio
 ### 17.4 Documentation completion note
 
 This handoff was assembled and saved in multiple sections directly in the repository. It is based on inspection of the current settings, routes, schema/migrations, orchestration, critics, gateway, retrieval service, frontend voice/theme controls, test fixtures and CI scripts. It incorporates the completed work through commit `45bb22e`; the documentation milestone itself will follow that code snapshot in Git history. It intentionally contains no private environment values or provider credentials.
+
+
+### Checker AI feedback placement (30 November 2026)
+
+CHECKER navigation now contains Triage Queue, Case Workbench and Portal Assistant. Direct prompt-studio routes and APIs are blocked for CHECKER. Each workbench finding offers Report AI Issue with its title, exact citation, LC clause and a required explanation. Submission appends a signed AI_ISSUE_REPORTED audit event without changing findings or prompts. CRO sees centre-scoped reports inside Prompt Governance and alone proposes, compares, activates and restores prompt versions; CISO retains read-only Security Envelope inspection. Both assistant knowledge files and role-aware navigation reflect this workflow.

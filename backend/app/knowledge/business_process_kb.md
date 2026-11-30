@@ -125,7 +125,7 @@ Roles: ALL
 Category: System logic
 Keywords: prompt tier one two immutable tuner benchmark version security envelope rollback
 Q: Why are there two prompt tiers?
-A: Tier 1 is a code-locked security envelope covering passive documents, citations, read-only behavior and human authority. Tier 2 contains versioned interpretation and response guidance. The tuner proposes candidates from user feedback and centre-scoped dismissals. Local synthetic regression runs alongside the diff. CRO activation changes the local active version; it does not prove candidate live-model quality.
+A: Tier 1 is a code-locked security envelope covering passive documents, citations, read-only behavior and human authority. Tier 2 contains versioned interpretation and response guidance. CHECKER submits source-linked Report AI Issue feedback beside workbench findings, retained in signed audit records for CRO review. Only CRO uses the tuner to propose candidates from reviewed feedback and centre-scoped dismissals. Local synthetic regression runs alongside the diff. CRO activation changes the local active version; it does not prove candidate live-model quality.
 
 ## cost | Understand token costs and the budget cap
 Roles: ALL

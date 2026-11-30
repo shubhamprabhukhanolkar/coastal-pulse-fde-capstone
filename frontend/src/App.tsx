@@ -51,7 +51,7 @@ const permitted = (role: string, path: string) =>
   path === "/help" ||
   (
     {
-      CHECKER: ["/queue", "/prompts"],
+      CHECKER: ["/queue"],
       CFO: ["/exec/cfo", "/queue"],
       CISO: ["/exec/ciso", "/agents", "/prompts"],
       CRO: ["/exec/cro", "/agents", "/prompts", "/queue"],
@@ -316,7 +316,6 @@ function Shell() {
     CHECKER: [
       ["/queue", "Triage Queue", Inbox],
       ["/workbench/" + lastLc, "Case Workbench", Bot],
-      ["/prompts", "Prompt Feedback", SlidersHorizontal],
     ],
     CFO: [
       ["/exec/cfo", "Commercial & FinOps", Landmark],
