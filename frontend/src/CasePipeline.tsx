@@ -1,16 +1,15 @@
+import { PipelineDiagram } from "./PipelineDiagram";
+import { playPipelineCue } from "./InterfaceSounds";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 import {
-  Activity,
-  ArrowDown,
   Check,
   Coins,
   FileText,
-  GitBranch,
+  ChevronDown,
   LoaderCircle,
-  Network,
   Play,
-  ShieldCheck,
 } from "lucide-react";
 import { api, stream, User } from "./api";
 import { Badge, Card, ErrorBox } from "./components";
@@ -100,9 +99,17 @@ export function CasePipeline({ user }: { user: User }) {
     [error, setError] = useState(""),
     [result, setResult] = useState<any>(null),
     [runId, setRunId] = useState("");
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const heard = useRef(new Set<string>());
   const [focus, setFocus] = useState("IntakeSandboxGate");
   const graph = useRef<HTMLDivElement>(null),
-    reduced = useReducedMotion();
+    reduced = usePrefersReducedMotion();
   useEffect(() => {
     let active = true;
     api("/executive-pipeline/cases")
@@ -177,32 +184,51 @@ export function CasePipeline({ user }: { user: User }) {
     setRunId("");
     setBusy(true);
     setFocus("IntakeSandboxGate");
-    window.setTimeout(
-      () =>
-        graph.current?.scrollIntoView({
-          behavior: reduced ? "auto" : "smooth",
-          block: "start",
-        }),
-      60,
-    );
+    heard.current.clear();
+    playPipelineCue("start");
     try {
-      await stream("/executive-pipeline/run", { bundle_id: selected }, (e) => {
-        if (e.run_id || e.lc_id) setRunId(e.run_id || e.lc_id);
-        if (e.agent) {
-          setEvents((old) => [...old, e]);
-          if (e.status === "RUNNING" && nodes.some((n) => n.id === e.agent))
-            setFocus(e.agent);
-        }
-        if (e.event === "complete") {
-          setResult(e.result);
-          setBusy(false);
-        }
-        if (e.event === "error") {
-          setError(e.message);
-          setBusy(false);
-        }
-      });
+      await stream(
+        "/executive-pipeline/run",
+        { bundle_id: selected },
+        (e) => {
+          if (!mounted.current) return;
+          if (e.run_id || e.lc_id) setRunId(e.run_id || e.lc_id);
+          if (e.agent) {
+            setEvents((old) => [...old, e]);
+            const key = e.agent + ":" + e.status;
+            if (
+              nodes.some((n) => n.id === e.agent) &&
+              !heard.current.has(key)
+            ) {
+              heard.current.add(key);
+              if (e.status === "RUNNING") playPipelineCue("stage");
+              if (
+                e.status === "DONE" &&
+                ["SemanticEvidenceCritic", "CritiqueAgent"].includes(e.agent)
+              )
+                playPipelineCue("critic");
+              if (e.status === "BLOCKED") playPipelineCue("blocked");
+              if (e.status === "RETRY") playPipelineCue("retry");
+            }
+            if (e.status === "RUNNING" && nodes.some((n) => n.id === e.agent))
+              setFocus(e.agent);
+          }
+          if (e.event === "complete") {
+            playPipelineCue(e.result?.mode === "LIVE" ? "complete" : "blocked");
+            setResult(e.result);
+            setBusy(false);
+          }
+          if (e.event === "error") {
+            playPipelineCue("blocked");
+            setError(e.message);
+            setBusy(false);
+          }
+        },
+        { sound: false },
+      );
     } catch (e) {
+      if (!mounted.current) return;
+      playPipelineCue("blocked");
       setError((e as Error).message);
       setBusy(false);
     }
@@ -212,7 +238,7 @@ export function CasePipeline({ user }: { user: User }) {
       <div className="page-heading">
         <div>
           <span className="eyebrow">{user.role} / CASE PIPELINE</span>
-          <h1>One case. Every agent in motion.</h1>
+          <h1>From documents to cited evidence.</h1>
           <p>
             Select a synthetic presentation and run the supervised AI workflow.
           </p>
@@ -226,188 +252,81 @@ export function CasePipeline({ user }: { user: User }) {
         </Badge>
       </div>
       <ErrorBox error={error} />
-      <Card className="execution-selector">
-        <details open={!busy && !result}>
-          <summary>
-            <FileText size={18} /> Select a case{" "}
-            <span>
-              {selectedCase?.organization ||
-                `${cases.length} synthetic bundles`}
-            </span>
-          </summary>
-          <fieldset disabled={busy}>
-            <legend className="sr-only">Synthetic case selection</legend>
-            <div className="execution-cases">
-              {cases.map((c) => (
-                <label key={c.id} className={selected === c.id ? "chosen" : ""}>
-                  <input
-                    type="radio"
-                    name="pipeline-case"
-                    value={c.id}
-                    checked={selected === c.id}
-                    onChange={() => {
-                      setSelected(c.id);
-                      setRunId("");
-                      setResult(null);
-                      setEvents([]);
-                      setError("");
-                    }}
-                  />
-                  <span>
-                    <strong>
-                      {c.number}. {c.organization}
-                    </strong>
-                    <small>{c.scenario}</small>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </details>
-        <div className="execution-start">
-          <span>
-            {busy
-              ? "Execution in progress"
-              : selectedCase
-                ? `${selectedCase.file_count} PDFs selected`
-                : "Choose one case to begin"}
+      <Card className="execution-selector execution-toolbar">
+        <div className="execution-select-field">
+          <span className="execution-select-icon">
+            <FileText size={18} />
           </span>
-          <button
-            className="primary"
-            disabled={!selected || busy}
-            onClick={run}
-          >
-            {busy ? (
-              <LoaderCircle className="spin" size={18} />
-            ) : (
-              <Play size={18} />
-            )}{" "}
-            {busy ? "Running" : "Run"}
-          </button>
+          <label htmlFor="pipeline-case-select">
+            SYNTHETIC PRESENTATION
+            <span className="execution-select-wrap">
+              <select
+                id="pipeline-case-select"
+                aria-label="Select synthetic case"
+                value={selected}
+                disabled={busy || !cases.length}
+                onChange={(e) => {
+                  setSelected(e.target.value);
+                  setRunId("");
+                  setResult(null);
+                  setEvents([]);
+                  setError("");
+                  setFocus("IntakeSandboxGate");
+                }}
+              >
+                <option value="">Choose a case</option>
+                {cases.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.number}. {c.organization} - {c.scenario}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={14} />
+            </span>
+          </label>
         </div>
+        <div className="execution-toolbar-meta">
+          <strong>
+            {selectedCase
+              ? selectedCase.file_count + " PDFs"
+              : cases.length + " cases"}
+          </strong>
+          <small>
+            {busy
+              ? "Live execution"
+              : result
+                ? "Latest result loaded"
+                : "Ready when you are"}
+          </small>
+        </div>
+        <button
+          className="primary execution-run-button"
+          disabled={!selected || busy}
+          onClick={run}
+        >
+          {busy ? (
+            <LoaderCircle className="spin" size={17} />
+          ) : (
+            <Play size={16} />
+          )}{" "}
+          {busy ? "Running" : "Run"}
+        </button>
+        {result && (
+          <Badge tone={result.mode === "LIVE" ? "teal" : "amber"}>
+            {result.mode} &middot; {result.lane.replaceAll("_", " ")}
+          </Badge>
+        )}
       </Card>
       <div ref={graph} className="execution-workspace">
         <Card className="execution-topology">
-          <div className="execution-supervisor">
-            <motion.div
-              className={"execution-orb " + (busy ? "running" : "")}
-              animate={
-                busy && !reduced
-                  ? {
-                      boxShadow: [
-                        "0 0 20px var(--glow)",
-                        "0 0 65px var(--glow)",
-                        "0 0 20px var(--glow)",
-                      ],
-                    }
-                  : {}
-              }
-              transition={{ duration: 2, repeat: Infinity }}
-            >
-              <Network size={32} />
-              {busy && !reduced && (
-                <motion.span
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 9, repeat: Infinity, ease: "linear" }}
-                />
-              )}
-            </motion.div>
-            <span className="eyebrow">ORCHESTRATOR SUPERVISOR</span>
-            <h2>
-              {busy
-                ? "Coordinating the execution"
-                : result
-                  ? "Execution finished"
-                  : "Ready for your case"}
-            </h2>
-            <p>
-              {runId ||
-                "PDF intake, governed model calls, independent review and signed evidence"}
-            </p>
-            {result && (
-              <Badge tone={result.mode === "LIVE" ? "teal" : "amber"}>
-                {result.mode} &middot; {result.lane.replaceAll("_", " ")}
-              </Badge>
-            )}
-          </div>
-          <div className="execution-spine" aria-hidden="true">
-            {busy && !reduced && (
-              <motion.i
-                animate={{ top: ["0%", "100%"], opacity: [0, 1, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              />
-            )}
-          </div>
-          <div className="execution-nodes">
-            {nodes.map((node) => {
-              const state = status(node.id);
-              return (
-                <motion.button
-                  key={node.id}
-                  type="button"
-                  className={
-                    "execution-node " +
-                    state.toLowerCase() +
-                    (focus === node.id ? " focused" : "")
-                  }
-                  aria-label={"Inspect " + node.title}
-                  aria-pressed={focus === node.id}
-                  onClick={() => setFocus(node.id)}
-                  whileHover={reduced ? {} : { y: -4 }}
-                  whileTap={reduced ? {} : { scale: 0.98 }}
-                >
-                  <span className="execution-node-head">
-                    <span>
-                      {node.step === 3 ? (
-                        <GitBranch size={15} />
-                      ) : (
-                        <span>{String(node.step).padStart(2, "0")}</span>
-                      )}
-                    </span>
-                    {state === "RUNNING" ? (
-                      <LoaderCircle className="spin" size={17} />
-                    ) : state === "DONE" ? (
-                      <Check size={17} />
-                    ) : (
-                      <Activity size={15} />
-                    )}
-                  </span>
-                  <h3>{node.title}</h3>
-                  <small>{node.id}</small>
-                  <div className="execution-state">
-                    <span />
-                    {state === "WAITING"
-                      ? "Waiting"
-                      : state === "DONE"
-                        ? "Completed"
-                        : state === "SKIPPED"
-                          ? "Skipped"
-                          : state === "RUNNING"
-                            ? "Running"
-                            : state === "BLOCKED"
-                              ? "Needs review"
-                              : state}
-                  </div>
-                  {state === "RUNNING" && !reduced && (
-                    <motion.div
-                      className="execution-shimmer"
-                      animate={{ x: ["-150%", "250%"] }}
-                      transition={{
-                        repeat: Infinity,
-                        duration: 1.8,
-                        ease: "linear",
-                      }}
-                    />
-                  )}
-                </motion.button>
-              );
-            })}
-          </div>
-          <div className="execution-footnote">
-            <GitBranch size={15} /> Rules and sanctions execute independently in
-            parallel. <ShieldCheck size={15} /> Human review remains outside
-            this run.
-          </div>
+          <PipelineDiagram
+            nodes={nodes}
+            status={status}
+            focus={focus}
+            onFocus={setFocus}
+            busy={busy}
+            lane={result?.lane}
+          />
         </Card>
         <Card className="execution-inspector">
           <AnimatePresence mode="wait" initial={false}>

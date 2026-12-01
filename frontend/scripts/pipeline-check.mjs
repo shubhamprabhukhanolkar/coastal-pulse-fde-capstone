@@ -21,17 +21,20 @@ try {
       .getByRole("link", { name: "Case Pipeline", exact: true })
       .click();
     await page.waitForURL("**/pipeline");
-    await page
-      .locator(".execution-cases input")
-      .first()
-      .waitFor({ state: "attached" });
-    // Start with a fresh selection. Backend execution and real providers are tested separately.
-    const selector = page.locator(".execution-selector details");
-    await selector.evaluate((e) => (e.open = true));
-    const radios = page.getByRole("radio");
-    assert.equal(await radios.count(), 25);
-    const radio = page.getByRole("radio", { name: /04.*Pune Precision Auto/ });
-    await radio.check();
+    const dropdown = page.getByRole("combobox", {
+      name: "Select synthetic case",
+    });
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll("#pipeline-case-select option").length === 26,
+    );
+    assert.equal(await dropdown.locator("option").count(), 26);
+    assert.equal(await page.getByRole("radio").count(), 0);
+    const selectedOption = dropdown
+      .locator("option")
+      .filter({ hasText: /04.*Pune Precision Auto/ });
+    const bundleId = await selectedOption.getAttribute("value");
+    await dropdown.selectOption(bundleId);
     const stages = [
       "OrchestratorSupervisor",
       "IntakeSandboxGate",
@@ -53,7 +56,7 @@ try {
       finding_count: 2,
       trace: [],
       evidence_gaps: [],
-      bundle_id: await radio.inputValue(),
+      bundle_id: bundleId,
     };
     if (role === "cfo")
       Object.assign(result, {
@@ -103,6 +106,10 @@ try {
     await page
       .getByRole("button", { name: "Inspect Cited field extraction" })
       .click();
+    assert.equal(await page.locator(".pipeline-edge.done").count(), 10);
+    assert.ok(
+      (await page.locator(".execution-inspector").boundingBox()).height <= 421,
+    );
     if (role === "cfo")
       await page.locator(".execution-cost").getByText(/0.50/).waitFor();
     else assert.equal(await page.locator(".execution-cost").count(), 0);
@@ -112,11 +119,9 @@ try {
         theme,
       );
       await page.waitForTimeout(350);
-      await page
-        .locator(".execution-workspace")
-        .screenshot({
-          path: "../.runtime/" + role + "-pipeline-" + theme + ".png",
-        });
+      await page.locator(".execution-workspace").screenshot({
+        path: "../.runtime/" + role + "-pipeline-" + theme + ".png",
+      });
     }
     await page.setViewportSize({ width: 390, height: 844 });
     assert.ok(
@@ -127,7 +132,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    "Dedicated pipeline tabs: 25 radio cases, Run POST, event-driven statuses, role lenses, light/dark and mobile passed.",
+    "Pipeline redesign: compact 25-case dropdown, connected state-colored paths, smaller role panels, light/dark and mobile passed.",
   );
 } finally {
   await browser.close();

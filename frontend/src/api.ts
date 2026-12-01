@@ -28,6 +28,7 @@ export async function stream(
   path: string,
   body: FormData | object,
   onEvent: (e: any) => void,
+  options: { sound?: boolean } = {},
 ) {
   const form = body instanceof FormData;
   const response = await fetch("/api/v1" + path, {
@@ -56,9 +57,17 @@ export async function stream(
         const event = JSON.parse(part.slice(6));
         onEvent(event);
         if (event.event === "complete")
-          window.dispatchEvent(new Event("coastal-event"));
+          window.dispatchEvent(
+            new CustomEvent("coastal-event", {
+              detail: { silentSound: options.sound === false },
+            }),
+          );
         if (event.event === "error")
-          window.dispatchEvent(new Event("coastal-error"));
+          window.dispatchEvent(
+            new CustomEvent("coastal-error", {
+              detail: { silentSound: options.sound === false },
+            }),
+          );
       }
   }
 }

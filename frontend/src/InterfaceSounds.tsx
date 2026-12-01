@@ -1,18 +1,36 @@
 import { useEffect, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 
-type Cue = "click" | "switch" | "navigate" | "success" | "error";
+type Cue =
+  | "click"
+  | "switch"
+  | "navigate"
+  | "success"
+  | "error"
+  | "pipeline-start"
+  | "pipeline-stage"
+  | "pipeline-critic"
+  | "pipeline-blocked"
+  | "pipeline-retry"
+  | "pipeline-complete";
 const NOTES: Record<Cue, number[]> = {
   click: [720],
   switch: [620, 840],
   navigate: [440, 660],
   success: [660, 880, 1100],
   error: [400, 280],
+  "pipeline-start": [392, 588],
+  "pipeline-stage": [523],
+  "pipeline-critic": [784, 1047],
+  "pipeline-blocked": [330, 247],
+  "pipeline-retry": [440, 494],
+  "pipeline-complete": [659, 831, 988],
 };
 let audio: AudioContext | undefined;
 let allowed = false;
 let lastPlayed = 0;
 let lastCue: Cue | undefined;
+let lastPipelineCue = 0;
 const active = new Set<GainNode>();
 
 function silence() {
@@ -24,6 +42,7 @@ function silence() {
 }
 
 async function cue(kind: Cue) {
+  if (document.hidden) return;
   if (!allowed || (lastCue === kind && Date.now() - lastPlayed < 65)) return;
   lastPlayed = Date.now();
   lastCue = kind;
@@ -33,7 +52,8 @@ async function cue(kind: Cue) {
     if (audio.state === "suspended") await audio.resume();
     if (!allowed || audio.state !== "running") return;
     const time = audio.currentTime;
-    const duration = kind === "click" ? 0.055 : 0.13;
+    const duration =
+      kind === "pipeline-stage" ? 0.065 : kind === "click" ? 0.055 : 0.13;
     NOTES[kind].forEach((frequency, index) => {
       const start = time + index * 0.045;
       const oscillator = audio!.createOscillator();
@@ -41,7 +61,10 @@ async function cue(kind: Cue) {
       oscillator.type = "sine";
       oscillator.frequency.value = frequency;
       gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(0.025, start + 0.006);
+      gain.gain.linearRampToValueAtTime(
+        kind.startsWith("pipeline-") ? 0.014 : 0.025,
+        start + 0.006,
+      );
       gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       oscillator.connect(gain);
       gain.connect(audio!.destination);
@@ -57,6 +80,19 @@ async function cue(kind: Cue) {
   } catch {
     /* Audio support and autoplay restrictions must never interrupt the UI. */
   }
+}
+
+export function playPipelineCue(
+  kind: "start" | "stage" | "critic" | "blocked" | "retry" | "complete",
+) {
+  if (!allowed || document.hidden) return;
+  const current = Date.now();
+  if (kind === "stage" && current - lastPipelineCue < 180) return;
+  lastPipelineCue = current;
+  window.dispatchEvent(
+    new CustomEvent("coastal-pipeline-cue", { detail: { kind } }),
+  );
+  void cue(`pipeline-${kind}`);
 }
 
 export function InterfaceSounds() {
@@ -121,10 +157,12 @@ export function InterfaceSounds() {
       )
         void cue("click");
     };
-    const success = () => {
+    const success = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail?.silentSound) return;
       void cue("success");
     };
-    const error = () => {
+    const error = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail?.silentSound) return;
       void cue("error");
     };
     document.addEventListener("click", click);
