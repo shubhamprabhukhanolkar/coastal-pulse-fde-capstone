@@ -13,6 +13,7 @@ async def process_documents(db, lc, staged, emit=None, force_fallback=False, dia
         folder = settings().storage / 'pdfs' / lc.id
         folder.mkdir(parents=True, exist_ok=True)
         names = set()
+        if emit: await emit({'agent':'IntakeSandboxGate','status':'RUNNING','message':'Scanning submitted PDFs'})
         for index, (name, data) in enumerate(staged):
             if name in names:
                 name = f'{index + 1}_{name}'
@@ -27,6 +28,7 @@ async def process_documents(db, lc, staged, emit=None, force_fallback=False, dia
         record = await OrchestratorSupervisor().run(db, lc, emit, force_fallback, diagnostic_only=diagnostic_only, ai_demo=ai_demo)
         return record, None
     except IntakeRejected as exc:
+        if emit: await emit({'agent':'IntakeSandboxGate','message':exc.reason,'status':'BLOCKED'})
         lc.triage_lane = exc.lane
         lc.trace = [{'agent': 'IntakeSandboxGate', 'message': exc.reason, 'status': 'BLOCKED'}]
         db.add(Interception(lc_id=lc.id, reason=exc.reason, raw={'type': 'INTAKE_BLOCK', 'no_model_call': True}))

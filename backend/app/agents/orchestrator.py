@@ -22,9 +22,12 @@ class OrchestratorSupervisor:
             if emit: await emit(item)
         docs = (await db.scalars(select(Document).where(Document.lc_id == lc.id))).all()
         await step('IntakeSandboxGate', f'{len(docs)} text-layer PDFs indexed; passive sandbox applied')
+        await step('CitedFieldExtractionAgent', 'Extracting and validating cited source fields', 'RUNNING')
         fields, field_gaps, field_meta = await CitedFieldExtractionAgent().run(db, lc, docs, ai_demo, force_fallback, agent_event)
         await step('CitedFieldExtractionAgent', f"{field_meta['mode']} · {len(fields)} cited fields · {field_meta.get('attempts', 0)} model attempts", 'BLOCKED' if field_gaps else 'DONE')
         # Screening and exact rules run independently of semantic model verdicts.
+        await step('SanctionsPreScreenService', 'Independent local screening', 'RUNNING')
+        await step('DeterministicUCP600Engine', 'Checking trusted date and amount terms', 'RUNNING')
         screening, deterministic = await asyncio.gather(SanctionsPreScreenService().screen(docs, lc.snapshot),
             asyncio.to_thread(DeterministicUCP600Engine().check, lc.snapshot, docs))
         db.add(Sanctions(lc_id=lc.id, **screening))
@@ -32,6 +35,7 @@ class OrchestratorSupervisor:
         gaps += field_gaps
         await step('SanctionsPreScreenService', 'Potential hit: Fast-Track locked; Financial Crime review required' if screening['potential_hit'] else 'Local sanctions pre-screen returned no potential hit')
         await step('DeterministicUCP600Engine', f'Date, period, expiry, amount and currency rules: {len(flags)} cited flags')
+        await step('ExtractorCrossDocAgent', 'Comparing document meaning and LC terms', 'RUNNING')
         if ai_demo and not field_gaps:
             extracted, semantic_gaps, meta, prompt_version, rejected = await SemanticComparisonAgent().run(db, lc, docs, fields, force_fallback, agent_event)
             for item in rejected: db.add(Interception(lc_id=lc.id, reason=item['reason'], raw=item['raw']))
@@ -41,13 +45,16 @@ class OrchestratorSupervisor:
             extracted, semantic_gaps, meta, prompt_version = [], ['Semantic comparison withheld until extraction is complete'], {'mode': 'NOT_RUN', 'provider': 'LOCAL', 'reason': 'Field extraction incomplete'}, 'not-run'
         else:
             extracted, semantic_gaps, meta, prompt_version = await ExtractorCrossDocAgent().run(db, lc, docs, force_fallback, diagnostic_only=diagnostic_only)
+        if not any(t['agent']=='SemanticEvidenceCritic' for t in trace):
+            await step('SemanticEvidenceCritic', 'No eligible AI candidates for independent review', 'SKIPPED')
         gaps += semantic_gaps
-        await step('ExtractorCrossDocAgent', f"{meta['mode']} · {meta.get('model', meta['provider'])} · {len(extracted)} candidate flags · goods, endorsement and cross-document checks")
+        await step('ExtractorCrossDocAgent', f"{meta['mode']} · {meta.get('model', meta['provider'])} · {len(extracted)} candidate flags · goods, endorsement and cross-document checks", 'BLOCKED' if ai_demo and semantic_gaps else 'DONE')
         snapshot = dict(lc.snapshot)
         analysis_mode = 'INCOMPLETE' if ai_demo and (field_gaps or semantic_gaps) else meta['mode']
         snapshot.update({'prompt_version': prompt_version, 'ai_mode': analysis_mode, 'provider': meta['provider'], 'evidence_gaps': gaps,
             'extracted_fields': fields, 'field_extraction': field_meta, 'semantic_analysis': meta, 'pipeline_version': 'prototype-agentic-v2'})
         lc.snapshot = snapshot
+        await step('CritiqueAgent', 'Validating exact sources, scope and materiality', 'RUNNING')
         all_flags = flags + extracted
         accepted, seen = [], set()
         for flag in all_flags:
@@ -60,9 +67,10 @@ class OrchestratorSupervisor:
                 accepted.append(checked)
                 db.add(Finding(lc_id=lc.id, **checked))
         await step('CritiqueAgent', f'{len(accepted)} exact-source flags retained; all candidates inspected')
+        await step('TriageRouter', 'Applying scope, evidence and sanctions routing gates', 'RUNNING')
         currencies = {value[0] for d in docs if (value := field(d, 'Currency'))}
         scoped = (len(docs) <= 7 and set(d.doc_type for d in docs) == set(DOC_TYPES)
-                  and lc.channel == 'DIGITAL_PORTAL' and currencies == {lc.snapshot['currency']})
+                  and lc.channel in ('DIGITAL_PORTAL','EXECUTIVE_DEMO') and currencies == {lc.snapshot['currency']})
         if screening['potential_hit']: lc.triage_lane = 'SANCTIONS_LOCKED'
         elif not scoped or gaps or meta['mode'] == 'BUDGET_HOLD': lc.triage_lane = 'STANDARD_MANUAL_QUEUE'
         elif accepted: lc.triage_lane = 'CITED_PRECHECK'

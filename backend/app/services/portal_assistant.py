@@ -27,17 +27,17 @@ WORKSPACES = {
         ('/assistant', 'Portal Assistant')],
         'actions': ['submit', 'assign', 'synthetic_ai', 'review', 'attest', 'report_ai_issue']},
     'CFO': {'home': '/exec/cfo', 'mode': 'FINANCE_TELEMETRY', 'screens': [
-        ('/exec/cfo', 'Commercial & FinOps'), ('/queue', 'SLA & Volume Pulse'), ('/assistant', 'Portal Assistant')],
-        'actions': ['inspect_finance', 'inspect_queue_telemetry']},
+        ('/exec/cfo', 'Commercial & FinOps'), ('/pipeline','Case Pipeline'), ('/queue', 'SLA & Volume Pulse'), ('/assistant', 'Portal Assistant')],
+        'actions': ['inspect_finance', 'inspect_queue_telemetry', 'run_synthetic_pipeline']},
     'CISO': {'home': '/exec/ciso', 'mode': 'SECURITY_OVERSIGHT', 'screens': [
-        ('/exec/ciso', 'Security & Residency'), ('/agents', 'Gateway & Sandbox Trace'),
+        ('/exec/ciso', 'Security & Residency'), ('/pipeline','Case Pipeline'), ('/agents', 'Gateway & Sandbox Trace'),
         ('/prompts', 'Security Envelope'), ('/assistant', 'Portal Assistant')],
-        'actions': ['inspect_security', 'red_team', 'inspect_agents', 'evaluate_pdfs', 'inspect_prompts']},
+        'actions': ['inspect_security', 'red_team', 'run_synthetic_pipeline', 'inspect_agents', 'evaluate_pdfs', 'inspect_prompts']},
     'CRO': {'home': '/exec/cro', 'mode': 'SECOND_LINE_READ_ONLY_AUDIT', 'screens': [
-        ('/exec/cro', 'Model Risk & Audit'), ('/agents', 'Orchestrator & 50-PDF Eval'),
+        ('/exec/cro', 'Model Risk & Audit'), ('/pipeline','Case Pipeline'), ('/agents', 'Orchestrator & 50-PDF Eval'),
         ('/prompts', 'Prompt Governance'), ('/queue', 'QA Case Audit'), ('/assistant', 'Portal Assistant')],
         'actions': ['inspect_audit', 'reconstruct_audit', 'inspect_case', 'inspect_agents',
-                    'evaluate_pdfs', 'propose_prompt', 'activate_prompt', 'restore_prompt']},
+                    'evaluate_pdfs', 'run_synthetic_pipeline', 'propose_prompt', 'activate_prompt', 'restore_prompt']},
 }
 
 
@@ -76,7 +76,7 @@ def records():
             action = None
             if 'Next' in fields:
                 path, label = fields['Next'].split(' | ', 1)
-                if not re.fullmatch(r'/(queue|agents|prompts|assistant|exec/(cfo|ciso|cro))', path):
+                if not re.fullmatch(r'/(queue|agents|prompts|assistant|pipeline|exec/(cfo|ciso|cro))', path):
                     raise ValueError('Invalid knowledge-base action route')
                 action = {'path':path,'label':label}
             required = ('Roles', 'Category', 'Keywords', 'Q', 'A')
@@ -161,7 +161,7 @@ async def context(db, user, lc_id=None, current_page='/assistant'):
     _, state = await workflow(db,user,lc_id,current_page)
     available=eligible(user.role)
     next_record=next(r for r in available if r.id==state['next_record_id'])
-    presentations=(await db.scalars(select(Presentation).where(Presentation.centre_id==user.centre_id).order_by(Presentation.created_at.desc()))).all()
+    presentations=(await db.scalars(select(Presentation).where(Presentation.centre_id==user.centre_id,Presentation.channel!='EXECUTIVE_DEMO').order_by(Presentation.created_at.desc()))).all()
     return {**state, 'name':user.name, 'next_step':{'title':next_record.title,'answer':next_record.answer,'source':next_record.file},
             'presentations':[{'id':p.id,'exporter':p.exporter,'lane':p.triage_lane} for p in presentations],
             'prompts':[{'id':r.id,'category':r.category,'question':r.question} for r in available],
@@ -198,7 +198,7 @@ def assemble(claims, selected, lc, state, meta, trace, knowledge=None):
     # Navigation is constructed from reviewed records, never free-form model URLs.
     if re.search(r'https?://|javascript:|data:|www\.', text, re.I):
         return None
-    paths = re.findall(r'(?<![\w])/(?:exec/[a-z]+|workbench/[A-Za-z0-9-]+|queue|agents|prompts|assistant|help)\b', text)
+    paths = re.findall(r'(?<![\w])/(?:exec/[a-z]+|workbench/[A-Za-z0-9-]+|queue|agents|prompts|assistant|pipeline|help)\b', text)
     if any(not route_allowed(state['role'], path) for path in paths):
         return None
     docs=[SimpleNamespace(name=r.file+'#'+r.id,pages=[{'page_number':1,'text':r.answer,'lines':[r.answer]}]) for r in cited]

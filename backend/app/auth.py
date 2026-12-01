@@ -37,4 +37,5 @@ async def get_lc(db, id, user, lock=False):
     if lock: query = query.with_for_update()
     lc = (await db.scalars(query)).first()
     if not lc: raise HTTPException(404, 'Presentation not found in your centre')
+    if lock and lc.channel == 'EXECUTIVE_DEMO': raise HTTPException(403, 'Executive demo executions cannot be reviewed or assigned as customer cases')
     return lc

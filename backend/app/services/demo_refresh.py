@@ -71,6 +71,7 @@ async def synchronize_synthetic_replays(db):
         Presentation.snapshot['synthetic_demo']['bundle_id'].astext.is_not(None)
     ).order_by(Presentation.id))).all()
     for lc in cases:
+        if lc.channel == 'EXECUTIVE_DEMO': continue
         demo = lc.snapshot['synthetic_demo']
         if demo.get('preloaded_submission'):
             continue  # Already synchronized by seed_customer_submissions.

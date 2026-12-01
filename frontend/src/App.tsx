@@ -1,3 +1,4 @@
+import { CasePipeline } from "./CasePipeline";
 import { useEffect, useState } from "react";
 import {
   BrowserRouter,
@@ -52,9 +53,9 @@ const permitted = (role: string, path: string) =>
   (
     {
       CHECKER: ["/queue"],
-      CFO: ["/exec/cfo", "/queue"],
-      CISO: ["/exec/ciso", "/agents", "/prompts"],
-      CRO: ["/exec/cro", "/agents", "/prompts", "/queue"],
+      CFO: ["/exec/cfo", "/queue", "/pipeline"],
+      CISO: ["/exec/ciso", "/agents", "/prompts", "/pipeline"],
+      CRO: ["/exec/cro", "/agents", "/prompts", "/queue", "/pipeline"],
     }[role] || []
   ).includes(path) ||
   (["CHECKER", "CRO"].includes(role) && /^\/workbench\/[^/]+$/.test(path));
@@ -333,6 +334,8 @@ function Shell() {
       ["/queue", "QA Case Audit", Inbox],
     ],
   }[user.role] || []) as [string, string, React.ElementType][];
+  if (["CFO", "CISO", "CRO"].includes(user.role))
+    nav.push(["/pipeline", "Case Pipeline", Network]);
   nav.push(["/assistant", "Portal Assistant", RobotIcon]);
   if (
     !permitted(user.role, location.pathname) &&
@@ -452,6 +455,7 @@ function Shell() {
               path="/workbench/:lcId"
               element={<Workbench user={user} />}
             />
+            <Route path="/pipeline" element={<CasePipeline user={user} />} />
             <Route path="/agents" element={<Agents />} />
             <Route path="/prompts" element={<Prompts user={user} />} />
             <Route

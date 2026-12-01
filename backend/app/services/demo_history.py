@@ -61,6 +61,7 @@ async def refresh_demo_metadata(db):
     records=[]
     lcs=(await db.scalars(select(Presentation).where(Presentation.attested.is_(False)))).all()
     for lc in lcs:
+        if lc.channel == 'EXECUTIVE_DEMO': continue
         if lc.snapshot.get('primary_realistic_bundle') or lc.snapshot.get('synthetic_source_revision'):
             continue
         staged={}

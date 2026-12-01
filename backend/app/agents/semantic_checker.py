@@ -29,6 +29,7 @@ class SemanticComparisonAgent:
             if reason: rejected.append({'reason': reason, 'raw': raw})
             else: candidates.append(raw)
         if candidates:
+            if emit: await emit({'agent':'SemanticEvidenceCritic','status':'RUNNING','message':'Independently reviewing semantic candidates'})
             reviewed, review_meta = await LLMGatewayRouter().call(db, lc=lc, centre_id=lc.centre_id, action='synthetic_critic',
                 system=TIER1 + '\nIndependently verify each numbered potential finding. Exact quotes existing is insufficient. '
                 'Require relevant evidence that entails the claimed difference, genuine trusted LC terms or a cited counterpart, and a material discrepancy. '

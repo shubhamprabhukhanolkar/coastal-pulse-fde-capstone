@@ -30,6 +30,7 @@ from .services.presentation_intake import process_documents
 from .services.prototype_workflow import CHECKERS, evidence_report, queue_status, document_summary
 
 TASKS = set()
+EXECUTIVE_RUNS = set()
 
 async def nightly_manifests():
     from .seed import refresh_manifests
@@ -71,8 +72,10 @@ async def login(body: LoginRequest, db=Depends(session)):
 async def me(user=Depends(current_user)): return serialize(user)
 
 async def centre_rows(db, model, user):
+    if model is Presentation:
+        return (await db.scalars(select(model).where(model.centre_id == user.centre_id, model.channel != 'EXECUTIVE_DEMO'))).all()
     if hasattr(model, 'centre_id'): return (await db.scalars(select(model).where(model.centre_id == user.centre_id))).all()
-    ids = select(Presentation.id).where(Presentation.centre_id == user.centre_id)
+    ids = select(Presentation.id).where(Presentation.centre_id == user.centre_id, Presentation.channel != 'EXECUTIVE_DEMO')
     return (await db.scalars(select(model).where(model.lc_id.in_(ids)))).all()
 
 @app.get('/api/v1/presentations')
@@ -198,10 +201,10 @@ async def assign_presentation(lc_id: str, body: AssignRequest, user=Depends(curr
     return {'lc_id': lc.id, 'queue_simulation': queue_status(lc)}
 
 
-async def start_intake(db, user, source, snapshot, staged, force_fallback=False, diagnostic_only=False, ai_demo=False):
+async def start_intake(db, user, source, snapshot, staged, force_fallback=False, diagnostic_only=False, ai_demo=False, executive=False):
     """Shared PDF gate, orchestration, stream and audit path for upload and demo intake."""
     lc_id = 'LC-2026-' + uuid4().hex[:8].upper()
-    lc = Presentation(id=lc_id, exporter=snapshot['exporter'], centre_id=user.centre_id, amount=source.amount, currency=source.currency, snapshot=snapshot)
+    lc = Presentation(id=lc_id, exporter=snapshot['exporter'], centre_id=user.centre_id, amount=source.amount, currency=source.currency, snapshot=snapshot, channel='EXECUTIVE_DEMO' if executive else 'DIGITAL_PORTAL')
     db.add(lc)
     await db.commit()
     queue = asyncio.Queue()
@@ -210,20 +213,33 @@ async def start_intake(db, user, source, snapshot, staged, force_fallback=False,
             lc = await work.get(Presentation, lc_id)
             record = None
             try:
+                if executive: await queue.put({'agent':'OrchestratorSupervisor','status':'RUNNING','message':'Starting isolated synthetic AI execution','run_id':lc_id})
                 record, reason = await process_documents(work, lc, staged, queue.put, force_fallback, diagnostic_only, ai_demo)
+                if executive:
+                    lc.snapshot={**lc.snapshot, 'executive_run_status':'COMPLETE'}
+                    await queue.put({'agent':'AuditArchive','status':'RUNNING','message':'Committing signed execution evidence'})
                 await work.commit()
                 mirror(record)
-                await queue.put({'event':'complete','lc_id':lc_id,'lane':lc.triage_lane, **({'reason': reason} if reason else {})})
+                extra={}
+                if executive:
+                    from .services.executive_pipeline import run_result
+                    extra['result']=await run_result(work, lc, user)
+                    await queue.put({'agent':'AuditArchive','status':'DONE','message':'Signed execution archived'})
+                    await queue.put({'agent':'OrchestratorSupervisor','status':'DONE','message':'Execution finished; human review remains separate'})
+                await queue.put({'event':'complete','lc_id':lc_id,'lane':lc.triage_lane, **extra, **({'reason': reason} if reason else {})})
             except Exception as exc:
                 await work.rollback()
                 lc = await work.get(Presentation, lc_id)
                 lc.triage_lane = 'STANDARD_MANUAL_QUEUE'
+                if executive: lc.snapshot={**lc.snapshot, 'executive_run_status':'FAILED'}
                 lc.trace = [{'agent':'OrchestratorSupervisor','message':'Pipeline interrupted; manual review required','status':'BLOCKED'}]
                 record = await archive(work, lc, 'PIPELINE_FAILED', {'error_type':type(exc).__name__})
                 await work.commit()
                 mirror(record)
                 await queue.put({'event':'error','lc_id':lc_id,'message':'Pipeline failed safely; bundle routed for manual review'})
-            finally: await queue.put(None)
+            finally:
+                if executive: EXECUTIVE_RUNS.discard((user.id,user.centre_id))
+                await queue.put(None)
     task = asyncio.create_task(execute())
     TASKS.add(task)
     task.add_done_callback(TASKS.discard)
@@ -455,6 +471,42 @@ async def cfo(user=Depends(current_user),db=Depends(session)):
         'total_ai_inr':str(total),'blended_ai_inr_per_lc':str(total/len(lcs) if lcs else 0),'lc_count':len(lcs),
         'infra_side_cost_inr':settings().infra_side_cost_inr,'target_cap_inr':settings().cfo_target_cap_inr_per_lc,
         'pricing':[serialize(p) for p in (await db.scalars(select(ModelPricing))).all()]}
+
+@app.get('/api/v1/executive-pipeline/cases')
+async def executive_pipeline_cases(user=Depends(current_user), db=Depends(session)):
+    require_role(user, 'CFO', 'CISO', 'CRO')
+    sources=set((await db.scalars(select(Presentation.id).where(Presentation.centre_id==user.centre_id,Presentation.channel!='EXECUTIVE_DEMO'))).all())
+    cases=[b for b in demo_bundles.catalog()['bundles'] if b['source_lc_id'] in sources]
+    latest=(await db.scalars(select(Presentation).where(Presentation.centre_id==user.centre_id,
+        Presentation.channel=='EXECUTIVE_DEMO',Presentation.snapshot['executive_actor'].astext==user.id).order_by(Presentation.created_at.desc()).limit(1))).first()
+    return {'cases':cases,'latest_run_id':latest.id if latest else None}
+
+@app.get('/api/v1/executive-pipeline/runs/{run_id}')
+async def executive_pipeline_result(run_id:str,user=Depends(current_user),db=Depends(session)):
+    require_role(user, 'CFO', 'CISO', 'CRO')
+    lc=await get_lc(db,run_id,user)
+    if lc.channel!='EXECUTIVE_DEMO' or lc.snapshot.get('executive_actor')!=user.id: raise HTTPException(404,'Execution not found')
+    from .services.executive_pipeline import run_result
+    return await run_result(db,lc,user)
+
+@app.post('/api/v1/executive-pipeline/run')
+async def executive_pipeline_run(body:DemoBundleRequest,user=Depends(current_user),db=Depends(session)):
+    require_role(user, 'CFO', 'CISO', 'CRO')
+    cfg=settings()
+    if not cfg.synthetic_precheck_live or not (cfg.gemini_api_key or cfg.groq_api_key):
+        raise HTTPException(503,'Synthetic AI execution requires the configured model gateway to be enabled and available')
+    key=(user.id,user.centre_id)
+    if key in EXECUTIVE_RUNS: raise HTTPException(409,'An execution is already running for this persona')
+    EXECUTIVE_RUNS.add(key)
+    try:
+        bundle,as_of,staged=await asyncio.to_thread(demo_bundles.load_bundle,body.bundle_id)
+        source=await get_lc(db,bundle['source_lc_id'],user)
+        snapshot=demo_bundles.build_snapshot(bundle,as_of,source)
+        snapshot.update(requested_analysis='SYNTHETIC_AI',executive_actor=user.id,executive_run_status='RUNNING')
+        return await start_intake(db,user,source,snapshot,staged,body.force_fallback,ai_demo=True,executive=True)
+    except BaseException:
+        EXECUTIVE_RUNS.discard(key)
+        raise
 
 @app.get('/api/v1/exec/ciso')
 async def ciso(user=Depends(current_user),db=Depends(session)):

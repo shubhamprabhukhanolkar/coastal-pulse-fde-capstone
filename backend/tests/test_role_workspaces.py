@@ -32,7 +32,7 @@ async def test_seeded_risk_and_assignment_separation():
             assert (await client.post('/api/v1/chat',headers=tokens[role],json={'context':'workbench','lc_id':'LC-2026-8842','message':'Explain goods evidence'})).status_code==403
         rows=(await client.get('/api/v1/presentations',headers=tokens['checker'])).json()
         async with Session() as db:
-            assert len(rows)==await db.scalar(select(func.count()).select_from(Presentation).where(Presentation.centre_id==1))
+            assert len(rows)==await db.scalar(select(func.count()).select_from(Presentation).where(Presentation.centre_id==1,Presentation.channel!='EXECUTIVE_DEMO'))
             history=(await db.scalars(select(WormRecord).where(WormRecord.lc_id.like('LC-HIST-%')))).all()
             assert history and all(sign(r.payload)==r.signature for r in history)
 

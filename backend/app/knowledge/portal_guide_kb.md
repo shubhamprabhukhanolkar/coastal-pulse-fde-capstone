@@ -27,7 +27,7 @@ Roles: ALL
 Category: Getting started
 Keywords: permission forbidden access denied roles who can checker cfo ciso cro
 Q: Which actions can each role perform?
-A: The sidebar is role-separated, with no locked cross-role dashboard links. CHECKER has Triage Queue, dynamic Case Workbench and Portal Assistant. CFO has Commercial & FinOps, read-only SLA & Volume Pulse and Portal Assistant. CISO has Security & Residency, Gateway & Sandbox Trace, read-only Security Envelope and Portal Assistant. CRO has Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit and Portal Assistant. Only CHECKER submits bundles, assigns checkers, runs synthetic AI pre-checks and performs qualified review or attestation. CRO audits cases read-only and governs prompt activation. CFO cannot open workbenches, agents or prompts; CISO cannot open the queue or workbenches; CHECKER cannot open agents or executive dashboards. Unauthorized URLs redirect to the role’s landing page with a brief notice. API guards enforce sensitive actions separately.
+A: The sidebar is role-separated, with no locked cross-role dashboard links. CHECKER has Triage Queue, dynamic Case Workbench and Portal Assistant. CFO has Commercial & FinOps, read-only SLA & Volume Pulse, Case Pipeline and Portal Assistant. CISO has Security & Residency, Gateway & Sandbox Trace, read-only Security Envelope, Case Pipeline and Portal Assistant. CRO has Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit, Case Pipeline and Portal Assistant. Only CHECKER submits customer bundles, assigns checkers and performs qualified customer-case review or attestation. CFO, CISO and CRO may run isolated server-owned synthetic analyses from Case Pipeline, without modifying original customer cases. CRO audits cases read-only and governs prompt activation. CFO cannot open workbenches, agents or prompts; CISO cannot open the queue or workbenches; CHECKER cannot open agents or executive dashboards. Unauthorized URLs redirect to the role’s landing page with a brief notice. API guards enforce sensitive actions separately.
 
 ## queue | Search and prioritize presentations
 Roles: CHECKER
@@ -182,7 +182,7 @@ Roles: CFO
 Category: Navigation
 Keywords: my screens sidebar workspace cfo finance queue sla volume pulse assignment read only
 Q: Which screens can Finance use, and can I open a case?
-A: Your three entries are Commercial & FinOps, SLA & Volume Pulse and Portal Assistant. SLA & Volume Pulse shows centre-scoped lane counts, search, ordering, eight-case pagination, simulated business-hour age/deadline and current assignee. It has no Open workbench link, intake simulator or editable assignment selector. CFO cannot open source PDFs, review or attest, use agents/prompts or access another executive dashboard.
+A: Your four entries are Commercial & FinOps, SLA & Volume Pulse, Case Pipeline and Portal Assistant. SLA & Volume Pulse shows centre-scoped lane counts, search, ordering, eight-case pagination, simulated business-hour age/deadline and current assignee. It has no Open workbench link, intake simulator or editable assignment selector. CFO cannot open source PDFs, review or attest, use agents/prompts or access another executive dashboard.
 Next: /queue | Open SLA & Volume Pulse
 
 ## ciso_workspace | Security workspace
@@ -198,7 +198,7 @@ Roles: CRO
 Category: Document review
 Keywords: my screens sidebar workspace cro qa case audit read only risk source findings attest timer assignment
 Q: What can CRO do in QA Case Audit?
-A: Your five entries are Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit and Portal Assistant. QA Case Audit opens case workbenches under the 2nd-Line Risk & QA Audit View banner. Inspect original PDFs, citations, comparison values, sanctions/routing state, saved extraction provenance and traces; existing sealed notes are readable. There are no editable assignments, Confirm/Dismiss, synthetic AI-run, active-review timer or CDCS Attest controls. CRO is second-line assurance and cannot act as the operational checker.
+A: Your five entries are Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit, Case Pipeline and Portal Assistant. QA Case Audit opens case workbenches under the 2nd-Line Risk & QA Audit View banner. Inspect original PDFs, citations, comparison values, sanctions/routing state, saved extraction provenance and traces; existing sealed notes are readable. There are no editable assignments, Confirm/Dismiss, synthetic AI-run, active-review timer or CDCS Attest controls. CRO is second-line assurance and cannot act as the operational checker.
 Next: /queue | Open QA Case Audit
 
 ## security_envelope | Read-only prompt security inspection
@@ -256,3 +256,12 @@ Keywords: portal assistant evidence copilot difference support bot rag pdf corpu
 Q: Does Portal Assistant read all case PDFs?
 A: Portal Assistant provides role-aware guidance from two curated knowledge files plus selected-case workflow state. It is not semantic search over every PDF or a historical UCP precedent RAG service. Evidence Copilot inside a permitted workbench uses that presentation’s indexed PDFs and trusted LC terms. A selected presentation or response lens does not widen your role permissions.
 Next: /assistant | Open Portal Assistant
+
+
+## executive_pipeline | Run a synthetic case pipeline
+Roles: CFO,CISO,CRO
+Category: Navigation
+Keywords: case pipeline run synthetic radio selector orchestrator agents critic live execution costs compliance security
+Q: How do I run the synthetic case pipeline?
+A: Open Case Pipeline in your sidebar. Select one server-owned synthetic bundle using its radio button, then press Run. This starts actual PDF intake, cited AI extraction, independent local sanctions and exact rules, semantic comparison, independent AI review when eligible candidates exist, mandatory source critique, triage and signed archiving. Animations follow backend events, not a prerecorded timeline. A blocked stage is not successful, and a critic with no eligible candidates is skipped explicitly. The gateway must be enabled; no fake model execution substitutes for disabled access. Each execution is isolated from original customer cases, stays out of the analyst queue and never performs human attestation. CFO sees recorded provider costs and token categories; CISO and CRO see stage controls, while source-finding quotes are returned only to CRO. Returning to the tab restores the latest execution for that persona. A run may incur real provider charges.
+Next: /pipeline | Open Case Pipeline

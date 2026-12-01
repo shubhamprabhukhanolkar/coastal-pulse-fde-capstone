@@ -33,11 +33,17 @@ await page.route("**/api/v1/**/heartbeat", (r) =>
 );
 const matrix = {
   checker: ["Triage Queue", "Case Workbench", "Portal Assistant"],
-  cfo: ["Commercial & FinOps", "SLA & Volume Pulse", "Portal Assistant"],
+  cfo: [
+    "Commercial & FinOps",
+    "SLA & Volume Pulse",
+    "Case Pipeline",
+    "Portal Assistant",
+  ],
   ciso: [
     "Security & Residency",
     "Gateway & Sandbox Trace",
     "Security Envelope",
+    "Case Pipeline",
     "Portal Assistant",
   ],
   cro: [
@@ -45,6 +51,7 @@ const matrix = {
     "Orchestrator & 50-PDF Eval",
     "Prompt Governance",
     "QA Case Audit",
+    "Case Pipeline",
     "Portal Assistant",
   ],
 };
