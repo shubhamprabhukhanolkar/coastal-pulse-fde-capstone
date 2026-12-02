@@ -268,7 +268,7 @@ async def test_planning_budget_hold_does_not_attempt_generation(client,live_assi
 
 def test_every_dashboard_metric_has_its_role_owned_knowledge_record():
     from app.services.portal_assistant import eligible, ROLE_FILES
-    expected={'CFO':25,'CISO':19,'CRO':18,'CHECKER':7}
+    expected={'CFO':26,'CISO':20,'CRO':19,'CHECKER':7}
     for role,count in expected.items():
         owned=[r for r in records() if r.file==ROLE_FILES[role]]
         assert len(owned)==count

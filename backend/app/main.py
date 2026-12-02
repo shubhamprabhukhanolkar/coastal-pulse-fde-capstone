@@ -349,7 +349,8 @@ async def agents(user=Depends(current_user), db=Depends(session)):
     require_role(user, 'CISO','CRO')
     lcs = await centre_rows(db, Presentation, user)
     saves = await centre_rows(db, Interception, user)
-    return {'traces':[{ 'lc_id':l.id,'steps':l.trace} for l in lcs], 'critique_saves':[serialize(s) for s in saves],
+    return {'traces':[{ 'lc_id':l.id,'steps':l.trace} for l in lcs],
+            'critique_saves':[serialize(s) for s in saves if s.raw.get('type')!='SYNTHETIC_THREAT_SCAN'],
             'mode':'SYNTHETIC AI ENABLED' if settings().synthetic_precheck_live and (settings().gemini_api_key or settings().groq_api_key) else 'LIVE' if settings().allow_external_ai and (settings().gemini_api_key or settings().groq_api_key) else 'DIAGNOSTIC',
             'targets':{'precision':.88,'golden_precision':.90,'recall':.98,'groundedness':.98,'shadow_agreement':.92,'dismissal_max':.12}}
 
@@ -487,6 +488,7 @@ async def cfo(user=Depends(current_user),db=Depends(session)):
         'unknown_usage_calls':sum(c.status=='FAILED_USAGE_UNKNOWN' for c in costs),
         'total_ai_inr':str(total),'blended_ai_inr_per_lc':str(total/len(lcs) if lcs else 0),'lc_count':len(lcs),
         'infra_side_cost_inr':settings().infra_side_cost_inr,'target_cap_inr':settings().cfo_target_cap_inr_per_lc,
+        'usd_to_inr_rate':settings().usd_to_inr_rate,
         'processing_costs':processing_cost_summary(all_cases,all_costs,all_findings,settings().infra_side_cost_inr),
         'pricing':[serialize(p) for p in (await db.scalars(select(ModelPricing))).all()]}
 
@@ -531,10 +533,25 @@ async def ciso(user=Depends(current_user),db=Depends(session)):
     require_role(user,'CISO')
     docs=await centre_rows(db,Document,user)
     saves=await centre_rows(db,Interception,user)
+    from .services.synthetic_threats import threat_dashboard
     return {'residency':'INDIA_LOCAL_SIMULATION','external_ai_enabled':settings().allow_external_ai,'portal_assistant_live':settings().portal_assistant_live,
         'max_payload_bytes':MAX_BYTES,'documents':[{'name':d.name,'bytes':d.size_bytes,'sha256':d.sha256} for d in docs],
         'security_events':[serialize(s) for s in saves if s.raw.get('type')=='INTAKE_BLOCK'],
-        'centre_scope':user.centre_id,'write_tools':0,'legacy_2023_autocheck_muted':True}
+        'centre_scope':user.centre_id,'write_tools':0,'legacy_2023_autocheck_muted':True,
+        'threats':await threat_dashboard(db,user)}
+
+@app.post('/api/v1/security/synthetic-scan')
+async def synthetic_threat_scan(user=Depends(current_user),db=Depends(session)):
+    require_role(user,'CISO','CRO')
+    from .services.synthetic_threats import scan_existing_bundles, threat_dashboard
+    lcs=await centre_rows(db,Presentation,user)
+    if not lcs: raise HTTPException(404,'No centre-scoped synthetic cases available')
+    report=await asyncio.to_thread(scan_existing_bundles,{lc.id for lc in lcs})
+    entry=Interception(lc_id=lcs[0].id,reason='Existing synthetic LC bundle threat scan',raw={'type':'SYNTHETIC_THREAT_SCAN','report':report})
+    db.add(entry)
+    record=await archive(db,lcs[0],'SYNTHETIC_THREAT_SCAN',{'actor':user.id,'report':report})
+    await db.commit(); mirror(record)
+    return await threat_dashboard(db,user)
 
 @app.post('/api/v1/security/red-team')
 async def red_team(user=Depends(current_user),db=Depends(session)):
@@ -562,9 +579,11 @@ async def cro(user=Depends(current_user),db=Depends(session)):
     lcs=await centre_rows(db,Presentation,user)
     reviewed=[f for f in flags if f.status!='PENDING']
     records=await centre_rows(db,WormRecord,user)
+    from .services.synthetic_threats import threat_dashboard
     return {'dismissal_rate':sum(f.status=='DISMISSED' for f in reviewed)/len(reviewed) if reviewed else None,
         'reviewed_findings':len(reviewed),'autonomous_verdicts':0,'sanctions_auto_clears':0,'review_floor_seconds':180,
         'attested_reviews':sum(l.attested for l in lcs),'blind_qa_cases':sum(l.blind_qa for l in lcs),
+        'threats':await threat_dashboard(db,user),
         'records':[{'id':r.id,'lc_id':r.lc_id,'event':r.event,'created_at':r.created_at.isoformat(),'retain_until':r.retain_until.isoformat()} for r in records]}
 
 @app.get('/api/v1/audit/{lc_id}')

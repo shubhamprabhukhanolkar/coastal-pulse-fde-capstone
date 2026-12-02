@@ -1,5 +1,5 @@
 # CFO metric knowledge
-Version: 1.2.0. Reviewed: 2 December 2026. Scope: current Coastal Pulse prototype.
+Version: 1.3.0. Reviewed: 2 December 2026. Scope: current Coastal Pulse prototype.
 
 Definitions, formulas, targets and scenario assumptions are not live readings. An em dash in a dashboard reading is not zero. Never invent a current value from a target.
 
@@ -202,3 +202,11 @@ Keywords: zero rupees free no model call fast track final cost stage cost triage
 Q: Why does a fast-track pipeline stage show no model call?
 A: Local intake, deterministic rules, mandatory source validation, triage and archive stages do not record provider model calls. Their inspector says No model call rather than a misleading zero-rupee case total. AI extraction and semantic comparison can still incur charges for a clean fast-track case. The independent semantic AI critic runs only when eligible findings need review. While running, the right-side running-cost panel updates after each model call. After completion, the Final case cost summary shows known AI spend plus the fixed INR 12 allocation; use the stage panels for individual provider costs. Unknown provider usage makes the subtotal incomplete.
 Next: /pipeline | Open case cost breakdown
+
+## cfo_metric_average_tokenomics | Average tokenomics per case
+Roles: CFO
+Category: CFO metrics
+Keywords: average tokenomics tokens used input output reasoning cached average total cost per case calls rates pricing exchange rate
+Q: How many tokens and how much AI cost does an average case use?
+A: The CFO Tokenomics panel uses the same Centre 1 processing cohort as processing costs: metered customer processing cases plus completed executive pipeline runs, counting repeat executions separately and excluding general assistant chat and unmetered customer fixtures. Average input, cached input, visible output and reasoning tokens equal each recorded category total divided by cohort cases/runs. Total tokens are input plus visible output plus reasoning; cached input is already included in input and is not added twice. Known model calls divided by the cohort gives average calls per case, including known-usage retries and corrections. AI cost per case is known processing spend divided by the same cohort. Allocated cost adds the configured gateway/archive allowance, normally INR 12. The panel also shows totals, configured model rates per million tokens and configured INR/USD exchange rate. Unknown-usage calls are counted separately and excluded from known tokens and spend; these averages are partial when unknown usage exists. Zero recorded reasoning means zero reported reasoning, not proof of no internal model computation. These are usage calculations, not reconciled invoices; use verified dashboard readings rather than inventing numbers.
+Next: /exec/cfo | Open CFO metrics

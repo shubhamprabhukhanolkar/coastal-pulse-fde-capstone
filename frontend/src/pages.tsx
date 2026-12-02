@@ -1,4 +1,6 @@
 import { ExecutiveMetrics } from "./ExecutiveMetrics";
+import { Tokenomics } from "./Tokenomics";
+import { ThreatIncidents } from "./ThreatIncidents";
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -681,7 +683,9 @@ function Cfo() {
             </div>
             <div>
               <span>AI + side cost / case</span>
-              <strong>{money(actual + Number(data.infra_side_cost_inr), 4)}</strong>
+              <strong>
+                {money(actual + Number(data.infra_side_cost_inr), 4)}
+              </strong>
             </div>
             <div>
               <span>Pilot target cap</span>
@@ -698,6 +702,7 @@ function Cfo() {
           </small>
         </Card>
       </div>
+      <Tokenomics data={data} />
       <div className="two-column proxy-cards">
         <Card>
           <Badge tone="blue">RETENTION PROXY · EXCLUDED FROM NET ROI</Badge>
@@ -1058,6 +1063,7 @@ function Ciso() {
         </div>
         <Outage value={force} onChange={setForce} />
       </Card>
+      <ThreatIncidents role="CISO" initial={data.threats} refresh={refresh} />
       <ExecutiveMetrics role="CISO" data={data} />
       <Copilot context="ciso" forceFallback={force} />
     </>
@@ -1068,7 +1074,7 @@ function BuildingIcon() {
 }
 
 function Cro() {
-  const { data, error, setError } = useData("/exec/cro");
+  const { data, error, setError, refresh } = useData("/exec/cro");
   const [selected, setSelected] = useState("LC-2026-8842"),
     [packet, setPacket] = useState<any>(null),
     [busy, setBusy] = useState(false);
@@ -1327,6 +1333,7 @@ function Cro() {
           </>
         )}
       </Card>
+      <ThreatIncidents role="CRO" initial={data.threats} refresh={refresh} />
       <ExecutiveMetrics role="CRO" data={data} lcs={lcs} />
       <Copilot context="cro" />
     </>

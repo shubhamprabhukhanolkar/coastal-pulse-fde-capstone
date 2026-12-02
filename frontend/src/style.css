@@ -5333,3 +5333,44 @@ td > small {
 .running-agent-costs>div { display:flex; justify-content:space-between; gap:8px; font-size:10px; }
 .running-agent-costs>div>span { color:var(--muted); }
 .pipeline-cost-meter>small { display:block; color:var(--muted); line-height:1.6; margin-top:5px; }
+
+/* Recorded token economics and synthetic threat oversight. */
+.tokenomics-card,.threat-incidents { margin:20px 0; }
+.tokenomics-card h2,.threat-incidents h2 { display:flex; align-items:center; gap:8px; margin:6px 0; }
+.tokenomics-card .card-head p,.threat-incidents .card-head p { color:var(--muted); font-size:12px; margin:6px 0 0; }
+.tokenomics-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:18px 0; }
+.tokenomics-stats>div { padding:15px; border:1px solid var(--border); border-radius:13px; background:linear-gradient(145deg,color-mix(in srgb,var(--teal) 6%,var(--card)),var(--card-bottom)); }
+.tokenomics-stats span,.threat-stats span { display:block; color:var(--muted); font-size:11px; }
+.tokenomics-stats strong { display:block; color:var(--teal); font-size:25px; letter-spacing:-.6px; margin:9px 0; }
+.tokenomics-stats small,.tokenomics-details small { color:var(--muted); font-size:10px; line-height:1.6; }
+.tokenomics-details { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.tokenomics-details>div { min-width:0; }
+.tokenomics-details h3 { font-size:13px; margin:10px 0; }
+.tokenomics-details table,.threat-incidents table { width:100%; border-collapse:collapse; font-size:12px; }
+.tokenomics-details th,.tokenomics-details td,.threat-incidents th,.threat-incidents td { padding:10px 8px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+.tokenomics-details th { color:var(--muted); font-size:11px; }
+.tokenomics-details td:first-child { overflow-wrap:anywhere; }
+.tokenomics-details tbody tr:last-child { font-weight:600; }
+.tokenomics-details summary,.threat-incidents summary { cursor:pointer; font-size:12px; padding:10px 0; }
+.tokenomics-cost-basis>div { display:flex; justify-content:space-between; gap:12px; font-size:12px; padding:11px 0; border-bottom:1px solid var(--border); }
+.tokenomics-cost-basis span { color:var(--muted); }
+.tokenomics-scope,.threat-scope { font-size:11px; line-height:1.7; color:var(--muted); margin:16px 0 0; }
+.threat-actions { display:flex; gap:8px; align-items:center; }
+.threat-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0; }
+.threat-stats>div { padding:13px 15px; border-radius:12px; background:var(--input); border:1px solid var(--border); }
+.threat-stats strong { display:block; font-size:25px; margin-top:7px; }
+.threat-scan-meta,.threat-checker-reports { display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-size:11px; color:var(--muted); }
+.threat-scan-meta>span:last-child { margin-left:auto; }
+.threat-incidents section>details { margin-top:16px; border-top:1px solid var(--border); }
+.threat-filter { display:flex; align-items:center; gap:10px; font-size:12px; margin:10px 0; }
+.threat-filter select { width:auto; max-width:100%; }
+.threat-incidents td small { display:block; color:var(--muted); font-size:10px; margin-top:7px; }
+.threat-incidents code { font-size:10px; overflow-wrap:anywhere; }
+.threat-checker-reports { border-top:1px solid var(--border); margin-top:16px; padding-top:16px; }
+.threat-feedback { padding:12px 0; border-top:1px solid var(--border); }
+.threat-feedback>strong { margin-left:10px; font-size:12px; }.threat-feedback p { font-size:12px; }
+@media(max-width:1000px) { .tokenomics-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }.tokenomics-details { grid-template-columns:1fr; } }
+@media(max-width:600px) { .threat-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }.tokenomics-stats strong { font-size:21px; }.threat-incidents .card-head { flex-wrap:wrap; }.threat-actions { width:100%; }.threat-scan-meta>span:last-child { margin-left:0; } }
+
+.threat-incidents .threat-filter { flex-direction:row; justify-content:flex-start; }
+.threat-incidents .threat-filter select { min-width:0; flex:1; max-width:300px; }

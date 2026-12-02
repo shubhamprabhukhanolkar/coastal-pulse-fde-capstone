@@ -1,5 +1,5 @@
 # CISO metric knowledge
-Version: 1.0.0. Reviewed: 30 November 2026. Scope: current Coastal Pulse prototype.
+Version: 1.1.0. Reviewed: 30 November 2026. Scope: current Coastal Pulse prototype.
 
 Definitions, formulas, targets and scenario assumptions are not live readings. An em dash in a dashboard reading is not zero. Never invent a current value from a target.
 
@@ -154,3 +154,11 @@ Keywords: wildcard privileges and dormant keys metric dashboard explain definiti
 Q: What does wildcard privileges and dormant keys mean?
 A: The target is zero wildcard grants and zero dormant keys older than 90 days. This requires a service-account and IAM inventory. Do not infer key health from four local demo personas or absence of recorded key data. A dash in a current reading is not zero; use verified dashboard values for current readings, and keep targets and scenarios distinct.
 Next: /exec/ciso | Open CISO workspace
+
+## ciso_metric_synthetic_incidents | Synthetic threat and incident report
+Roles: CISO
+Category: CISO metrics
+Keywords: swift fraud payment instructions client document script xss prompt injection hidden active pdf threat incident report existing synthetic scan
+Q: How are SWIFT fraud, client and prompt-injection incidents detected?
+A: The CISO Threat and incident report scans only the existing centre-eligible synthetic LC bundles when Scan existing bundles is selected. It passively applies the PDF gate and instruction-pattern checks, makes zero model calls, and saves an append-only scan report with case, document, category, outcome and SHA-256 fingerprints. Categories include suspicious SWIFT/payment instructions, prompt injection, client-document script/markup payloads, delimiter escapes, hidden white text, active PDF actions/attachments and other PDF security rejections. SWIFT means suspicious instructions in document text, not a SWIFT-network integration or confirmed payment fraud. Client payloads mean document-carried script patterns, not browser/endpoint monitoring. One category per document per bundle is counted; different vectors in one PDF are separate findings. Counters reflect the latest scan, not accumulated repeat-scan totals. A PDF rejected by the gate is distinguished from a pattern flagged for human review. Counts can be zero. Download exports the scan as JSON. Checker-reported AI issues are counted separately; detailed checker reports remain CRO-only. Detection patterns are limited and do not prove complete fraud or malware coverage.
+Next: /exec/ciso | Open CISO metrics

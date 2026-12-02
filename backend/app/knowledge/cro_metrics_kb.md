@@ -1,5 +1,5 @@
 # CRO metric knowledge
-Version: 1.1.0. Reviewed: 2 December 2026. Scope: current Coastal Pulse prototype.
+Version: 1.2.0. Reviewed: 2 December 2026. Scope: current Coastal Pulse prototype.
 
 Definitions, formulas, targets and scenario assumptions are not live readings. An em dash in a dashboard reading is not zero. Never invent a current value from a target.
 
@@ -146,3 +146,11 @@ Keywords: ten year decommissioned model documentation metric dashboard explain d
 Q: What does ten year decommissioned model documentation mean?
 A: The target is at least ten years of retained documentation for decommissioned models, covering approvals, validation, versions and retirement rationale. This concerns model lifecycle records, not the eight-year retention policy for individual LC cases. A dash in a current reading is not zero; use verified dashboard values for current readings, and keep targets and scenarios distinct.
 Next: /exec/cro | Open CRO workspace
+
+## cro_metric_synthetic_incidents | Synthetic threat and incident report
+Roles: CRO
+Category: CRO metrics
+Keywords: swift fraud payment instructions client document script xss prompt injection hidden active pdf threat incident report existing synthetic scan
+Q: Where can Risk inspect synthetic threat incidents and checker AI reports?
+A: The CRO Threat and incident report scans the existing centre-eligible synthetic LC bundles and shares the latest saved scan with the CISO dashboard. It reports suspicious SWIFT/payment instruction patterns, prompt injection, client-document script payloads, hidden/active PDF content, delimiter escapes and other PDF security rejections. This is passive document inspection with zero model calls and no SWIFT-network or live-customer integration. Findings are suspected instructions or security detections, not confirmed fraud. Multiple vectors in one PDF are separate findings; repeated scans replace the displayed snapshot rather than inflate counts. Incident details show the case, document, category, outcome, reason and SHA-256 evidence fingerprint; JSON export is available. Gate-blocked content and review-only flags are distinct. CRO can also inspect checker-reported AI issue titles and explanations, separately from detected threats. Scanning appends signed audit evidence without changing customer review decisions. Formal investigation and resolution are human activities; there is no automatic sanctions clearance or fraud verdict.
+Next: /exec/cro | Open CRO metrics
