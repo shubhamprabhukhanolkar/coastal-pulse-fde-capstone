@@ -28,7 +28,6 @@ import {
   Globe2,
   Server,
   Zap,
-  CheckCheck,
   SlidersHorizontal,
   Info,
   LoaderCircle,
@@ -53,7 +52,6 @@ import {
   Copilot,
   ErrorBox,
   Loading,
-  Trace,
   Notice,
   ModelBadge,
 } from "./components";
@@ -118,263 +116,6 @@ function Outage({
       </div>
       <Badge tone={value ? "amber" : "blue"}>{value ? "FORCED" : "OFF"}</Badge>
     </label>
-  );
-}
-
-export function Agents() {
-  const [pdfBench, setPdfBench] = useState<any>(null),
-    [pdfBusy, setPdfBusy] = useState(false),
-    [pdfError, setPdfError] = useState("");
-  async function evaluatePdfs() {
-    setPdfBusy(true);
-    setPdfError("");
-    try {
-      setPdfBench(await api("/benchmark/pdfs", {}));
-    } catch (e) {
-      setPdfError((e as Error).message);
-    } finally {
-      setPdfBusy(false);
-    }
-  }
-  const { data, error } = useData("/agents"),
-    { data: bench } = useData("/benchmark");
-  const [force, setForce] = useState(false),
-    [saves, setSaves] = useState(false),
-    [selected, setSelected] = useState("LC-2026-8842");
-  if (!data)
-    return (
-      <>
-        <ErrorBox error={error} />
-        <Loading />
-      </>
-    );
-  const nodes = [
-    ["Intake sandbox", "Text layer · injection scan", FileCheck2, "blue"],
-    [
-      "Cited field extraction",
-      "Source-linked JSON · one correction",
-      FileCheck2,
-      "accent",
-    ],
-    [
-      "UCP 600 engine",
-      "Dates · expiry · arithmetic",
-      SlidersHorizontal,
-      "blue",
-    ],
-    ["Sanctions pre-screen", "Day-0 Financial Crime", ShieldAlert, "rose"],
-    ["Cross-doc extractor", "Gemini → Groq gateway", Sparkles, "accent"],
-    ["Evidence critic", "Independent semantic review", ShieldCheck, "teal"],
-    ["Mandatory critic", "Grounding · noise · verdicts", ShieldCheck, "teal"],
-    ["Triage router", "Budget · scope · human review", Network, "accent"],
-  ] as const;
-  return (
-    <>
-      <Heading
-        eyebrow="AI OPERATIONS / SUPERVISED INTELLIGENCE"
-        title="One supervisor. Every step visible."
-        description="A deterministic state controller keeps the agents inside your policy envelope."
-      >
-        <Badge tone="blue">{data.mode} MODE</Badge>
-      </Heading>
-      <div className="agent-layout">
-        <Card className="topology">
-          <div className="card-head">
-            <h2>
-              <Network size={20} />
-              Supervised agent topology
-            </h2>
-            <Badge tone="teal">Mandatory critic</Badge>
-          </div>
-          <div className="supervisor">
-            <div className="orb">
-              <Network size={31} />
-            </div>
-            <h3>Orchestrator Supervisor</h3>
-            <p>Read-only · ₹85 / LC budget guard · SSE event stream</p>
-          </div>
-          <div className="topology-connector" />
-          <div className="agent-nodes">
-            {nodes.map(([name, sub, Icon, tone], i) => (
-              <div className={"agent-node " + tone} key={name}>
-                <div className="node-head">
-                  <span className="icon-box">
-                    <Icon size={20} />
-                  </span>
-                  <span className="node-stage">
-                    {[5, 6].includes(i) ? "EVIDENCE GATE" : "STAGE " + (i + 1)}
-                  </span>
-                </div>
-                <h3>{name}</h3>
-                <p>{sub}</p>
-                <div className="node-bottom">
-                  <span className="status-dot" />
-                  Supervised {[5, 6].includes(i) && <LockKeyhole size={13} />}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="agent-output">
-            <CheckCheck size={18} />
-            <span>Evidence-backed triage</span>
-            <Badge>Human final authority</Badge>
-          </div>
-        </Card>
-        <div className="agent-side">
-          <Card>
-            <h2>Quality control room</h2>
-            <p className="muted">
-              Measured local synthetic regression, compared with pilot targets.
-            </p>
-            <div className="slo-grid">
-              {[
-                ["Precision", bench?.precision, 90],
-                ["Top-5 recall", bench?.recall, 98],
-                ["Groundedness", bench?.groundedness, 98],
-              ].map(([name, value, target]) => (
-                <div className="slo" key={name as string}>
-                  <div
-                    className="slo-ring"
-                    style={
-                      {
-                        "--progress": `${Number(value || 0) * 100}%`,
-                      } as React.CSSProperties
-                    }
-                  >
-                    <strong>
-                      {value === undefined
-                        ? "—"
-                        : Math.round(Number(value) * 100) + "%"}
-                    </strong>
-                  </div>
-                  <h3>{name}</h3>
-                  <small>Target ≥{target}%</small>
-                </div>
-              ))}
-            </div>
-            <Notice>
-              50 structured synthetic bundles. Live-model precision, recall and
-              shadow agreement remain unmeasured.
-            </Notice>
-            <div className="pdf-evaluation">
-              <h3>Rendered PDF golden set</h3>
-              <p>
-                50 distinct bundles: 16 clean, 29 discrepant, 5 adversarial.
-                Evaluates actual PDF intake and local checks; makes no model
-                calls.
-              </p>
-              <button
-                className="secondary full"
-                onClick={evaluatePdfs}
-                disabled={pdfBusy}
-              >
-                {pdfBusy
-                  ? "Evaluating the PDF bundles…"
-                  : "Evaluate 50 PDF bundles"}
-              </button>
-              <ErrorBox error={pdfError} />
-              {pdfBench && (
-                <>
-                  <p>
-                    <strong>
-                      {pdfBench.passed}/{pdfBench.bundles} passed
-                    </strong>{" "}
-                    · {pdfBench.injection_blocks}/5 security blocks
-                  </p>
-                  <p>
-                    Finding precision {Math.round(pdfBench.precision * 100)}% ·
-                    recall {Math.round(pdfBench.recall * 100)}% · quote
-                    grounding {Math.round(pdfBench.groundedness * 100)}%
-                  </p>
-                  <details>
-                    <summary>Inspect all case results</summary>
-                    <div className="pdf-result-list">
-                      {pdfBench.results.map((r: any) => (
-                        <div key={r.id}>
-                          <Badge tone={r.passed ? "teal" : "rose"}>
-                            {r.passed ? "Pass" : "Needs review"}
-                          </Badge>
-                          <span>
-                            {r.id} · {r.mechanism} · {r.layout}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </details>
-                  <small className="muted">
-                    Diagnostic PDF evaluation. The real-model smoke tests are
-                    separate and do not establish live-model precision or
-                    recall.
-                  </small>
-                </>
-              )}
-            </div>
-          </Card>
-          <Card>
-            <h3>
-              <ShieldCheck size={18} />
-              Critique saves
-            </h3>
-            <div className="saves-number">
-              {data.critique_saves.length}
-              <small>interceptions recorded</small>
-            </div>
-            <p>
-              Unsupported quotes and trivial business-name noise are intercepted
-              before review.
-            </p>
-            <button className="secondary full" onClick={() => setSaves(!saves)}>
-              <Eye size={16} />
-              {saves ? "Hide" : "Inspect"} critique saves
-            </button>
-            {saves && (
-              <div className="saves-list">
-                {data.critique_saves.map((s: any) => (
-                  <div key={s.id}>
-                    <Badge tone="teal">{s.lc_id}</Badge>
-                    <h4>{s.reason}</h4>
-                    <p>{s.raw.verbatim_quote || s.raw.type}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
-        </div>
-      </div>
-      <Card className="gateway-control">
-        <div>
-          <h2>Gateway resilience</h2>
-          <p>
-            Primary Gemini API, automatic Groq fallback, and local diagnostic
-            behavior when keys are absent.
-          </p>
-        </div>
-        <Outage value={force} onChange={setForce} />
-      </Card>
-      <div className="two-column">
-        <Card>
-          <div className="card-head">
-            <h2>
-              <Activity size={18} />
-              Presentation execution trace
-            </h2>
-            <select
-              value={selected}
-              onChange={(e) => setSelected(e.target.value)}
-            >
-              {data.traces.map((t: any) => (
-                <option key={t.lc_id}>{t.lc_id}</option>
-              ))}
-            </select>
-          </div>
-          <Trace
-            steps={
-              data.traces.find((t: any) => t.lc_id === selected)?.steps || []
-            }
-          />
-        </Card>
-      </div>
-    </>
   );
 }
 
@@ -724,7 +465,9 @@ function Cfo() {
       </>
     );
   const r = half ? data.half : data.base,
-    actual = Number(data.blended_ai_inr_per_lc),
+    actual = Number(
+      data.processing_costs?.ai_per_case_inr ?? data.blended_ai_inr_per_lc,
+    ),
     series = r.curve.map((p: any) => ({
       month: p.month,
       value: p.net_inr / 100000,
@@ -913,29 +656,36 @@ function Cfo() {
             Live unit economics
           </h2>
           <Badge tone="teal">PILOT CENTRE 1 • LIVE</Badge>
-          <span className="eyebrow">MEASURED PROVIDER SPEND / LC</span>
+          <span className="eyebrow">RECORDED PROCESSING SPEND / CASE</span>
           <div className="big-cost">{money(actual, 4)}</div>
           <Badge tone="teal">
-            {data.ledger.length
+            {data.processing_costs?.metered_cases || data.ledger.length
               ? "Provider usage recorded"
               : "No paid model calls recorded"}
           </Badge>
           <div className="scorecard">
             <div>
               <span>Total provider AI spend</span>
-              <strong>{money(Number(data.total_ai_inr), 4)}</strong>
+              <strong>
+                {money(
+                  Number(
+                    data.processing_costs?.known_ai_inr ?? data.total_ai_inr,
+                  ),
+                  4,
+                )}
+              </strong>
             </div>
             <div>
-              <span>Side-cost allocation / LC</span>
-              <strong>₹12.00</strong>
+              <span>Side-cost allocation / case</span>
+              <strong>{money(Number(data.infra_side_cost_inr), 2)}</strong>
             </div>
             <div>
-              <span>AI + side cost / LC</span>
-              <strong>{money(actual + 12, 4)}</strong>
+              <span>AI + side cost / case</span>
+              <strong>{money(actual + Number(data.infra_side_cost_inr), 4)}</strong>
             </div>
             <div>
               <span>Pilot target cap</span>
-              <strong>≤ ₹85.00</strong>
+              <strong>≤ {money(Number(data.target_cap_inr), 2)}</strong>
             </div>
             <div>
               <span>Fixed run scenario / LC</span>

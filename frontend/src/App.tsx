@@ -31,7 +31,7 @@ import { api, User, getToken } from "./api";
 import { Badge, ErrorBox, Loading } from "./components";
 import { InterfaceSounds } from "./InterfaceSounds";
 import { Queue, Workbench } from "./trade";
-import { Agents, Prompts, Executive } from "./pages";
+import { Prompts, Executive } from "./pages";
 import PortalAssistant, { RobotIcon } from "./PortalAssistant";
 import "./style.css";
 
@@ -54,8 +54,8 @@ const permitted = (role: string, path: string) =>
     {
       CHECKER: ["/queue"],
       CFO: ["/exec/cfo", "/queue", "/pipeline"],
-      CISO: ["/exec/ciso", "/agents", "/prompts", "/pipeline"],
-      CRO: ["/exec/cro", "/agents", "/prompts", "/queue", "/pipeline"],
+      CISO: ["/exec/ciso", "/prompts", "/pipeline"],
+      CRO: ["/exec/cro", "/prompts", "/queue", "/pipeline"],
     }[role] || []
   ).includes(path) ||
   (["CHECKER", "CRO"].includes(role) && /^\/workbench\/[^/]+$/.test(path));
@@ -324,12 +324,10 @@ function Shell() {
     ],
     CISO: [
       ["/exec/ciso", "Security & Residency", ShieldCheck],
-      ["/agents", "Gateway & Sandbox Trace", Network],
       ["/prompts", "Security Envelope", SlidersHorizontal],
     ],
     CRO: [
       ["/exec/cro", "Model Risk & Audit", Scale],
-      ["/agents", "Orchestrator & 50-PDF Eval", Network],
       ["/prompts", "Prompt Governance", SlidersHorizontal],
       ["/queue", "QA Case Audit", Inbox],
     ],
@@ -337,6 +335,8 @@ function Shell() {
   if (["CFO", "CISO", "CRO"].includes(user.role))
     nav.push(["/pipeline", "Case Pipeline", Network]);
   nav.push(["/assistant", "Portal Assistant", RobotIcon]);
+  if (location.pathname === "/agents" && ["CISO", "CRO"].includes(user.role))
+    return <Navigate to="/pipeline" replace />;
   if (
     !permitted(user.role, location.pathname) &&
     location.pathname !== "/login"
@@ -456,7 +456,10 @@ function Shell() {
               element={<Workbench user={user} />}
             />
             <Route path="/pipeline" element={<CasePipeline user={user} />} />
-            <Route path="/agents" element={<Agents />} />
+            <Route
+              path="/agents"
+              element={<Navigate to="/pipeline" replace />}
+            />
             <Route path="/prompts" element={<Prompts user={user} />} />
             <Route
               path="/assistant"

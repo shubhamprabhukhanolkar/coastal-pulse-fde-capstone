@@ -29,6 +29,11 @@ const sum = (rows: any[], key: string) =>
   rows.reduce((n, r) => n + Number(r[key] || 0), 0);
 
 function finance(data: any): Group[] {
+  const processing = data.processing_costs || {};
+  const reading = (key: string) =>
+    processing[key] == null ? "—" : inr(Number(processing[key]));
+  const cohort = `${processing.operational_cases || 0} metered customer cases + ${processing.pipeline_runs || 0} completed pipeline runs. Each repeat run is counted separately. Assistant chat and unmetered diagnostic fixtures are excluded.`;
+  const coverage = `${processing.unknown_usage_calls || 0} calls with unknown usage; known spend excludes their unresolved charges.`;
   const ledger = data.ledger || [],
     known = ledger.filter((c: any) => c.status !== "FAILED_USAGE_UNKNOWN");
   const primary = known.filter((c: any) => !c.is_fallback),
@@ -71,10 +76,78 @@ function finance(data: any): Group[] {
   ] as const;
   return [
     {
+      title: "Case processing & discrepancy economics",
+      rows: [
+        metric(
+          "Processing cases / runs",
+          String(processing.case_count || 0),
+          "Centre 1 processing cohort",
+          "Measured",
+          cohort,
+        ),
+        metric(
+          "Total recorded processing AI spend",
+          reading("known_ai_inr"),
+          "Provider token costs",
+          "Measured",
+          `${cohort} ${coverage}`,
+        ),
+        metric(
+          "Average AI processing cost / case",
+          reading("ai_per_case_inr"),
+          "Recorded AI spend ÷ cases / runs",
+          "Measured",
+          cohort,
+        ),
+        metric(
+          "Allocated processing unit cost / case",
+          reading("allocated_per_case_inr"),
+          "≤ ₹85 / LC",
+          "Measured",
+          `Average AI processing cost + ₹12 fixed gateway/archive allocation per case. ${coverage}`,
+        ),
+        metric(
+          "Total processing cost + allocation",
+          reading("allocated_total_inr"),
+          "AI spend + ₹12 × cases / runs",
+          "Measured",
+          "Configured infrastructure allocation, separate from the 3-centre monthly ROI scenario.",
+        ),
+        metric(
+          "Cases with discrepancy flags",
+          `${processing.discrepant_cases || 0} cases · ${processing.finding_count || 0} flags`,
+          "Potential findings retained after critique",
+          "Measured",
+          "Includes reviewed and unreviewed retained findings, not issuing-bank losses or confirmed legal verdicts.",
+        ),
+        metric(
+          "AI spend on cases with discrepancies",
+          reading("discrepant_ai_inr"),
+          "Processing spend for flagged cases",
+          "Measured",
+          coverage,
+        ),
+        metric(
+          "Average AI cost / discrepant case",
+          reading("ai_per_discrepant_case_inr"),
+          "Flagged-case AI spend ÷ flagged cases",
+          "Measured",
+          "Includes extraction, comparison and eligible critic calls for those cases; excludes human rework and bank losses.",
+        ),
+        metric(
+          "Allocated AI cost / discrepancy flag",
+          reading("ai_per_finding_inr"),
+          "Flagged-case AI spend ÷ retained flags",
+          "Measured",
+          "Allocation of shared case processing costs across findings; not a separately measured marginal detection cost.",
+        ),
+      ],
+    },
+    {
       title: "Unit cost & token composition",
       rows: [
         metric(
-          "Blended AI + side allocation / LC",
+          "Operational queue AI + side allocation / LC",
           inr(
             Number(data.blended_ai_inr_per_lc) +
               Number(data.infra_side_cost_inr),
@@ -427,7 +500,7 @@ function risk(data: any, lcs: any[] | null): Group[] {
         pending(
           "Golden Top-5 recall / precision",
           "Recall ≥98% · precision ≥88–90%",
-          "Run the existing 50-PDF evaluation in Orchestrator. No latest result is persisted to this dashboard; diagnostic scores are not live-model accuracy.",
+          "Run the existing 50-PDF evaluation in Case Pipeline. No latest result is persisted to this dashboard; diagnostic scores are not live-model accuracy.",
         ),
         pending(
           "Senior-CDCS shadow agreement",
@@ -437,7 +510,7 @@ function risk(data: any, lcs: any[] | null): Group[] {
         pending(
           "Critique Saves",
           "Count withheld hallucinations / ISBP noise",
-          "Saved interceptions are inspectable in Orchestrator; dashboard aggregate by reason is not connected.",
+          "Saved interceptions are inspectable in Case Pipeline; dashboard aggregate by reason is not connected.",
         ),
       ],
     },

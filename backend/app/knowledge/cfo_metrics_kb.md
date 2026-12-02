@@ -1,5 +1,5 @@
 # CFO metric knowledge
-Version: 1.0.0. Reviewed: 30 November 2026. Scope: current Coastal Pulse prototype.
+Version: 1.2.0. Reviewed: 2 December 2026. Scope: current Coastal Pulse prototype.
 
 Definitions, formulas, targets and scenario assumptions are not live readings. An em dash in a dashboard reading is not zero. Never invent a current value from a target.
 
@@ -8,7 +8,7 @@ Roles: CFO
 Category: CFO metrics
 Keywords: blended ai cost per lc metric dashboard explain definition formula target meaning rupee rupees 85 blended unit economics cap
 Q: What does blended ai cost per lc mean?
-A: Known recorded provider AI spend divided by all Centre 1 presentations, plus the configured gateway/archive side allocation, gives blended allocated cost per LC. The cap is INR 85 per LC. Diagnostic presentations are included in the denominator; this is not the cost of an exclusively live-AI run. A dash in a current reading is not zero; use verified dashboard values for current readings, and keep targets and scenarios distinct.
+A: The prominent Live unit economics card uses recorded processing AI spend divided by the processing cohort, plus the configured gateway/archive allocation for allocated unit cost. This cohort includes metered customer processing cases and completed executive pipeline runs, with each rerun counted separately. The cap is INR 85 per LC. A separate Operational queue AI plus side allocation metric divides customer-ledger spend by all Centre 1 queue presentations including diagnostic fixtures, excludes executive runs, and is not an exclusively live-AI unit cost. A dash in a current reading is not zero; use verified dashboard values for current readings, and keep targets and scenarios distinct.
 Next: /exec/cfo | Open CFO workspace
 
 ## cfo_metric_side_allocation | Gateway archive side allocation
@@ -178,3 +178,27 @@ Keywords: issuing bank refusal exposure proxy metric dashboard explain definitio
 Q: What does issuing bank refusal exposure proxy mean?
 A: INR 6.4 crore is the brief's refusal-exposure defense proxy. It is not booked income, expected savings, measured avoided loss or a count of observed refusals. Keep it excluded from net ROI. A dash in a current reading is not zero; use verified dashboard values for current readings, and keep targets and scenarios distinct.
 Next: /exec/cfo | Open CFO workspace
+
+## cfo_metric_processing_cohort | Case processing unit costs
+Roles: CFO
+Category: CFO metrics
+Keywords: processing unit cost case pipeline run total average final cost incurred recorded rupees spending all cases discrepancies
+Q: Where can I see final case costs and average processing unit cost?
+A: During a CFO Case Pipeline run, the right panel below the stage description shows running AI spend and extraction, semantic-check and critic costs as each provider call finishes, including retry costs and explicit unknown usage. These are provider-reported usage updates, not estimates of tokens still generating. A fixed allocation is shown separately. Live entries await the run archive; the final committed ledger replaces them at completion. A completed CFO Case Pipeline run shows final case cost: known recorded provider AI spend plus the fixed INR 12 gateway/archive allocation. It also shows AI spend and the INR 85 cap separately. Unknown provider usage means the known subtotal is incomplete. Commercial & FinOps, Performance & oversight, Case processing & discrepancy economics aggregates metered customer processing cases and completed executive pipeline runs in Centre 1. Each repeated execution counts separately. Average AI processing cost is known processing spend divided by that cohort count. Allocated unit cost adds INR 12 per case or run. General assistant chat and customer fixtures without processing usage are excluded. These are recorded-cost calculations, not invoice reconciliation or the separate three-centre ROI scenario. The assistant must not invent a current metric reading.
+Next: /exec/cfo | Open processing cost metrics
+
+## cfo_metric_discrepancy_cost | Discrepancy processing economics
+Roles: CFO
+Category: CFO metrics
+Keywords: discrepancies discrepancy cost costs expensive finding flag detection rework processing average flagged cases loss losses
+Q: How much are discrepancies costing?
+A: In Commercial & FinOps, Case processing & discrepancy economics shows known AI processing spend for cases with retained discrepancy flags, divided by those cases for average AI cost per discrepant case. Allocated AI cost per discrepancy flag divides that same flagged-case processing spend by the retained finding count. It is a shared-cost allocation, not separately measured marginal detection cost. Flags include reviewed and unreviewed retained findings, not legal verdicts. These values exclude human rework, exporter delay and issuing-bank losses; the INR 6.4 crore refusal exposure is a separate commercial-risk proxy and is not a measured cost of these flags. Unknown usage remains excluded from known spend and must never be treated as free.
+Next: /exec/cfo | Open discrepancy cost metrics
+
+## cfo_metric_zero_stage | Zero cost at local pipeline stages
+Roles: CFO
+Category: CFO metrics
+Keywords: zero rupees free no model call fast track final cost stage cost triage rules
+Q: Why does a fast-track pipeline stage show no model call?
+A: Local intake, deterministic rules, mandatory source validation, triage and archive stages do not record provider model calls. Their inspector says No model call rather than a misleading zero-rupee case total. AI extraction and semantic comparison can still incur charges for a clean fast-track case. The independent semantic AI critic runs only when eligible findings need review. While running, the right-side running-cost panel updates after each model call. After completion, the Final case cost summary shows known AI spend plus the fixed INR 12 allocation; use the stage panels for individual provider costs. Unknown provider usage makes the subtotal incomplete.
+Next: /pipeline | Open case cost breakdown

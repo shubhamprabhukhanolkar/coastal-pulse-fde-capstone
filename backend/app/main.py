@@ -212,6 +212,16 @@ async def start_intake(db, user, source, snapshot, staged, force_fallback=False,
         async with Session() as work:
             lc = await work.get(Presentation, lc_id)
             record = None
+            if executive and user.role=='CFO':
+                from .services.executive_pipeline import RUNNING_COSTS, cost_snapshot
+                recorded_costs = []
+                RUNNING_COSTS[lc_id] = cost_snapshot(recorded_costs)
+                async def report_cost(entry):
+                    recorded_costs.append(entry)
+                    snapshot = cost_snapshot(recorded_costs)
+                    RUNNING_COSTS[lc_id] = snapshot
+                    await queue.put({'event':'cost_update','run_id':lc_id,'provisional':True,**snapshot})
+                work.info['processing_cost_observer'] = report_cost
             try:
                 if executive: await queue.put({'agent':'OrchestratorSupervisor','status':'RUNNING','message':'Starting isolated synthetic AI execution','run_id':lc_id})
                 record, reason = await process_documents(work, lc, staged, queue.put, force_fallback, diagnostic_only, ai_demo)
@@ -238,6 +248,9 @@ async def start_intake(db, user, source, snapshot, staged, force_fallback=False,
                 mirror(record)
                 await queue.put({'event':'error','lc_id':lc_id,'message':'Pipeline failed safely; bundle routed for manual review'})
             finally:
+                if executive and user.role=='CFO':
+                    from .services.executive_pipeline import RUNNING_COSTS
+                    RUNNING_COSTS.pop(lc_id, None)
                 if executive: EXECUTIVE_RUNS.discard((user.id,user.centre_id))
                 await queue.put(None)
     task = asyncio.create_task(execute())
@@ -466,10 +479,15 @@ async def cfo(user=Depends(current_user),db=Depends(session)):
     costs=await centre_rows(db,CostEntry,user)
     lcs=await centre_rows(db,Presentation,user)
     total=sum(c.cost_inr for c in costs)
+    from .services.processing_costs import processing_cost_summary
+    all_cases=(await db.scalars(select(Presentation).where(Presentation.centre_id==user.centre_id))).all()
+    all_costs=(await db.scalars(select(CostEntry).where(CostEntry.centre_id==user.centre_id))).all()
+    all_findings=(await db.scalars(select(Finding).where(Finding.lc_id.in_([l.id for l in all_cases])))).all()
     return {'base':roi(18),'half':roi(9),'ledger':[serialize(c) for c in sorted(costs,key=lambda c:c.created_at,reverse=True)],
         'unknown_usage_calls':sum(c.status=='FAILED_USAGE_UNKNOWN' for c in costs),
         'total_ai_inr':str(total),'blended_ai_inr_per_lc':str(total/len(lcs) if lcs else 0),'lc_count':len(lcs),
         'infra_side_cost_inr':settings().infra_side_cost_inr,'target_cap_inr':settings().cfo_target_cap_inr_per_lc,
+        'processing_costs':processing_cost_summary(all_cases,all_costs,all_findings,settings().infra_side_cost_inr),
         'pricing':[serialize(p) for p in (await db.scalars(select(ModelPricing))).all()]}
 
 @app.get('/api/v1/executive-pipeline/cases')

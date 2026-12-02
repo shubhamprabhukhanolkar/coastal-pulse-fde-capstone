@@ -1,5 +1,5 @@
 # Portal Navigation & Role-Based Workflows
-Version: 2.0.0. Reviewed: 29 November 2026. Scope: current local Coastal Pulse UI. These records are the authoritative portal guidance; Next fields are application routes, not automation tools.
+Version: 2.2.0. Reviewed: 2 December 2026. Scope: current local Coastal Pulse UI. These records are the authoritative portal guidance; Next fields are application routes, not automation tools.
 
 ## welcome | Find your next step
 Roles: ALL
@@ -27,7 +27,7 @@ Roles: ALL
 Category: Getting started
 Keywords: permission forbidden access denied roles who can checker cfo ciso cro
 Q: Which actions can each role perform?
-A: The sidebar is role-separated, with no locked cross-role dashboard links. CHECKER has Triage Queue, dynamic Case Workbench and Portal Assistant. CFO has Commercial & FinOps, read-only SLA & Volume Pulse, Case Pipeline and Portal Assistant. CISO has Security & Residency, Gateway & Sandbox Trace, read-only Security Envelope, Case Pipeline and Portal Assistant. CRO has Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit, Case Pipeline and Portal Assistant. Only CHECKER submits customer bundles, assigns checkers and performs qualified customer-case review or attestation. CFO, CISO and CRO may run isolated server-owned synthetic analyses from Case Pipeline, without modifying original customer cases. CRO audits cases read-only and governs prompt activation. CFO cannot open workbenches, agents or prompts; CISO cannot open the queue or workbenches; CHECKER cannot open agents or executive dashboards. Unauthorized URLs redirect to the role’s landing page with a brief notice. API guards enforce sensitive actions separately.
+A: The sidebar is role-separated, with no locked cross-role dashboard links. CHECKER has Triage Queue, dynamic Case Workbench and Portal Assistant. CFO has Commercial & FinOps, read-only SLA & Volume Pulse, Case Pipeline and Portal Assistant. CISO has Security & Residency, read-only Security Envelope, Case Pipeline and Portal Assistant. CRO has Model Risk & Audit, Prompt Governance, QA Case Audit, Case Pipeline and Portal Assistant. Only CHECKER submits customer bundles, assigns checkers and performs qualified customer-case review or attestation. CFO, CISO and CRO may run isolated server-owned synthetic analyses from Case Pipeline, without modifying original customer cases. CRO audits cases read-only and governs prompt activation. CFO cannot open workbenches, agents or prompts; CISO cannot open the queue or workbenches; CHECKER cannot open agents or executive dashboards. Unauthorized URLs redirect to the role’s landing page with a brief notice. API guards enforce sensitive actions separately.
 
 ## queue | Search and prioritize presentations
 Roles: CHECKER
@@ -103,7 +103,7 @@ Roles: CHECKER,CRO
 Category: Troubleshooting
 Keywords: pending processing waiting precheck running progress unfinished pipeline
 Q: What should I do while a pre-check is still running?
-A: PRECHECK_PENDING means the supervised pipeline has not completed. CHECKER follows the submission trace or saved workbench trace and refreshes Triage Queue. CRO can inspect case traces through Orchestrator & 50-PDF Eval or the read-only QA workbench. Do not attempt attestation before processing completes. If processing remains unavailable, ask the project operator to inspect backend health and runtime logs; the assistant cannot restart or override it.
+A: PRECHECK_PENDING means the supervised pipeline has not completed. CHECKER follows the submission trace or saved workbench trace and refreshes Triage Queue. CRO can inspect case traces through Case Pipeline or the read-only QA workbench. Do not attempt attestation before processing completes. If processing remains unavailable, ask the project operator to inspect backend health and runtime logs; the assistant cannot restart or override it.
 Next: /queue | Inspect case status
 
 ## agents | Inspect the supervised pipeline
@@ -111,8 +111,8 @@ Roles: CISO,CRO
 Category: Navigation
 Keywords: agents orchestrator topology trace critique saves quality pipeline
 Q: Where can I inspect agent activity and critique saves?
-A: CISO opens Gateway & Sandbox Trace; CRO opens Orchestrator & 50-PDF Eval. Inspect the supervisor topology and eight processing nodes, saved per-case execution traces, critique saves and quality targets. Evaluate 50 PDF bundles checks the separate rendered golden set without model calls. Diagnostic scores are not live-model accuracy or shadow agreement. This is an inspection and diagnostic workspace, not permission to reconfigure agents, disable critics or bypass routing. Gateway resilience controls are demonstrations; changing a toggle does not rerun a completed presentation or alter global provider settings.
-Next: /agents | Open Agent Orchestrator
+A: CISO and CRO open Case Pipeline. Its animated diagram shows the selected isolated run. Expand Quality, security & saved evidence below it for the 50 rendered-PDF golden evaluation, structured-check quality scores, critique interceptions and historical customer-case execution traces. The separate Gateway & Sandbox Trace and Orchestrator screens are retired; old trace-page bookmarks redirect to Case Pipeline. Evaluate 50 PDF bundles makes no model calls, and diagnostic scores are not live-model accuracy or shadow agreement. Use fallback model on next run applies to the next Run on this page, not global provider settings or completed results. These controls never disable critics or human decision gates.
+Next: /pipeline | Open Case Pipeline
 
 ## prompts | Report an AI issue
 Roles: CHECKER
@@ -190,7 +190,7 @@ Roles: CISO
 Category: Getting started
 Keywords: my screens sidebar workspace ciso security gateway sandbox trace access available
 Q: Which screens can Security use?
-A: Your four entries are Security & Residency, Gateway & Sandbox Trace, Security Envelope and Portal Assistant. You can run the security dashboard’s five-PDF adversarial exercise, inspect permitted saved pipeline traces/critique saves and run the 50-PDF-bundle diagnostic evaluation. Security Envelope is read-only. Queue, case workbench, CFO/CRO dashboards and operational review actions are unavailable.
+A: Your four entries are Security & Residency, Security Envelope, Case Pipeline and Portal Assistant. You can run the security dashboard’s five-PDF adversarial exercise, inspect permitted saved pipeline traces/critique saves and run the 50-PDF-bundle diagnostic evaluation. Security Envelope is read-only. Queue, case workbench, CFO/CRO dashboards and operational review actions are unavailable.
 Next: /exec/ciso | Open Security & Residency
 
 ## qa_audit | Second-line QA case inspection
@@ -198,7 +198,7 @@ Roles: CRO
 Category: Document review
 Keywords: my screens sidebar workspace cro qa case audit read only risk source findings attest timer assignment
 Q: What can CRO do in QA Case Audit?
-A: Your six entries are Model Risk & Audit, Orchestrator & 50-PDF Eval, Prompt Governance, QA Case Audit, Case Pipeline and Portal Assistant. QA Case Audit opens case workbenches under the 2nd-Line Risk & QA Audit View banner. Inspect original PDFs, citations, comparison values, sanctions/routing state, saved extraction provenance and traces; existing sealed notes are readable. There are no editable assignments, Confirm/Dismiss, synthetic AI-run, active-review timer or CDCS Attest controls. CRO is second-line assurance and cannot act as the operational checker.
+A: Your five entries are Model Risk & Audit, Prompt Governance, QA Case Audit, Case Pipeline and Portal Assistant. QA Case Audit opens case workbenches under the 2nd-Line Risk & QA Audit View banner. Inspect original PDFs, citations, comparison values, sanctions/routing state, saved extraction provenance and traces; existing sealed notes are readable. There are no editable assignments, Confirm/Dismiss, synthetic AI-run, active-review timer or CDCS Attest controls. CRO is second-line assurance and cannot act as the operational checker.
 Next: /queue | Open QA Case Audit
 
 ## security_envelope | Read-only prompt security inspection
@@ -263,5 +263,5 @@ Roles: CFO,CISO,CRO
 Category: Navigation
 Keywords: case pipeline run synthetic dropdown selector orchestrator agents critic live execution costs compliance security
 Q: How do I run the synthetic case pipeline?
-A: Open Case Pipeline in your sidebar. Select one server-owned synthetic bundle from the compact case dropdown, then press Run. This starts actual PDF intake, cited AI extraction, independent local sanctions and exact rules, semantic comparison, independent AI review when eligible candidates exist, mandatory source critique, triage and signed archiving. Animations follow backend events, not a prerecorded timeline. Blue arrows show processing, teal completed handoffs, amber retries, rose blocked paths, and dashed arrows waiting or skipped work. Violet panels mark the independent and exact-source critique gates. Optional stage chimes follow the topbar Interface sounds setting; loading a saved run is silent. A blocked stage is not successful, and a critic with no eligible candidates is skipped explicitly. The gateway must be enabled; no fake model execution substitutes for disabled access. Each execution is isolated from original customer cases, stays out of the analyst queue and never performs human attestation. CFO sees recorded provider costs and token categories; CISO and CRO see stage controls, while source-finding quotes are returned only to CRO. Returning to the tab restores the latest execution for that persona. A run may incur real provider charges.
+A: Open Case Pipeline in your sidebar. Select one server-owned synthetic bundle from the compact case dropdown, then press Run. This starts actual PDF intake, cited AI extraction, independent local sanctions and exact rules, semantic comparison, independent AI review when eligible candidates exist, mandatory source critique, triage and signed archiving. Animations follow backend events, not a prerecorded timeline. Blue arrows show processing, teal completed handoffs, amber retries, rose blocked paths, and dashed arrows waiting or skipped work. Violet panels mark the independent and exact-source critique gates. Optional stage chimes follow the topbar Interface sounds setting; loading a saved run is silent. A blocked stage is not successful, and a critic with no eligible candidates is skipped explicitly. The gateway must be enabled; no fake model execution substitutes for disabled access. Each execution is isolated from original customer cases, stays out of the analyst queue and never performs human attestation. CFO sees running AI spend and per-agent costs below the right-side stage description as each provider call finishes. Retry costs accumulate, unknown usage is explicit, and the fixed allocation is separate. Live usage is pending archive until the final committed ledger arrives. CFO also sees a final case cost summary with recorded AI spend, the fixed INR 12 gateway/archive allocation and the INR 85 cap. Unknown usage produces a known subtotal rather than a final claim. Stages without provider calls say No model call. CFO also sees recorded provider costs and token categories; CISO and CRO see stage controls, while source-finding quotes are returned only to CRO. Returning to the tab restores the latest execution for that persona. A run may incur real provider charges.
 Next: /pipeline | Open Case Pipeline

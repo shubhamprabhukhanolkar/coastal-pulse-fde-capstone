@@ -30,11 +30,11 @@ WORKSPACES = {
         ('/exec/cfo', 'Commercial & FinOps'), ('/pipeline','Case Pipeline'), ('/queue', 'SLA & Volume Pulse'), ('/assistant', 'Portal Assistant')],
         'actions': ['inspect_finance', 'inspect_queue_telemetry', 'run_synthetic_pipeline']},
     'CISO': {'home': '/exec/ciso', 'mode': 'SECURITY_OVERSIGHT', 'screens': [
-        ('/exec/ciso', 'Security & Residency'), ('/pipeline','Case Pipeline'), ('/agents', 'Gateway & Sandbox Trace'),
+        ('/exec/ciso', 'Security & Residency'), ('/pipeline','Case Pipeline'),
         ('/prompts', 'Security Envelope'), ('/assistant', 'Portal Assistant')],
         'actions': ['inspect_security', 'red_team', 'run_synthetic_pipeline', 'inspect_agents', 'evaluate_pdfs', 'inspect_prompts']},
     'CRO': {'home': '/exec/cro', 'mode': 'SECOND_LINE_READ_ONLY_AUDIT', 'screens': [
-        ('/exec/cro', 'Model Risk & Audit'), ('/pipeline','Case Pipeline'), ('/agents', 'Orchestrator & 50-PDF Eval'),
+        ('/exec/cro', 'Model Risk & Audit'), ('/pipeline','Case Pipeline'),
         ('/prompts', 'Prompt Governance'), ('/queue', 'QA Case Audit'), ('/assistant', 'Portal Assistant')],
         'actions': ['inspect_audit', 'reconstruct_audit', 'inspect_case', 'inspect_agents',
                     'evaluate_pdfs', 'run_synthetic_pipeline', 'propose_prompt', 'activate_prompt', 'restore_prompt']},
@@ -223,7 +223,7 @@ async def answer(db,user,message,lc_id=None,current_page='/assistant',force_fall
         screen_record = {
             '/queue': {'CHECKER':'queue', 'CFO':'cfo_pulse', 'CRO':'qa_audit'},
             '/prompts': {'CISO':'security_envelope', 'CRO':'prompt_governance'},
-            '/agents': {'CISO':'agents', 'CRO':'agents'},
+            '/pipeline': {'CISO':'agents', 'CRO':'agents'},
             '/exec/cfo': {'CFO':'finance'}, '/exec/ciso': {'CISO':'security'}, '/exec/cro': {'CRO':'audit'},
         }.get(page, {}).get(user.role)
         workspace_record = {'CHECKER':'checker_workspace','CFO':'cfo_pulse','CISO':'ciso_workspace','CRO':'qa_audit'}[user.role]

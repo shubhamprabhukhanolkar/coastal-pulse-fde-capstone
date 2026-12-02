@@ -28,6 +28,9 @@ class CostLedgerService:
         db.add(entry)
         if lc: lc.ai_spend_inr += inr
         await db.flush()
+        observer = db.info.get('processing_cost_observer')
+        if observer:
+            await observer(entry)
         return entry
 
 def roi(minutes=18):

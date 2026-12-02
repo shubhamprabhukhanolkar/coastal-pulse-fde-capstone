@@ -1,5 +1,5 @@
 # CRO metric knowledge
-Version: 1.0.0. Reviewed: 30 November 2026. Scope: current Coastal Pulse prototype.
+Version: 1.1.0. Reviewed: 2 December 2026. Scope: current Coastal Pulse prototype.
 
 Definitions, formulas, targets and scenario assumptions are not live readings. An em dash in a dashboard reading is not zero. Never invent a current value from a target.
 
@@ -72,7 +72,7 @@ Roles: CRO
 Category: CRO metrics
 Keywords: critique saves metric dashboard explain definition formula target meaning 
 Q: What does critique saves mean?
-A: Critique Saves count candidate findings withheld by mandatory review, including unsupported hallucinations and harmless Ltd. versus Limited company-name noise. Inspect saved interceptions in the role-permitted Orchestrator workspace. A high save count requires context: it can demonstrate useful filtering while also exposing noisy upstream candidates. A dash in a current reading is not zero; use verified dashboard values for current readings, and keep targets and scenarios distinct.
+A: Critique Saves count candidate findings withheld by mandatory review, including unsupported hallucinations and harmless Ltd. versus Limited company-name noise. Inspect saved interceptions in the Case Pipeline under Quality, security & saved evidence. A high save count requires context: it can demonstrate useful filtering while also exposing noisy upstream candidates. A dash in a current reading is not zero; use verified dashboard values for current readings, and keep targets and scenarios distinct.
 Next: /exec/cro | Open CRO workspace
 
 ## cro_metric_review_seconds | Active review seconds distribution

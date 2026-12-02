@@ -26,6 +26,15 @@ async def test_executive_run_executes_real_orchestration_with_mocked_providers_a
     async def call(self,db,**kwargs):
         action=kwargs['action'];actions.append(action)
         meta={'mode':'LIVE','provider':'MOCK','model':'mock'}
+        from app.services.cost_ledger import CostLedgerService
+        await CostLedgerService().record(db,lc=kwargs['lc'],centre_id=kwargs['centre_id'],action=action,
+            provider='MOCK',model='gemini-3.5-flash-lite',usage={'input_tokens':100,'output_tokens':20,'thinking_tokens':0,'cached_tokens':0},latency_ms=1)
+        if role=='cfo':
+            # A separate API session cannot see uncommitted ledger rows: running
+            # progress must use the authorized active-run snapshot instead.
+            progress=(await c.get('/api/v1/executive-pipeline/runs/'+kwargs['lc'].id,headers=h)).json()
+            assert progress['status']=='RUNNING'
+            assert len(progress['costs'])==len(actions)
         if action=='synthetic_fields':return {'fields':fields,'gaps':[]},meta
         if action=='synthetic_semantics':return {'findings':flags,'checked_types':['GOODS_MISMATCH','MISSING_ENDORSEMENT','CROSS_DOCUMENT'],'gaps':[]},meta
         if action=='synthetic_critic':return {'decisions':[{'index':i,'supported':True,'reason':'Source supported'} for i in range(len(flags))]},meta
@@ -49,6 +58,23 @@ async def test_executive_run_executes_real_orchestration_with_mocked_providers_a
         assert any(e.get('agent')=='SemanticEvidenceCritic' and e.get('status')=='RUNNING' for e in events)
         assert any(e.get('agent')=='AuditArchive' and e.get('status')=='DONE' for e in events)
         assert ('costs' in result)==(role=='cfo')
+        updates=[e for e in events if e.get('event')=='cost_update']
+        if role=='cfo':
+            from app.services.executive_pipeline import RUNNING_COSTS
+            assert [len(e['costs']) for e in updates]==[1,2,3]
+            assert updates[-1]['known_cost_inr']==result['known_cost_inr']
+            assert updates[-1]['costs']==result['costs']
+            assert all(e['provisional'] and e['run_id']==result['run_id'] for e in updates)
+            assert events.index(updates[0]) < next(i for i,e in enumerate(events) if e.get('agent')=='SemanticEvidenceCritic')
+            assert result['run_id'] not in RUNNING_COSTS
+        else:
+            assert not updates
+        if role=='cfo':
+            from decimal import Decimal
+            assert Decimal(result['allocated_cost_inr']) == Decimal(result['known_cost_inr']) + Decimal(result['side_allocation_inr'])
+            metrics=(await c.get('/api/v1/exec/cfo',headers=h)).json()['processing_costs']
+            assert metrics['pipeline_runs'] >= 1
+            assert Decimal(metrics['allocated_per_case_inr']) >= Decimal('12')
         assert ('findings' in result)==(role=='cro')
         assert len((await c.get('/api/v1/presentations',headers=checker)).json())==len(before)
         assert (await c.get('/api/v1/presentations/LC-DEMO-20261128-04',headers=checker)).json()['findings']==source['findings']
@@ -63,3 +89,20 @@ async def test_checker_cannot_run_executive_demo_and_disabled_gateway_is_explici
             token=(await c.post('/api/v1/auth/login',json={'persona':role})).json()['access_token']
             response=await c.post('/api/v1/executive-pipeline/run',headers={'Authorization':'Bearer '+token},json={'bundle_id':'anything'})
             assert response.status_code==expected
+
+
+def test_cost_snapshots_include_billed_retries_and_mark_unknown_usage():
+    from decimal import Decimal
+    from app.services.executive_pipeline import cost_snapshot
+    def row(id, value, status):
+        return SimpleNamespace(id=id, action='synthetic_fields', model_id='test', is_fallback=False,
+            input_tokens=100, cached_tokens=0, output_tokens=20, thinking_tokens=0,
+            cost_inr=Decimal(value), status=status)
+    snapshot=cost_snapshot([row('rejected','.3','SCHEMA_REJECTED'),row('retry','.2','SUCCESS'),
+                            row('unknown','0','FAILED_USAGE_UNKNOWN')])
+    assert Decimal(snapshot['known_cost_inr'])==Decimal('.5')
+    assert Decimal(snapshot['allocated_cost_inr'])==Decimal('12.5')
+    assert not snapshot['cost_complete'] and len(snapshot['costs'])==3
+    precise=cost_snapshot([row('rounding','.1234565','SUCCESS')])
+    assert precise['known_cost_inr']=='0.123457'
+    assert precise['costs'][0]['inr']=='0.123457'

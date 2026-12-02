@@ -155,7 +155,8 @@ async def test_role_specific_next_steps_with_selected_case(client,role,expected)
     assert all(route_allowed(role.upper() if role!='checker' else 'CHECKER', a['path']) for a in final['actions'])
     if role in ('cfo','ciso'): assert final['workflow']['current_page']=='/assistant'
     assert final['knowledge']['revision']
-    assert {x['version'] for x in final['knowledge']['files']}=={'2.0.0','1.0.0'}
+    from app.services.portal_assistant import knowledge_manifest
+    assert final['knowledge']==knowledge_manifest(role.upper())
 
 @pytest.mark.parametrize('role,excluded',[
     ('cfo',{'upload','queue','evidence','review','attest','prompts','agents','rm_alert','synthetic_ai','assignment'}),
@@ -267,7 +268,7 @@ async def test_planning_budget_hold_does_not_attempt_generation(client,live_assi
 
 def test_every_dashboard_metric_has_its_role_owned_knowledge_record():
     from app.services.portal_assistant import eligible, ROLE_FILES
-    expected={'CFO':22,'CISO':19,'CRO':18,'CHECKER':7}
+    expected={'CFO':25,'CISO':19,'CRO':18,'CHECKER':7}
     for role,count in expected.items():
         owned=[r for r in records() if r.file==ROLE_FILES[role]]
         assert len(owned)==count

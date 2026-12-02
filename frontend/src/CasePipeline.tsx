@@ -1,4 +1,5 @@
 import { PipelineDiagram } from "./PipelineDiagram";
+import { PipelineAssurance } from "./PipelineAssurance";
 import { playPipelineCue } from "./InterfaceSounds";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -99,6 +100,16 @@ export function CasePipeline({ user }: { user: User }) {
     [error, setError] = useState(""),
     [result, setResult] = useState<any>(null),
     [runId, setRunId] = useState("");
+  const [forceFallback, setForceFallback] = useState(false);
+  const [liveUsage, setLiveUsage] = useState<any>(null);
+  function updateUsage(snapshot: any) {
+    setLiveUsage((previous: any) =>
+      previous?.run_id === snapshot.run_id &&
+      previous.costs.length > snapshot.costs.length
+        ? previous
+        : snapshot,
+    );
+  }
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -137,6 +148,7 @@ export function CasePipeline({ user }: { user: User }) {
         setSelected((previous) => previous || d.bundle_id);
         if (d.status === "RUNNING") {
           setBusy(true);
+          if (user.role === "CFO" && d.costs) updateUsage(d);
           timer = window.setTimeout(poll, 2500);
         } else {
           setResult(d);
@@ -173,13 +185,17 @@ export function CasePipeline({ user }: { user: User }) {
     last[id]?.status || (result ? "SKIPPED" : "WAITING");
   const details = nodes.find((n) => n.id === focus)!;
   const selectedCase = cases.find((c) => c.id === selected);
-  const costs = (result?.costs || []).filter((c: any) =>
+  const usage =
+    result?.status === "FAILED" && liveUsage ? liveUsage : result || liveUsage;
+  const allCosts = usage?.costs || [];
+  const costs = allCosts.filter((c: any) =>
     actionFor[focus]?.includes(c.action),
   );
   const known = costs.filter((c: any) => c.status !== "FAILED_USAGE_UNKNOWN");
   async function run() {
     setError("");
     setResult(null);
+    setLiveUsage(null);
     setEvents([]);
     setRunId("");
     setBusy(true);
@@ -189,10 +205,11 @@ export function CasePipeline({ user }: { user: User }) {
     try {
       await stream(
         "/executive-pipeline/run",
-        { bundle_id: selected },
+        { bundle_id: selected, force_fallback: forceFallback },
         (e) => {
           if (!mounted.current) return;
           if (e.run_id || e.lc_id) setRunId(e.run_id || e.lc_id);
+          if (e.event === "cost_update" && user.role === "CFO") updateUsage(e);
           if (e.agent) {
             setEvents((old) => [...old, e]);
             const key = e.agent + ":" + e.status;
@@ -269,6 +286,7 @@ export function CasePipeline({ user }: { user: User }) {
                   setSelected(e.target.value);
                   setRunId("");
                   setResult(null);
+                  setLiveUsage(null);
                   setEvents([]);
                   setError("");
                   setFocus("IntakeSandboxGate");
@@ -344,6 +362,89 @@ export function CasePipeline({ user }: { user: User }) {
               </Badge>
               <h2>{details.title}</h2>
               <p>{details.detail}</p>
+              {user.role === "CFO" && (busy || usage) && (
+                <div
+                  className="pipeline-cost-meter"
+                  aria-label="Running case cost"
+                >
+                  <div className="pipeline-cost-heading">
+                    <span>
+                      {error || result?.status === "FAILED"
+                        ? "Partial AI usage"
+                        : busy
+                          ? "Running AI spend"
+                          : "Recorded AI spend"}
+                    </span>
+                    <Badge tone={busy ? "blue" : "teal"}>
+                      {busy ? "LIVE" : "RECORDED"}
+                    </Badge>
+                  </div>
+                  <strong className="running-cost-value" aria-live="polite">
+                    {allCosts.length
+                      ? amount(usage?.known_cost_inr || 0)
+                      : busy
+                        ? "Awaiting usage"
+                        : "No recorded usage"}
+                  </strong>
+                  <div className="running-agent-costs">
+                    {[
+                      ["CitedFieldExtractionAgent", "Cited fields"],
+                      ["ExtractorCrossDocAgent", "Semantic checks"],
+                      ["SemanticEvidenceCritic", "AI critic"],
+                    ].map(([id, label]) => {
+                      const entries = allCosts.filter((c: any) =>
+                        actionFor[id].includes(c.action),
+                      );
+                      return (
+                        <div key={id}>
+                          <span>{label}</span>
+                          <strong>
+                            {entries.some(
+                              (c: any) => c.status === "FAILED_USAGE_UNKNOWN",
+                            )
+                              ? "Usage unknown"
+                              : entries.length
+                                ? amount(
+                                    entries.reduce(
+                                      (sum: number, c: any) =>
+                                        sum + Number(c.inr),
+                                      0,
+                                    ),
+                                  )
+                                : status(id) === "SKIPPED"
+                                  ? "Skipped"
+                                  : busy
+                                    ? "Pending"
+                                    : "No model call"}
+                          </strong>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <small>
+                    + {amount(usage?.side_allocation_inr ?? 12)} fixed
+                    allocation
+                    {usage && (
+                      <>
+                        {" "}
+                        · {amount(usage.allocated_cost_inr)}{" "}
+                        {usage.cost_complete === false
+                          ? "known subtotal"
+                          : "total so far"}
+                      </>
+                    )}
+                  </small>
+                  <small>
+                    {usage?.cost_complete === false
+                      ? "Some provider usage is unknown; subtotal excludes unresolved charges."
+                      : busy
+                        ? "Updates after each model call; archived when the run finishes."
+                        : error || result?.status === "FAILED"
+                          ? "Run interrupted; displayed usage awaits reconciliation."
+                          : "Usage saved in the case ledger."}
+                  </small>
+                </div>
+              )}
               <div className="execution-observation">
                 <Badge>{status(focus)}</Badge>
                 <p>
@@ -356,19 +457,26 @@ export function CasePipeline({ user }: { user: User }) {
                   <h3>
                     <Coins size={16} /> Recorded model usage
                   </h3>
-                  {result ? (
+                  {result || busy || liveUsage ? (
                     <>
                       <strong className="execution-cost">
-                        {costs.some(
-                          (c: any) => c.status === "FAILED_USAGE_UNKNOWN",
-                        )
-                          ? "Usage unknown"
-                          : amount(
-                              known.reduce(
-                                (n: number, c: any) => n + Number(c.inr),
-                                0,
-                              ),
-                            )}
+                        {!actionFor[focus]
+                          ? "No model call"
+                          : !costs.length
+                            ? busy
+                              ? "Awaiting usage"
+                              : "No recorded usage"
+                            : costs.some(
+                                  (c: any) =>
+                                    c.status === "FAILED_USAGE_UNKNOWN",
+                                )
+                              ? "Usage unknown"
+                              : amount(
+                                  known.reduce(
+                                    (n: number, c: any) => n + Number(c.inr),
+                                    0,
+                                  ),
+                                )}
                       </strong>
                       <div className="execution-tokens">
                         {[
@@ -399,7 +507,7 @@ export function CasePipeline({ user }: { user: User }) {
                     </>
                   ) : (
                     <p className="muted">
-                      Usage appears after the run commits its provider ledger.
+                      Run a case to see provider usage as each call completes.
                     </p>
                   )}
                 </>
@@ -415,10 +523,44 @@ export function CasePipeline({ user }: { user: User }) {
             <h2>Execution result</h2>
             <Badge tone="amber">{result.finding_count} findings</Badge>
             <Badge>{result.document_count} PDFs processed</Badge>
-            {user.role === "CFO" && (
-              <Badge>Known AI spend {amount(result.known_cost_inr)}</Badge>
-            )}
           </div>
+          {user.role === "CFO" && result.status !== "FAILED" && (
+            <div className="case-cost-summary" aria-label="Final case cost">
+              <div className="case-cost-total">
+                <span className="eyebrow">
+                  {result.cost_complete === false
+                    ? "KNOWN CASE SUBTOTAL"
+                    : "FINAL CASE COST"}
+                </span>
+                <strong>
+                  {amount(
+                    result.allocated_cost_inr ??
+                      Number(result.known_cost_inr || 0) +
+                        Number(result.side_allocation_inr ?? 12),
+                  )}
+                </strong>
+                <span>AI processing + gateway/archive allocation</span>
+              </div>
+              <div className="case-cost-breakdown">
+                <span>
+                  Recorded AI spend{" "}
+                  <strong>{amount(result.known_cost_inr || 0)}</strong>
+                </span>
+                <span>
+                  Gateway / archive allocation{" "}
+                  <strong>{amount(result.side_allocation_inr ?? 12)}</strong>
+                </span>
+                <span>
+                  Per-case cap <strong>{amount(result.cap_inr ?? 85)}</strong>
+                </span>
+                <span>
+                  {result.cost_complete === false
+                    ? "Unknown provider usage excluded; final cost unresolved."
+                    : "Allocation is fixed; AI spend uses recorded provider tokens."}
+                </span>
+              </div>
+            </div>
+          )}
           <p>
             The source presentation is unchanged. This isolated execution has no
             human attestation.
@@ -439,6 +581,13 @@ export function CasePipeline({ user }: { user: User }) {
             </details>
           ))}
         </Card>
+      )}
+      {["CISO", "CRO"].includes(user.role) && (
+        <PipelineAssurance
+          revision={result?.run_id}
+          forceFallback={forceFallback}
+          onFallback={setForceFallback}
+        />
       )}
       {events.length > 0 && (
         <details className="execution-log">

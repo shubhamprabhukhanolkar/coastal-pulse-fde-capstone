@@ -87,6 +87,10 @@ try {
     await page.route("**/api/v1/executive-pipeline/run", async (route) => {
       assert.equal(route.request().method(), "POST");
       assert.equal(route.request().postDataJSON().bundle_id, result.bundle_id);
+      assert.equal(
+        route.request().postDataJSON().force_fallback,
+        role !== "cfo",
+      );
       await new Promise((r) => setTimeout(r, 450));
       const events = stages.flatMap((agent) => [
         { agent, status: "RUNNING", message: "Started" },
@@ -98,6 +102,12 @@ try {
         body: events.map((e) => "data: " + JSON.stringify(e) + "\n\n").join(""),
       });
     });
+    if (role !== "cfo") {
+      await page
+        .getByText("Quality, security & saved evidence", { exact: true })
+        .click();
+      await page.getByLabel("Use fallback model on next run").check();
+    }
     await page.getByRole("button", { name: "Run", exact: true }).click();
     await page
       .getByRole("heading", { name: "Execution result", exact: true })
@@ -110,9 +120,28 @@ try {
     assert.ok(
       (await page.locator(".execution-inspector").boundingBox()).height <= 421,
     );
-    if (role === "cfo")
+    if (role === "cfo") {
       await page.locator(".execution-cost").getByText(/0.50/).waitFor();
-    else assert.equal(await page.locator(".execution-cost").count(), 0);
+      await page.getByLabel("Final case cost").getByText(/13.13/).waitFor();
+      await page
+        .getByRole("button", { name: "Inspect Evidence-led triage" })
+        .click();
+      await page
+        .locator(".execution-cost")
+        .getByText("No model call", { exact: true })
+        .waitFor();
+    } else {
+      assert.equal(await page.locator(".execution-cost").count(), 0);
+      await page
+        .getByRole("button", { name: "Evaluate 50 PDF bundles" })
+        .waitFor();
+      assert.equal(
+        await page
+          .getByRole("link", { name: "Gateway & Sandbox Trace", exact: true })
+          .count(),
+        0,
+      );
+    }
     for (const theme of ["light", "dark"]) {
       await page.evaluate(
         (t) => (document.documentElement.dataset.theme = t),
@@ -129,6 +158,10 @@ try {
     );
     await page.setViewportSize({ width: 1440, height: 1050 });
     await page.unroute("**/api/v1/executive-pipeline/run");
+    if (role !== "cfo") {
+      await page.goto("http://localhost:5173/agents");
+      await page.waitForURL("**/pipeline");
+    }
   }
   assert.deepEqual(errors, []);
   console.log(

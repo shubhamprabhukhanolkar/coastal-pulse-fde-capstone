@@ -41,14 +41,12 @@ const matrix = {
   ],
   ciso: [
     "Security & Residency",
-    "Gateway & Sandbox Trace",
     "Security Envelope",
     "Case Pipeline",
     "Portal Assistant",
   ],
   cro: [
     "Model Risk & Audit",
-    "Orchestrator & 50-PDF Eval",
     "Prompt Governance",
     "QA Case Audit",
     "Case Pipeline",
@@ -264,15 +262,19 @@ try {
     0,
   );
   checks.push("CRO read-only audit view");
+  await page.getByRole("link", { name: "Case Pipeline", exact: true }).click();
   await page
-    .getByRole("link", { name: "Orchestrator & 50-PDF Eval", exact: true })
+    .getByText("Quality, security & saved evidence", { exact: true })
     .click();
-  await page
-    .getByRole("heading", { name: "Supervised agent topology" })
-    .waitFor();
-  assert.equal(await page.locator(".agent-node").count(), 8);
+  await page.getByRole("button", { name: "Evaluate 50 PDF bundles" }).waitFor();
+  assert.equal(
+    await page
+      .getByRole("link", { name: "Orchestrator & 50-PDF Eval", exact: true })
+      .count(),
+    0,
+  );
   assert.equal(await page.locator(".chat-messages").count(), 0);
-  checks.push("Governance topology without redundant chat");
+  checks.push("Pipeline assurance without redundant navigation");
   await page
     .getByRole("link", { name: "Portal Assistant", exact: true })
     .click();
