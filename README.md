@@ -1,133 +1,311 @@
 # Coastal Pulse
 
-For the detailed architecture, implementation history, operating instructions and engineering handoff, read [Project Implementation.md](Project%20Implementation.md).
+**Assistive LC pre-check and intraday triage for Coastal Commerce Bank.**
 
-Local assistive LC Top-5 pre-check and intraday triage workbench for Coastal Commerce Bank. Human CDCS checkers retain all legal decisions. No Trade Platform writes or SWIFT integrations.
+Coastal Pulse helps a qualified document checker spot potential discrepancies earlier, inspect the supporting evidence and prioritize incoming export Letter of Credit (LC) presentations. It is a capstone prototype built around synthetic documents. The checker retains the final legal decision; the application has no Trade Platform or SWIFT write integration.
 
-The local application runs React 18 + TypeScript + Vite at **http://localhost:5173** and FastAPI at **http://localhost:8000** against **PostgreSQL 16**. API documentation: **http://localhost:8000/docs**.
+| Local entry point | Address |
+| --- | --- |
+| Portal | [localhost:5173](http://localhost:5173) |
+| Backend API | [localhost:8000/api/v1](http://localhost:8000/api/v1/health) |
+| Interactive API documentation | [localhost:8000/docs](http://localhost:8000/docs) |
 
-## Start locally
+## Contents
 
-On this Windows workstation the toolchains, Python 3.12 virtual environment, dependencies and user-owned PostgreSQL 16 cluster have been installed. From the repository root:
+- [Problem and first-slice scope](#problem-and-first-slice-scope)
+- [Run locally](#run-locally)
+- [Personas and screens](#personas-and-screens)
+- [A five-minute walkthrough](#a-five-minute-walkthrough)
+- [Processing architecture](#processing-architecture)
+- [AI configuration and prompts](#ai-configuration-and-prompts)
+- [Assistants and RAG](#assistants-and-rag)
+- [Costs, security and audit](#costs-security-and-audit)
+- [Verification](#verification)
+- [Troubleshooting](#troubleshooting)
+- [Repository and documentation](#repository-and-documentation)
+- [Deployment configuration and limits](#deployment-configuration-and-limits)
+
+## Problem and first-slice scope
+
+The capstone interviews identify a queue problem: roughly four working days of turnaround despite about 55 minutes of hands-on checking. Morning-only allocation, a carried-over 2 pm digital cut-off and repeated common discrepancies delay both clean cases and early correction notices.
+
+The implemented slice is **Top-5 assistive pre-check plus clean-presentation fast-track triage**, scoped to Centre 1 and digital text-layer PDFs. It combines:
+
+- Intraday queue visibility and separate review lanes.
+- Exact date, amount and currency rules.
+- AI-assisted extraction and comparison with source citations.
+- Independent sanctions pre-screening through a local simulator.
+- Human confirmation, dismissal and qualified attestation.
+- Role-separated financial, security and risk oversight.
+
+The supported discrepancy mechanisms cover late shipment, presentation outside period/expiry, goods-description mismatch, missing endorsements and cross-document inconsistency. Amount/currency checks provide additional exact safeguards. This is not exhaustive UCP/ISBP validation.
+
+**Outside the slice:** autonomous Comply/Discrepant decisions, payment execution, automatic sanctions clearance, OCR/vision for the paper/TIFF channel and live banking-system integration.
+
+## Run locally
+
+### Requirements
+
+- Python **3.12** and `uv` for backend dependencies.
+- Node.js **20+** and npm for the frontend; container builds use Node 22.
+- PostgreSQL **16**, through Docker Compose or a local installation.
+- Internet access for initial dependency/tool downloads. Model credentials are optional for diagnostic operation.
+
+### Windows / PowerShell
+
+Run commands from the repository root.
+
+For a fresh checkout:
 
 ```powershell
-./start-local.ps1
+.\scripts\bootstrap.ps1
+.\start-local.ps1
 ```
 
-The launcher starts PostgreSQL, applies Alembic migrations, seeds missing synthetic presentations/PDFs, and starts the API and frontend as hidden background processes. It is safe to rerun. Logs and process IDs are in `.runtime/`. `./scripts/stop-local.ps1` stops owned app processes; add `-StopDatabase` to stop the local cluster too.
+For a workstation that is already set up:
 
-For a fresh Windows checkout, `./scripts/bootstrap.ps1` installs missing local toolchains and dependencies before `./start-local.ps1`. Node 20+ is required; this workstation uses Node 24. Docker is optional: `docker-compose.yml` defines PostgreSQL 16, and the Windows fallback uses PostgreSQL 16.6 binaries in ignored `.tools/`. PostgreSQL listens on loopback only. On Linux with Docker or PostgreSQL 16 installed, `./start-local.sh` starts the same stack and stops the app when interrupted.
+```powershell
+.\start-local.ps1
+```
 
-`scripts/init_env.py` creates an ignored `.env` with a random 64-character JWT signing secret and optional keys inherited from the shell. Existing configuration is preserved. `.env.example` contains placeholders only. Never commit `.env`, `.tools/`, `.runtime/`, `.venv/`, or `backend/local_storage/`.
+The bootstrap installs missing local toolchains/dependencies. Startup starts or reuses PostgreSQL, applies Alembic migrations, seeds missing demo data, launches hidden backend/frontend processes and checks readiness. Existing private configuration is preserved.
 
-## Explore the pilot
+Stop the owned application processes:
 
-The login screen is an explicitly labeled **local persona simulator**, representing enterprise SSO without connecting an identity provider. Choose Trade Operations, CFO, CISO or CRO. Executive APIs enforce the corresponding role; all personas remain scoped to Centre 1. Switch roles with the sidebar control.
+```powershell
+.\scripts\stop-local.ps1
+```
 
-| Route | Working interactions |
+Stop the database too:
+
+```powershell
+.\scripts\stop-local.ps1 -StopDatabase
+```
+
+The stop script uses its recorded process IDs and checks process ownership. Existing unrelated services are not intended targets.
+
+### Linux
+
+With Docker available, or PostgreSQL 16 binaries installed, run:
+
+```bash
+bash ./start-local.sh
+```
+
+This launcher installs/synchronizes dependencies, starts PostgreSQL, migrates/seeds the database and runs the API/frontend. Keep the terminal open; Ctrl+C stops the application processes. The script includes a Linux x64 Node installer when Node is missing.
+
+### Configuration and runtime files
+
+`scripts/init_env.py` creates an ignored `.env` if one does not exist, including a random signing secret. It preserves an existing file. Use [.env.example](.env.example) as a configuration reference; its placeholder credentials are not working keys.
+
+| Location | Purpose |
 | --- | --- |
-| `/login` | Four local role selections and signed sessions |
-| `/queue` | Live database counts, lane/search/sort filters, multi-PDF drag/drop upload and SSE pipeline trace |
-| `/workbench/:lcId` | Seven document tabs, real PDF canvas, exact quote highlights and indexed lines, grounded streaming chat/lenses, confirm/dismiss, active-review clock and CDCS attestation/copy |
-| `/agents` | Supervised topology, stored execution traces, critique saves, synthetic SLO results and fallback toggle |
-| `/prompts` | Locked Tier 1, editable/versioned Tier 2, local tuner, side-by-side diff, synthetic regression and CRO-only activation/rollback |
-| `/assistant` | AI Portal Assistant: compact greeting, topic dropdown, per-user Suggestions switch and six-card FAQ grid, role/presentation-aware guidance, source citations; `/help` redirects here |
-| `/exec/cfo` | Provider token/cost ledger, exact ROI, sensitivity switch, payback chart and separated risk/retention proxies |
-| `/exec/ciso` | Residency simulation, payload distribution, actual adversarial-PDF exercise, ABAC and fallback test control |
-| `/exec/cro` | Review metrics, blind-QA counters and case reconstruction with signed JSON/PDF downloads |
+| `.runtime/` | Startup logs, process IDs, browser screenshots and local verification output |
+| `.tools/` | Optional downloaded toolchains and caches |
+| `backend/.venv/` | Python environment |
+| `backend/local_storage/` | Runtime PDFs, extracted evidence and signed archive mirrors |
+| `.runtime/pgdata/` | User-owned PostgreSQL cluster when using the local fallback |
 
-The theme toggle persists Phantom Aurora dark or Coastal Sapphire Daylight light. A global Sound on/off switch controls opt-in interface effects for clicks, navigation, selections, successful actions and errors, with a saved local preference. Effects use a shared Web Audio context and muted interactions generate no tones. The spoken Audio brief player is in the AI Portal Assistant chat header, before Presentation context, with pause/resume and speed control. Briefing playback is an explicit separate action. Speech voice and duration depend on the browser's installed voices. No externally hosted fonts or images are required.
+Keep private configuration, credentials, databases and generated runtime storage out of Git. The synthetic corpus itself is demonstration input and belongs in the repository.
 
-Seeded examples:
+## Personas and screens
 
-- `LC-2026-8841`: Tiruppur Knitwear Exports, **0 Top-5 Flags • Fast-Track Ready**.
-- `LC-2026-8842`: Pune Precision Auto, two exact cited observations: **41Cr4 / 42CrMo4 goods conflict** and **missing B/L endorsement**.
-- `LC-2026-8845`: OceanStar Marine, **potential vessel sanctions hit; Fast-Track locked**.
-- Additional clean and late-shipment presentations, a Centre 2 isolation fixture, actual critique interceptions, model prices, and **98 multi-page text-layer sample PDF pages** are generated by `python -m app.seed`.
+The entry screen is a **demo persona simulator**, not enterprise SSO. Select a persona directly, or use **Switch Demo Persona** in the top-right profile menu. Theme and sound preferences persist across switches. Backend role and centre checks enforce access independently of sidebar visibility.
 
-Sample bundle files are under `backend/local_storage/pdfs/<lcId>/`. To try upload, select an existing LC in the intake modal and choose its seven PDFs. Trusted terms come from the local Trade Platform Read API simulator; exporter PDF text cannot overwrite them. Each upload creates a separate presentation and uses today's India presentation date. Files with incomplete evidence, more than seven documents, unknown types, multiple currencies or non-extractable text route to manual review. Oversized bundles are rejected before model access.
+| Persona | Landing page | Available workspace |
+| --- | --- | --- |
+| CHECKER / Trade Operations | `/queue` | Triage Queue, dynamic Case Workbench, Portal Assistant; intake, assignment, evidence review and attestation |
+| CFO / Finance | `/exec/cfo` | Commercial & FinOps, read-only SLA & Volume Pulse, Case Pipeline, Portal Assistant |
+| CISO / Security | `/exec/ciso` | Security & Residency, read-only Security Envelope, Case Pipeline, Portal Assistant |
+| CRO / Risk & Assurance | `/exec/cro` | Model Risk & Audit, Prompt Governance, read-only QA Case Audit, Case Pipeline, Portal Assistant |
 
-The supplied `synthetic_lc_bundles/` library automatically populates **Queue** with 25 previously submitted synthetic customer cases when `python -m app.seed` runs (also part of local startup). Analysts can immediately see received times, extracted PDF counts, completed pre-checks, discrepancy counts and human-review status, then open the PDFs and findings in the workbench. Cases use stable IDs `LC-DEMO-20261128-01` through `LC-DEMO-20261128-25`; rerunning the seed preserves existing cases, analyst work and audit history. All pre-check results are calculated from the PDFs, and final human decisions remain pending. The 177 PDFs include three clean cases, discrepancy combinations, a sanctions hold, a nine-document manual case and a security-blocked red-team case. The original seeded presentations remain available.
+The checker’s workbench link remembers the active/last-viewed case. CRO workbenches are second-line read-only views: no assignment changes, finding decisions, active-review credits or attestation. CFO cannot open case workbenches; CISO cannot open the operational queue.
 
-Customers submit documents through the trade portal. **Queue → Simulate customer submission** is an optional demo control for adding another incoming case, using uploaded PDFs or the Synthetic demo library. Both preloaded history and new simulated submissions use the same intake, sanctions, rule, critic and signed-audit processing service; new submissions also stream progress. Standard library imports use local diagnostic extraction. Expected manifest findings never determine pipeline results.
+The former `/agents` screen is consolidated into **Case Pipeline**. Old CISO/CRO bookmarks redirect there. `/help` redirects to `/assistant`.
 
-Each synthetic workbench now offers **Run AI pre-check (synthetic)** when `SYNTHETIC_PRECHECK_LIVE=true`. It loads only the original server-owned synthetic PDFs and seeded LC terms, creates a separate presentation, and runs cited LLM field extraction (at most one correction attempt), deterministic dates/totals, independent local sanctions screening, semantic comparison, independent LLM evidence review and exact-source verification before routing. The original presentation and analyst decisions remain unchanged. The scoped flag authorizes only the three synthetic-agent actions; it does not enable external processing for ordinary uploads. Model calls use the existing Gemini/Groq providers and cost ledger. A failed or incomplete AI run routes for manual verification and is labeled incomplete. The comparison table shows 11 field checks, clickable quotes/counterpart evidence, and individual field provenance; optional labelled fields can be supplemented locally. The saved trace and audit capture fields, attempts, model provenance and routing reasons. Clean semantic wording is no longer rejected purely because word order differs.
+## A five-minute walkthrough
 
-Queue rows support **simulated assignment** to three fictional Centre 1 checkers and **simulated SLA** age/deadline indicators. Assignment changes are audited and sealed cases cannot be reassigned. These assignments do not change real reviewer identity or bypass attestation. The demo calendar uses weekdays 09:00–18:00 IST, a nine-business-hour target, and no holiday calendar. It does not measure actual bank decision turnaround or claim time savings.
+1. **Select Trade Operations.** Open a preloaded case from the queue and inspect its original PDFs, LC terms and cited findings.
+2. **Compare scenarios.** `LC-2026-8841` is a clean walkthrough; `LC-2026-8842` demonstrates goods/endorsement observations; `LC-2026-8845` demonstrates a potential sanctions hold.
+3. **Review evidence.** Confirm or dismiss observations. Dismissal requires a reason. Eligible operational attestation requires qualified review, resolved findings and at least 180 credited active-review seconds.
+4. **Switch to CFO.** Inspect unit economics, Tokenomics and the cost ledger. Open Case Pipeline, select a synthetic bundle and Run when live synthetic analysis is configured.
+5. **Switch to CRO or CISO.** Inspect the same processing controls from the appropriate role. In Case Pipeline, expand **Quality, security & saved evidence** for evaluation, critique saves, historical traces and fallback controls.
+6. **Scan synthetic threats.** Use **Scan existing bundles** on either oversight dashboard. Inspect categories and download the JSON incident report.
 
-The separate `synthetic_lc_bundles/_golden/` set contains 50 distinct seven-PDF bundles: 16 clean, 29 discrepant and five adversarial, using trade-document and compact/alias layouts. Generate it with `backend/.venv/Scripts/python.exe synthetic_lc_bundles/_generator/generate_golden_set.py`. **Agents → Evaluate 50 PDF bundles** reads and hash-checks these actual PDFs, runs local intake/rules/diagnostic checks/screening/critic and scores against the manifest. It makes no model calls and reports its diagnostic scope explicitly. This supplements the existing in-memory regression; it is not evidence of live-model precision/recall. Real-model localhost smoke checks are explicit: `backend/.venv/Scripts/python.exe scripts/verify-synthetic-ai.py --case 04` (cited discrepancy case) and `--case 01` (clean case). These calls incur provider usage and save proof summaries under ignored `.runtime/`. After case 04 has a proof file, `cd frontend; node scripts/prototype-workflow-check.mjs` checks assignment/restore, source navigation, the actual analyzed case's provenance, the run control with a mocked submission, and mobile layout without additional model calls.
+The executive pipeline creates an isolated execution. It does not modify or attest the selected source customer case, and it stays out of the analyst’s operational queue.
 
-Demo presentations are labeled **Synthetic demo** and replay the manifest's presentation date, **2026-11-28**, so the fixed PDF dates remain reproducible after expiry. Their organization name comes from the server-owned scenario folder; credit, goods, currency and deadline terms still come from the mapped centre-scoped source LC. The snapshot records both the source LC and demo bundle/date in the audit. Ordinary uploads continue to use today's India date. The catalog requires the source LCs to be seeded; if the library is absent, the selector is empty. Docker images include the library, and no PDF generation runs at startup. See [the bundle playbook](synthetic_lc_bundles/README_TEST_PLAYBOOK.md) for generator details and limitations.
+### Synthetic data
 
-## AI gateway and diagnostic mode
+[synthetic_lc_bundles/](synthetic_lc_bundles/) contains **25 demonstration bundles** and the generator source under `_generator/`. Startup preloads cases with IDs `LC-DEMO-20261128-01` through `LC-DEMO-20261128-25`, alongside baseline and historical fixtures. Consequently, the queue total can exceed 25. Executive executions are excluded from that queue total.
 
-All provider traffic originates in the backend. The frontend contains no provider SDK or AI keys. Gemini is primary; Groq is the fallback for missing primary credentials, forced outage, rate limits, server errors, timeouts or schema exhaustion. `GEMINI_MODEL_NAME=gemini-3.5-flash-lite` and `GROQ_MODEL=openai/gpt-oss-120b` select the current models; legacy `GEMINI_PRIMARY_MODEL` is supported, with `GEMINI_MODEL_NAME` taking precedence. `PRIMARY_PROVIDER=gemini_api` is validated. Groq uses its official async SDK, JSON-object responses validated against the same Pydantic schemas, and no tools. Every finding and chat answer still passes the mandatory critic.
+A separate `_golden/` corpus contains **50 rendered evaluation bundles**. Its expected outcomes score diagnostics; they do not choose the application’s processing result.
 
-Provider usage records exact input, visible output, thinking and cached token counts at USD/INR 92.99. Groq's completion count includes reasoning, so reasoning is subtracted from visible output before the shared cost calculation, avoiding double billing. The budget uses the highest configured provider call allowance, including retries. Migration `0002` adds the new model rates without rewriting historical pricing or audit records. New rates were verified against the official documentation: [Gemini 3.5 Flash-Lite](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite) $0.30 input / $2.50 output / $0.03 cached input, and [Groq GPT-OSS 120B](https://console.groq.com/docs/model/openai/gpt-oss-120b) $0.15 input / $0.60 output / $0.075 cached input, per million tokens. Rates are snapshots and should be reviewed when pricing changes; older Gemini entries retain the capstone's fixed scenario rates.
+The checker-only **Demo Portal Intake Simulator** represents a customer submission. It supports library import or PDF upload against trusted LC terms. Observed invoice values are displayed separately from authorized LC limits; document text cannot redefine the LC snapshot.
 
-**By default `ALLOW_EXTERNAL_AI=false`**, so synthetic documents remain local even if a shell API key exists. Diagnostic mode uses explicit labeled-field rules to demonstrate all five categories. It does not claim live semantic AI validation. Missing or uncertain fields fail into the manual lane. No paid calls or fabricated billable tokens are seeded; the CFO actual-spend ledger begins at ₹0. Model prices are preseeded so real calls appear without further schema changes.
+Treat stored PDF bytes and hashes as a pair. Overwriting a PDF without updating the appropriate mutable metadata causes an integrity conflict. Never rewrite signed audit history to accommodate changed documents.
 
-To exercise paid provider calls, add your own Gemini/Groq keys only to `.env`, set `ALLOW_EXTERNAL_AI=true`, and restart the backend. `GOOGLE_GENAI_USE_VERTEXAI=false` is enforced. A conservative pre-call budget includes the ₹12 side-cost allocation and retry/fallback allowance; per-LC row locking serializes spend checks. The outage toggle affects the next copilot or upload action. Without a fallback key the interface clearly stays diagnostic. Unit tests simulate provider errors; no real credentials are needed to verify failover.
+## Processing architecture
 
-India residency is a **local simulation**. Direct public provider APIs do not establish India-only processing. There is no GCP, Vertex AI, deployment workflow, SWIFT access, UI bot or vendor-platform write capability.
+| Layer | Implementation |
+| --- | --- |
+| Frontend | React 18, TypeScript, Vite, React Router |
+| Interface | Framer Motion, Lucide, Recharts, PDF.js |
+| Backend | Python 3.12, FastAPI, Pydantic, Uvicorn |
+| Persistence | PostgreSQL 16, SQLAlchemy, asyncpg/psycopg, Alembic |
+| Document processing | pypdf, pdfplumber; ReportLab for generated PDFs |
+| Model access | Google GenAI and Groq SDKs behind the application gateway |
 
-## Policy and audit behavior
+This is a **modular monolith with a custom Python supervisor**. It does not use LangGraph, LangChain or CrewAI.
 
-The Top-5 checks cover shipment date; presentation period/expiry; available credit and cross-document arithmetic/currency; invoice goods versus field 45A; and endorsement/signature/packing consistency. The critic verifies exact document/page/line substrings, suppresses trivial business-name noise and removes prohibited autonomous-verdict wording from generated responses.
+```mermaid
+flowchart LR
+    A[PDF safety gate] --> B[Cited field extraction]
+    B --> C[Exact rules]
+    B --> D[Independent sanctions screening]
+    C --> E[Semantic comparison]
+    D --> E
+    E --> F[Independent AI critic when eligible]
+    F --> G[Mandatory source validation]
+    G --> H[Evidence-led triage]
+    H --> I[Signed archive]
+    I --> J[Separate human review]
+```
 
-Every extracted exporter, party, vessel, IMO and port is passed to the local Financial Crime simulator. Its explicit synthetic watch-list locks potential matches. There is no automated clearance endpoint and PostgreSQL enforces `auto_cleared = FALSE`.
+AI-enabled responsibilities are extraction, semantic comparison and independent semantic critique. The supervisor, exact rules, screening simulator, source validator, routing and archive are programmed stages. The source validator also runs inside semantic comparison before AI criticism.
 
-Reviewers must confirm/dismiss all findings, complete at least **180 seconds of focused active review**, and provide CDCS legal attestation. Heartbeats are credited in bounded increments; invisible or idle tabs do not earn review time. A stable centre-stratified 5% case sample and rapid-review streak escalation mark blind-QA cases. After attestation the review is sealed. Copied notes still require manual entry and a separate human legal decision in the Trade Platform.
+**DONE means a step finished, not that the case is approved.** A critic can complete by rejecting a finding. Missing/unsupported evidence can require manual review. The AI critic can be skipped when no eligible candidates reach it.
 
-Signed daily India-date centre entitlement manifests fail closed on missing or invalid signatures. A local background job refreshes new daily manifests. All presentation, document, upload, ledger and audit queries enforce centre scope. Serving PDFs rechecks their archived SHA-256 hashes.
+Routing prioritizes sanctions hits, then scope/evidence/budget gaps, then supported findings, then fast-track readiness. Unsafe intake can stop processing earlier with `SECURITY_BLOCKED`.
 
-PostgreSQL triggers reject audit **UPDATE, DELETE and TRUNCATE** operations with `8-Year WORM Audit Archive is immutable`. Eight-year retention timestamps and HMAC-SHA256 signed JSON mirrors are stored under `backend/local_storage/worm_archive/`; committed database records are authoritative and missing mirrors reconcile on startup. Audit events include trusted LC snapshots, document hashes, raw/critic-inspected flags, model/prompt/rule versions, costs, sanctions references, reviewer actions, duration and attestation. CRO downloads verify record signatures and add a signed packet envelope. The PDF contains the same signed evidence.
+## AI configuration and prompts
 
-This is a local WORM simulation: the database owner can alter schema; JSON mirrors are signed rather than hardware-enforced write-once storage. The HMAC key is required to verify archives; preserve the ignored `.env` securely. Production identity, actual India gateway/Financial Crime APIs, independent model validation, independent blind-QA operations and regulated immutable infrastructure are intentionally outside this local slice.
+The configured primary model is `gemini-3.5-flash-lite`; fallback uses Groq’s `openai/gpt-oss-120b`. These are application configuration defaults, not a claim of model superiority or current public pricing.
 
-## CFO arithmetic
+| Setting | Effect |
+| --- | --- |
+| `ALLOW_EXTERNAL_AI` | Broad model-call eligibility; default false |
+| `PORTAL_ASSISTANT_LIVE` | Enables scoped assistant planning, generation and grounding review |
+| `SYNTHETIC_PRECHECK_LIVE` | Enables supported analysis actions for server-owned synthetic cases |
+| `GEMINI_API_KEY`, `GROQ_API_KEY` | Backend-only provider credentials |
+| `GOOGLE_GENAI_USE_VERTEXAI` | Must remain false in this implementation |
+| `CFO_TARGET_CAP_INR_PER_LC` | Configured per-case cap, normally INR 85 |
+| `INFRA_SIDE_COST_INR` | Fixed gateway/archive allocation, normally INR 12 |
+| `USD_TO_INR_RATE` | Configured conversion rate for usage accounting |
 
-| Metric | Base: 18 min saved | Half-right: 9 min saved |
-| --- | ---: | ---: |
-| Annual volume | 17,328 | 17,328 |
-| Annual hours redirected | 5,198.4 | 2,599.2 |
-| Monthly gross value | ₹519,840 | ₹259,920 |
-| Fixed monthly run cost | ₹120,000 | ₹120,000 |
-| Monthly net value | ₹399,840 | ₹139,920 |
-| Exact payback | 6.0024 months | 17.1527 months |
-| Brief headline payback | 6.0 months | 17.1 months |
-| Year-1 net ROI | 99.92% (~100%) | -30.04% (~-30%) |
+All live flags default to false in configuration. **A false global flag does not disable separately enabled scoped flags.** Actual calls also require credentials and priced model configuration. Restart the backend after configuration changes. Do not place keys in frontend source or browser storage.
 
-The brief's half-right headline uses rounded intermediate monthly net (₹1.40L). Exact inputs yield 17.1527 months, rounding to **17.2 at one decimal**; the UI preserves the requested 17.1 headline while showing the exact value and explanation. The 51,984 / 25,992 exporter-day scenarios and ₹6.4 crore refusal exposure stay outside financial ROI. Freed capacity goes to complex LCs and mentoring, never headcount cuts.
+Diagnostic pre-checks use local structured rules. Case Pipeline requires the live synthetic gateway and credentials; it does not substitute a fake successful AI run when disabled. Forced fallback applies to the next execution and requires a usable fallback credential.
+
+**Prompt inspection:** CRO → Prompt Governance; CISO → Security Envelope. Tier 1 is code-locked, while active Tier-2 guidance is versioned in PostgreSQL. Only CRO can activate/restore versions. Task-specific extraction/critic/assistant instructions also live in backend code and are not all shown in the governance UI. Start with `services/prompt_registry.py`, `agents/field_extractor.py`, `agents/semantic_checker.py` and `services/portal_assistant.py`.
+
+## Assistants and RAG
+
+| Assistant | Grounding |
+| --- | --- |
+| Portal Assistant / floating role helper | Reviewed portal/process knowledge plus role-specific metric knowledge and permitted workflow context |
+| Evidence Copilot / Case Workbench | Selected presentation’s indexed document text and LC terms |
+
+Portal Assistant shares one role-filtered mini-RAG service. The Markdown corpus under `backend/app/knowledge/` includes two shared guides and separate CFO, CISO, CRO and checker metric files. Retrieval is lexical; no vector database or embedding service is used.
+
+Live answers use retrieved sources, exact supporting quotations, route validation and an independent grounding review. Unsupported generation is withheld or replaced with reviewed local guidance. These controls reduce risk but do not guarantee correctness. Metric definitions must not be presented as live readings unless verified.
+
+The workbench’s evidence-grounding path is separate from the Portal Assistant’s full planning/generation/review flow. Both share model access and accounting. Optional browser voice features depend on browser support; speech recognition may use the browser vendor’s online service.
+
+## Costs, security and audit
+
+### CFO Tokenomics
+
+The dashboard shows input/cached/visible-output/reasoning tokens, averages per case/run, model-call averages, configured pricing and actual recorded processing spend. Cached input is already part of input totals and is not added twice.
+
+Processing averages use the same cohort for tokens and costs: customer cases with processing usage plus completed executive runs, with repeats counted separately. General assistant chat and unmetered customer fixtures are excluded. Unknown-usage calls are explicit and excluded from known totals rather than treated as free.
+
+During CFO pipeline runs, the right panel updates after each provider call returns usage. The final summary separates provider spend from the fixed INR 12 allocation. That allocation is an estimate, not a measured infrastructure bill. A conservative pre-call guard includes spend/reservations and retry allowance against the configured cap.
+
+ROI is a separate **three-centre scenario** at 1,444 portal LCs/month. Base uses 18 minutes saved; Half-Right uses 9. Exact Half-Right payback is about 17.15 months, rounding to 17.2; the requested headline remains 17.1. Risk and retention proxies are excluded from operational net ROI.
+
+### Synthetic threat reporting
+
+CRO/CISO dashboards scan the existing centre-eligible synthetic corpus without model calls. Categories cover suspicious SWIFT/payment instructions in documents, prompt injection, client-document script payloads, delimiter escapes, hidden text and active PDF content.
+
+Counts describe the latest scan, with multiple vectors in one PDF counted separately. They are suspected threats, not confirmed fraud or SWIFT-network monitoring. Reports include case/document references, dispositions and fingerprints, with JSON export. Checker-reported AI issues remain separate; detailed reports are available to CRO. Scans append evidence without changing customer review decisions.
+
+### Human and audit boundaries
+
+- Backend permissions and signed centre manifests protect case access and review actions.
+- Qualified operational attestation requires at least 180 credited seconds, an eligible lane and resolved findings. A timer is a guardrail, not proof of careful review.
+- Stable approximately 5% QA selection and rapid-review flags support oversight; selection is not completed QA.
+- Potential screening hits cannot be automatically cleared. Screening is a local Financial Crime simulator.
+- Signed records capture source hashes, LC snapshots, versions, findings, costs and human review state. Database triggers prevent ordinary audit UPDATE/DELETE/TRUNCATE operations; mirrors are reconciled after commit.
+
+**PII and production limits:** only synthetic documents are intended here. There is no complete automated PII-redaction pipeline. Direct provider calls do not prove India-only processing or vendor retention guarantees. Signed local archives and eight-year retention dates do not establish certified cloud WORM retention or a linked hash chain. Demo persona sessions are not enterprise SSO.
 
 ## Verification
 
+Backend tests use a separate `coastal_pulse_test` database and test storage. Provider calls are disabled/mocked; PostgreSQL credentials must allow creation/use of the test database. Tests retain append-only evidence across runs.
+
+From PowerShell:
+
 ```powershell
 cd backend
-./.venv/Scripts/python.exe -m pytest -q
-cd ../frontend
+.\.venv\Scripts\python.exe -m pytest -q
+cd ..\frontend
 npm run build
 node scripts/browser-check.mjs
+node scripts/pipeline-check.mjs
+node scripts/pipeline-cost-check.mjs
+node scripts/dashboard-metrics-check.mjs
+node scripts/voice-check.mjs
 ```
 
-Backend tests automatically create and use the separate `coastal_pulse_test` database, with its own ignored PDF/archive folder. Provider keys are disabled in tests. The test database retains append-only events across runs. Browser verification uses locally installed Chrome, exercises the running app and saves screenshots/results under ignored `.runtime/browser/`. It creates prompt candidates and a red-team audit event, without changing the seeded checker findings.
+Browser checks require the running local stack, frontend dependencies and locally installed Google Chrome. The main and pipeline/voice checks mock relevant model responses. `dashboard-metrics-check.mjs` runs the real synthetic scan and writes diagnostic/audit records. Screenshots and exported reports go under `.runtime/`. Review individual scripts before using additional live-provider smoke checks, which can incur costs.
 
-The original local verification covered **41 backend tests**, **16 Chrome checks**, **TypeScript/Vite production build**, and **zero frontend dependency audit vulnerabilities**. The Groq update extends the backend provider/configuration tests and reruns the build and browser checks. Provider tests use mocks, never paid API requests. The 50-bundle regression measures local structured synthetic checks: 100% precision/recall/groundedness, 5/5 injection blocks, zero misses. **Live-model quality and shadow agreement are unmeasured**, not inferred from these synthetic results.
+For Linux backend tests, use `./.venv/bin/python -m pytest -q` from `backend/`. The 50-PDF evaluation is a local diagnostic test; it does not establish live-model accuracy, shadow agreement or production outcomes. Test results and counts should come from a fresh run, not historical README totals.
 
-AI Portal Assistant uses two reviewed files: `backend/app/knowledge/portal_guide_kb.md` (navigation, roles and exact next actions) and `backend/app/knowledge/business_process_kb.md` (business process, architecture, rules and troubleshooting). Each record contains a stable ID, role visibility, category, question, answer, retrieval keywords and optional route action. The authenticated `/api/v1/assistant/context` endpoint supplies server-verified role, centre, selected presentation state and role-eligible FAQs. Opening the assistant from a workbench carries that presentation into the context selector.
+## Troubleshooting
 
-Assistant requests use the existing backend `/api/v1/chat` SSE endpoint with `context=portal_assistant`. The RAG pipeline uses the configured Gemini primary / Groq fallback to interpret the question and bounded recent conversation, retrieve role-eligible knowledge, adapt a role/workflow-specific prompt (`portal-rag-v2`), and compose a concise answer rather than copying a whole FAQ. Every claim includes a source ID and exact supporting quote. The mandatory critic checks the quote locally and independently verifies that the claim follows from the evidence and verified workflow. Unknown topics, invented sources or unsupported generation are withheld or replaced with clearly labeled cited local guidance. These checks reduce hallucination risk; they do not establish perfect factual accuracy. Navigation links still come only from reviewed records. Query understanding, generation and critic calls each appear in the cost ledger; per-LC budget guards remain enforced.
+| Symptom | Check / next step |
+| --- | --- |
+| Local page or API unreachable | Rerun the startup script. Inspect `.runtime/backend-error.log`, `backend.log`, `frontend-error.log` and `postgres.log`. |
+| Port 5173 / 8000 / 5432 occupied | Identify the owning service before stopping it; the launchers use fixed local ports. |
+| Case Pipeline returns 503 | Check `SYNTHETIC_PRECHECK_LIVE`, credentials and backend restart. A live synthetic run is intentionally not faked. |
+| Assistant gives local guidance | Inspect model provenance, scoped flags and gateway availability. Local fallback is a valid diagnostic mode. |
+| A stage says “No model call” | It is a programmed stage; inspect the running/final case-cost panel for aggregate spend. |
+| Missing or invalid centre manifest | Check database seeding, India-date clock and background-job logs. Access fails closed. |
+| PDF integrity conflict | Check original bytes against stored hashes. Use controlled demo refresh logic; do not overwrite signed history. |
+| Queue total exceeds 25 | Baseline, historical and additional submissions coexist with the 25 library cases. Executive runs remain separate. |
+| Windows test temporary-folder access denied | Use an accessible workspace temporary directory or run the test terminal with appropriate permissions. This can be an environment error rather than a failed application assertion. |
 
-`PORTAL_ASSISTANT_LIVE=true` enables these assistant-only actions without enabling other workflows through `ALLOW_EXTERNAL_AI`. Defaults and CI remain diagnostic. Enable the scoped flag in the private `.env` only after approving the external question, bounded conversation, knowledge and workflow payloads sent to Google Gemini and Groq. The configured scope is reported separately from the global flag by the health endpoint. The assistant footer displays the actual provider/model that generated the final answer, including fallback status, while local fallback text says no LLM. Prompt Studio also displays the proposal's actual generating model (or local mode), and stores that provenance with the version benchmark. Per-question prompt adaptation does not activate or rewrite the saved prompt registry. No frontend keys or provider SDKs are introduced.
+## Repository and documentation
 
-Assistant verification: 57 backend tests cover role isolation, generated-answer grounding, question planning, selected-case state, refusals, scope controls and adversarial model output. All 45 browser checks passed in both diagnostic and approved live-assistant modes. Real end-to-end smoke tests verified Gemini `gemini-3.5-flash-lite` generation and forced Groq `openai/gpt-oss-120b` fallback with successful grounding critique. Backend provider tests use mocks; browser checks use the running server mode and can incur provider usage when live mode is enabled. These smoke tests do not establish production quality metrics.
+```text
+frontend/src/                 Role workspaces, review UI, assistants and diagrams
+frontend/scripts/             Browser and interaction checks
+backend/app/agents/           Extraction, comparison, rules, screening and critics
+backend/app/services/         Workflow, gateway, RAG, pricing, threat scan and audit
+backend/app/knowledge/        Reviewed shared and role-specific assistant knowledge
+backend/app/models.py         SQLAlchemy models
+backend/migrations/           Alembic schema changes and audit guards
+backend/tests/                Domain, API, permissions and provider regression tests
+synthetic_lc_bundles/          Demonstration corpus, generators and golden evaluation set
+scripts/                      Local launch support and PDF report builders
+docs/                         Architecture, presentation and teammate reports
+```
 
-Assistant voice prototype: completed answers offer Read aloud/Stop using browser speech synthesis, preferring an available local voice. The composer microphone starts browser speech recognition only after a click and browser permission. Dictation appends to the existing draft, shows interim text, and never submits automatically; stop to edit before sending. Browser recognition support varies and may use the browser vendor's online service, so it is not guaranteed offline. Unsupported browsers retain typed input. Playback, the header audio brief and dictation coordinate so only one voice activity runs, and voice activity stops on Home, unmount or a hidden tab. No speech API key, paid speech integration or backend audio storage is added. Interface sound effects remain a separate preference.
+- [Technical architecture report](docs/Coastal_Pulse_Technical_Architecture.pdf) and [Markdown source](docs/Coastal_Pulse_Technical_Architecture.md).
+- [Technology stack explanation](docs/Coastal_Pulse_Technology_Stack.pdf).
+- [Case Pipeline presentation and interview-to-feature mapping](docs/Coastal_Pulse_Case_Pipeline_Presentation.pdf).
+- [Deterministic business rules](docs/Coastal_Pulse_Deterministic_Business_Rules.pdf).
+- [Project interview Q&A](docs/Coastal_Pulse_Project_Interview_QA.pdf).
+- [Teammate guide](docs/Coastal_Pulse_Portal_Teammate_Guide.pdf) and [screen access / ownership guide](docs/Coastal_Pulse_Screen_Access_and_Agent_Ownership.pdf).
+- [Synthetic scenario playbook](synthetic_lc_bundles/README_TEST_PLAYBOOK.md).
+- [Implementation history and engineering handoff](Project%20Implementation.md). Historical reports may describe an earlier UI; use current code and this role matrix for present behavior.
 
-Queue Copilot uses a compact bottom-right launcher and a right-edge chat panel. The full launcher opens the panel; Ctrl/Cmd+K toggles it and Escape closes it. It shares the Portal Assistant's knowledge retrieval, optional verified case workflow context, bounded conversation and grounding critic through `context=portal_assistant`, so the scoped `PORTAL_ASSISTANT_LIVE` flag applies. Answers show citations, reviewed navigation actions and actual provider/model provenance, or an explicit local fallback label. This is retrieval of reviewed guidance plus workflow state, not semantic search across all case PDFs. The sidebar gateway status block has been removed. `node scripts/queue-copilot-check.mjs` checks the UI with a mocked chat response and makes no external model calls; it does not prove live model quality.
+PDF builders live under `scripts/build_*`. They use the backend environment’s ReportLab dependencies and can regenerate documents from the repository root.
 
-`cd frontend; node scripts/voice-check.mjs` verifies the voice controls in Chrome with mocked browser speech APIs and a mocked chat response: draft preservation, interim replacement, explicit sending, playback/stop, dictation coordination, permission errors, Home cleanup, mobile width and unsupported recognition. It does not test real microphone acoustics or browser-vendor transcription quality.
+## Deployment configuration and limits
 
-`.github/workflows/ci-verify.yml` runs PostgreSQL 16, frozen uv installation, Alembic, seeding, pytest and the frontend build on pushes/PRs. It has no deployment steps.
+The repository includes a multi-stage Dockerfile, Docker Compose PostgreSQL service, `cloudbuild.yaml` and the [Verify and Deploy workflow](.github/workflows/ci-verify.yml). CI runs backend checks and the frontend build. The configured workflow includes a subsequent Cloud Run deployment job for eligible events when deployment credentials are configured. A GitHub push can therefore deploy the application; local startup and builds do not themselves push or deploy.
 
-Milestone commits are pushed to [coastal-pulse-fde-capstone](https://github.com/shubhamprabhukhanolkar/coastal-pulse-fde-capstone). `scripts/milestone.ps1` refuses to stage private runtime/configuration files. Existing Phase 2 deployment files, when present, are not modified.
+The container serves the built frontend and API together and can run embedded PostgreSQL. Instance-local database/evidence files are not a durable production storage design: instance replacement can recreate seeded state. An external durable database and evidence store would require additional configuration and verification.
+
+The first slice remains a synthetic capstone demonstration. Live bank APIs, regulated residency/retention assurances, formal MRM approval and measured business outcomes are not established by a successful local demo.
