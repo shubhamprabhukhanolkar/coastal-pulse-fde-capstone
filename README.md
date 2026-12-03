@@ -25,6 +25,8 @@ Coastal Pulse helps a qualified document checker spot potential discrepancies ea
 - [Repository and documentation](#repository-and-documentation)
 - [Deployment configuration and limits](#deployment-configuration-and-limits)
 
+**Diagram shortcuts:** [Role access](#role-access-flow) · [System architecture](#system-architecture) · [Case processing](#case-processing-workflow) · [Triage decisions](#triage-decision-workflow) · [Assistant grounding](#assistant-grounding-workflow) · [Human review](#human-review-and-attestation-workflow)
+
 ## Problem and first-slice scope
 
 The capstone interviews identify a queue problem: roughly four working days of turnaround despite about 55 minutes of hands-on checking. Morning-only allocation, a carried-over 2 pm digital cut-off and repeated common discrepancies delay both clean cases and early correction notices.
@@ -119,6 +121,27 @@ The entry screen is a **demo persona simulator**, not enterprise SSO. Select a p
 | CISO / Security | `/exec/ciso` | Security & Residency, read-only Security Envelope, Case Pipeline, Portal Assistant |
 | CRO / Risk & Assurance | `/exec/cro` | Model Risk & Audit, Prompt Governance, read-only QA Case Audit, Case Pipeline, Portal Assistant |
 
+### Role access flow
+
+```mermaid
+flowchart LR
+    Login["Demo persona login"] --> Checker["CHECKER / Trade Operations"]
+    Login --> CFO["CFO / Finance"]
+    Login --> CISO["CISO / Security"]
+    Login --> CRO["CRO / Risk"]
+    Checker --> Work["Queue and operational workbench"]
+    CFO --> Finance["FinOps and read-only queue telemetry"]
+    CISO --> Security["Security dashboard and read-only prompts"]
+    CRO --> Risk["Risk dashboard and prompt governance"]
+    CRO --> Audit["Read-only case audit"]
+    CFO --> Pipeline["Isolated Case Pipeline"]
+    CISO --> Pipeline
+    CRO --> Pipeline
+    Login -. "all four roles" .-> Assistant["Role-filtered Portal Assistant"]
+    classDef role fill:#102a43,color:#ffffff,stroke:#102a43
+    class Checker,CFO,CISO,CRO role
+```
+
 The checker’s workbench link remembers the active/last-viewed case. CRO workbenches are second-line read-only views: no assignment changes, finding decisions, active-review credits or attestation. CFO cannot open case workbenches; CISO cannot open the operational queue.
 
 The former `/agents` screen is consolidated into **Case Pipeline**. Old CISO/CRO bookmarks redirect there. `/help` redirects to `/assistant`.
@@ -157,25 +180,81 @@ Treat stored PDF bytes and hashes as a pair. Overwriting a PDF without updating 
 
 This is a **modular monolith with a custom Python supervisor**. It does not use LangGraph, LangChain or CrewAI.
 
+The diagrams below render on GitHub and in a Mermaid-enabled Markdown preview.
+
+### System architecture
+
 ```mermaid
 flowchart LR
-    A[PDF safety gate] --> B[Cited field extraction]
-    B --> C[Exact rules]
-    B --> D[Independent sanctions screening]
-    C --> E[Semantic comparison]
-    D --> E
-    E --> F[Independent AI critic when eligible]
-    F --> G[Mandatory source validation]
-    G --> H[Evidence-led triage]
-    H --> I[Signed archive]
-    I --> J[Separate human review]
+    Browser["React / TypeScript portal"] --> API["FastAPI: identity, role and centre guards"]
+    API --> Workflow["Python supervisor and domain services"]
+    API <--> DB[("PostgreSQL: cases, findings, costs, prompts, audit")]
+    Workflow <--> DB
+    Workflow --> Files["Original PDFs and indexed source evidence"]
+    Workflow --> Gateway["Model gateway: schemas, budget, retries, fallback"]
+    Gateway --> Primary["Gemini primary"]
+    Gateway --> Fallback["Groq fallback"]
+    API --> Knowledge["Reviewed role-filtered Markdown knowledge"]
+    Workflow --> Archive["Signed archive mirrors"]
+    Workflow -. "progress and recorded costs via SSE" .-> Browser
+    classDef ai fill:#eee8ff,color:#392867,stroke:#8b5cf6
+    class Gateway,Primary,Fallback ai
 ```
 
-AI-enabled responsibilities are extraction, semantic comparison and independent semantic critique. The supervisor, exact rules, screening simulator, source validator, routing and archive are programmed stages. The source validator also runs inside semantic comparison before AI criticism.
+### Case processing workflow
+
+```mermaid
+flowchart TD
+    Input["Synthetic library or customer-intake simulator"] --> Gate{"PDF safety gate passes?"}
+    Gate -- "No" --> Rejected["Security block or manual-intake reason"]
+    Gate -- "Yes" --> Extract["Cited field extraction and validation"]
+    Extract --> Rules["Exact date, amount and currency rules"]
+    Extract --> Sanctions["Independent local sanctions screening"]
+    Rules --> Compare["Semantic comparison, if extraction is complete"]
+    Sanctions --> Compare
+    Compare --> Candidates{"Eligible semantic candidates?"}
+    Candidates -- "Yes" --> AICritic["Independent AI evidence critic"]
+    Candidates -- "No / skipped" --> SourceCritic["Mandatory code-based source validation"]
+    AICritic --> SourceCritic
+    SourceCritic --> Route["Evidence-led triage"]
+    Route --> Save["Commit results and signed archive"]
+    Rejected --> Save
+    Save --> Result["Saved result and final cost summary for CFO"]
+    Result -. "operational cases only" .-> Human["Separate qualified human review"]
+    classDef ai fill:#eee8ff,color:#392867,stroke:#8b5cf6
+    classDef control fill:#e5f5f2,color:#075e58,stroke:#087f8c
+    class Extract,Compare,AICritic ai
+    class Rules,Sanctions,SourceCritic,Route,Save control
+```
+
+Purple nodes contain bounded model work; teal nodes are programmed checks and controls. The source validator also checks semantic candidates before the independent AI critic. Missing extraction does not bypass independent screening or exact rules; it withholds semantic comparison and creates evidence gaps.
+
+AI-enabled responsibilities are extraction, semantic comparison and independent semantic critique. The supervisor, exact rules, screening simulator, source validator, routing and archive are programmed stages.
 
 **DONE means a step finished, not that the case is approved.** A critic can complete by rejecting a finding. Missing/unsupported evidence can require manual review. The AI critic can be skipped when no eligible candidates reach it.
 
 Routing prioritizes sanctions hits, then scope/evidence/budget gaps, then supported findings, then fast-track readiness. Unsafe intake can stop processing earlier with `SECURITY_BLOCKED`.
+
+### Triage decision workflow
+
+```mermaid
+flowchart TD
+    Start["Processing results and evidence gaps"] --> Hit{"Potential sanctions hit?"}
+    Hit -- "Yes" --> Hold["SANCTIONS_LOCKED: Financial Crime review"]
+    Hit -- "No" --> Gaps{"Scope, evidence or budget problem?"}
+    Gaps -- "Yes" --> Manual["STANDARD_MANUAL_QUEUE"]
+    Gaps -- "No" --> Flags{"Retained supported findings?"}
+    Flags -- "Yes" --> Cited["CITED_PRECHECK"]
+    Flags -- "No" --> Fast["FAST_TRACK_READY"]
+    classDef hold fill:#fff0f2,color:#9f1239,stroke:#d63360
+    classDef manual fill:#fff6df,color:#855600,stroke:#a96a06
+    classDef ready fill:#e5f5f2,color:#075e58,stroke:#087f8c
+    class Hold hold
+    class Manual manual
+    class Cited,Fast ready
+```
+
+These are queue outcomes. None constitutes an autonomous legal verdict. A PDF rejected at intake bypasses ordinary downstream triage and is archived with its rejection reason.
 
 ## AI configuration and prompts
 
@@ -211,6 +290,33 @@ Live answers use retrieved sources, exact supporting quotations, route validatio
 
 The workbench’s evidence-grounding path is separate from the Portal Assistant’s full planning/generation/review flow. Both share model access and accounting. Optional browser voice features depend on browser support; speech recognition may use the browser vendor’s online service.
 
+### Assistant grounding workflow
+
+```mermaid
+flowchart TD
+    Question["Authenticated question"] --> Context{"Portal or selected-case question?"}
+    Context -- "Portal Assistant" --> KB["Retrieve role-eligible Markdown records and verified context"]
+    KB --> Access{"Live generation available?"}
+    Access -- "No" --> Local["Cited reviewed guidance or knowledge gap"]
+    Access -- "Yes" --> Generate["Generate claims using retrieved sources"]
+    Generate -- "Response available" --> Validate{"Exact quotes and routes valid?"}
+    Generate -- "Provider unavailable" --> Local
+    Validate -- "Yes" --> Review["Independent AI grounding review"]
+    Validate -- "No" --> Retry{"One repair attempt still available?"}
+    Review -- "Unavailable" --> Local
+    Review --> Supported{"Supported?"}
+    Supported -- "Yes" --> Answer["Answer with sources and authorized next actions"]
+    Supported -- "No" --> Retry
+    Retry -- "Yes: use the single repair" --> Generate
+    Retry -- "No" --> Local
+    Local --> Answer
+    Context -- "Evidence Copilot" --> PDFs["Use selected case PDFs and LC terms"]
+    PDFs --> CaseAnswer["Case-grounded answer and exact-citation validation"]
+    CaseAnswer --> Answer
+```
+
+This shows the two grounding paths, not a shared unrestricted document search. Role permissions apply before retrieval and answer navigation. Unavailable or unsupported generation follows the reviewed fallback/gap path; one repair is the maximum, not an open-ended agent loop.
+
 ## Costs, security and audit
 
 ### CFO Tokenomics
@@ -238,6 +344,23 @@ Counts describe the latest scan, with multiple vectors in one PDF counted separa
 - Signed records capture source hashes, LC snapshots, versions, findings, costs and human review state. Database triggers prevent ordinary audit UPDATE/DELETE/TRUNCATE operations; mirrors are reconciled after commit.
 
 **PII and production limits:** only synthetic documents are intended here. There is no complete automated PII-redaction pipeline. Direct provider calls do not prove India-only processing or vendor retention guarantees. Signed local archives and eight-year retention dates do not establish certified cloud WORM retention or a linked hash chain. Demo persona sessions are not enterprise SSO.
+
+### Human review and attestation workflow
+
+```mermaid
+flowchart TD
+    Case["Operational case in the workbench"] --> Source["CHECKER inspects original PDFs, LC terms and citations"]
+    Source --> Decision["Confirm findings or dismiss with a substantive reason"]
+    Decision --> Time["Accrue server-credited active-review time"]
+    Time --> Eligible{"Qualified owner, eligible lane, no pending findings, at least 180 seconds?"}
+    Eligible -- "No" --> Continue["Continue review or follow the required specialist/manual path"]
+    Eligible -- "Yes" --> Attest["Explicit CDCS attestation"]
+    Attest --> Seal["Seal review and append signed audit evidence"]
+    Seal --> QA["Apply QA selection and rapid-review flags"]
+    QA --> Notes["Copy notes for the separate official bank workflow"]
+```
+
+The local attestation does not write a decision to the Trade Platform or SWIFT. Executive demo runs and CRO read-only audits cannot perform this operational sign-off.
 
 ## Verification
 
